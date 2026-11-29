@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-ssr/
+.vercel/
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+server/uploads/*
+!server/uploads/.gitkeep
+server/scripts/backups/
