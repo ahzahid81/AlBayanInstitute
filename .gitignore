@@ -13,3 +13,4 @@ npm-debug.log*
 server/uploads/*
 !server/uploads/.gitkeep
 server/scripts/backups/
+server/public/

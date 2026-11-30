@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci && npm --prefix ../client ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "env": {
+    "VITE_API_URL": "https://api.ruhamaunitedschool.com/api"
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
