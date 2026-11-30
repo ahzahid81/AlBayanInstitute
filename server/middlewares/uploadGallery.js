@@ -1,8 +1,11 @@
 const multer = require("multer");
 const path = require("path");
+const os = require("os");
 const fs = require("fs");
 
-const uploadDir = path.join(__dirname, "../uploads/gallery");
+const uploadDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "al-bayan-uploads", "gallery")
+  : path.join(__dirname, "../uploads/gallery");
 
 // Create upload directory if it doesn't exist
 if (!fs.existsSync(uploadDir)) {

@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const connectDB = async () => {
   try {
 
-    let uri = process.env.MONGO_URI || "";
+    let uri = process.env.MONGODB_URI || process.env.MONGO_URI || "";
     if (!/retryWrites=/.test(uri)) {
       uri += (uri.includes("?") ? "&" : "?") + "retryWrites=false";
     }
@@ -35,7 +35,9 @@ const connectDB = async () => {
 
     console.log(error.message);
 
-    process.exit(1);
+    if (!process.env.VERCEL) process.exit(1);
+
+    throw error;
   }
 };
 

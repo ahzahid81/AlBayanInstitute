@@ -5,7 +5,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "env": {
-    "VITE_API_URL": "https://api.ruhamaunitedschool.com/api"
+    "VITE_API_URL": "https://server-taupe-delta-62.vercel.app/api"
   },
   "rewrites": [
     {

@@ -3,6 +3,7 @@ process.env.TZ = "Asia/Dhaka";
 
 const express = require("express");
 const path = require("path");
+const os = require("os");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const compression = require("compression");
@@ -33,17 +34,19 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 
 dotenv.config();
 
-connectDB();
-
 const app = express();
 
 app.use(cors());
 
 app.use(express.json());
 
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "al-bayan-uploads")
+  : path.join(__dirname, "uploads");
+
 app.use(
   "/uploads",
-  express.static(path.join(__dirname, "uploads"))
+  express.static(uploadsDir)
 );
 
 app.use(compression());
@@ -92,8 +95,13 @@ app.get("/", (req, res) => {
   res.send("API Running");
 });
 
-const PORT = process.env.PORT || 5000;
+if (require.main === module) {
+  connectDB().then(() => {
+    const PORT = process.env.PORT || 5000;
+    app.listen(PORT, () => {
+      console.log(`Server running on ${PORT}`);
+    });
+  });
+}
 
-app.listen(PORT, () => {
-  console.log(`Server running on ${PORT}`);
-});
+module.exports = app;
