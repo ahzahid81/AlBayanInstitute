@@ -4,7 +4,6 @@ import {
 } from "react";
 
 import api from "../services/api";
-import { getSettings } from "../services/settingsCache";
 
 const Student = () => {
 
@@ -24,54 +23,6 @@ const Student = () => {
 
   const [role, setRole] =
     useState("teacher");
-
-  const [selectedSubjects,
-    setSelectedSubjects] =
-    useState([]);
-
-  const [selectedClasses,
-    setSelectedClasses] =
-    useState([]);
-
-  const [assignments,
-    setAssignments] =
-    useState([]);
-
-  const [systemSettings,
-    setSystemSettings] =
-    useState(null);
-
-
-  // LOAD SETTINGS (subjects & classes from backend)
-  useEffect(() => {
-    getSettings().then((res) => setSystemSettings(res.data)).catch(() => {
-      setSystemSettings({
-        subjects: ["Arabic", "Math", "English", "Bangla", "BGS", "Science", "MDP", "Islamic Studies"],
-        classes: [
-          { name: "Play Group", code: "P", order: 1 },
-          { name: "Nursery", code: "N", order: 2 },
-          { name: "KG", code: "K", order: 3 },
-          { name: "STD-I", code: "I", order: 4 },
-          { name: "STD-II", code: "J", order: 5 },
-          { name: "STD-III", code: "L", order: 6 },
-          { name: "STD-IV", code: "M", order: 7 },
-          { name: "STD-V", code: "V", order: 8 },
-        ],
-      });
-    });
-  }, []);
-
-
-  // SUBJECTS (from backend settings)
-  const subjects =
-    systemSettings?.subjects?.length > 0
-      ? systemSettings.subjects
-      : ["Arabic", "Math", "English", "Bangla", "BGS", "Science", "MDP", "Islamic Studies"];
-
-
-  // CLASSES (from backend settings)
-  const classes = (systemSettings?.classes || []).map((c) => c.name);
-
 
   // LOAD TEACHERS
   const getTeachers = async () => {
@@ -97,137 +48,12 @@ const Student = () => {
   }, []);
 
 
-  // TOGGLE SUBJECT
-  const toggleSubject = (
-    subject
-  ) => {
-
-    if (
-      selectedSubjects.includes(
-        subject
-      )
-    ) {
-
-      setSelectedSubjects(
-        selectedSubjects.filter(
-          (item) =>
-            item !== subject
-        )
-      );
-
-    } else {
-
-      setSelectedSubjects([
-        ...selectedSubjects,
-        subject,
-      ]);
-    }
-  };
-
-
-  // TOGGLE CLASS
-  const toggleClass = (
-    className
-  ) => {
-
-    if (
-      selectedClasses.includes(
-        className
-      )
-    ) {
-
-      setSelectedClasses(
-        selectedClasses.filter(
-          (item) =>
-            item !== className
-        )
-      );
-
-    } else {
-
-      setSelectedClasses([
-        ...selectedClasses,
-        className,
-      ]);
-    }
-  };
-
-
-  // GENERATE ASSIGNMENTS
-  const generateAssignments =
-    () => {
-
-      let generated = [];
-
-      selectedSubjects.forEach(
-        (subject) => {
-
-          selectedClasses.forEach(
-            (className) => {
-
-              generated.push({
-                subject,
-                className,
-              });
-            }
-          );
-        }
-      );
-
-      // Remove duplicates
-      const unique =
-        generated.filter(
-          (
-            item,
-            index,
-            self
-          ) =>
-            index ===
-            self.findIndex(
-              (t) =>
-                t.subject ===
-                item.subject &&
-                t.className ===
-                item.className
-            )
-        );
-
-      setAssignments(unique);
-    };
-
-
-  // REMOVE ASSIGNMENT
-  const removeAssignment = (
-    index
-  ) => {
-
-    const updated =
-      assignments.filter(
-        (_, i) =>
-          i !== index
-      );
-
-    setAssignments(updated);
-  };
-
-
   // CREATE TEACHER
   const createTeacher = async (
     e
   ) => {
 
     e.preventDefault();
-
-    if (
-      role !== "account-manager" &&
-      assignments.length === 0
-    ) {
-
-      return alert(
-        "Generate assignments first"
-      );
-
-    }
 
     try {
 
@@ -238,7 +64,6 @@ const Student = () => {
           email,
           password,
           role,
-          assignments: role === "account-manager" ? [] : assignments,
         }
       );
 
@@ -250,16 +75,6 @@ const Student = () => {
       setEmail("");
       setPassword("");
       setRole("teacher");
-
-      setSelectedSubjects(
-        []
-      );
-
-      setSelectedClasses(
-        []
-      );
-
-      setAssignments([]);
 
       getTeachers();
 
@@ -457,162 +272,6 @@ const Student = () => {
               </option>
 
             </select>
-
-          </div>
-
-          {/* Subjects */}
-          {role !== "account-manager" && (
-
-            <div>
-
-              <h3 className="font-bold text-lg mb-4">
-
-                Select Subjects
-
-              </h3>
-
-              <div className="flex flex-wrap gap-3">
-
-                {subjects.map(
-                  (
-                    subject,
-                    index
-                  ) => (
-
-                    <button
-                      type="button"
-                      key={index}
-                      onClick={() =>
-                        toggleSubject(subject)
-                      }
-                      className={`px-5 py-3 rounded-full font-medium transition
-
-          ${selectedSubjects.includes(subject)
-
-                          ? "bg-emerald-600 text-white"
-
-                          : "bg-gray-100"
-
-                        }`}
-                    >
-
-                      {subject}
-
-                    </button>
-
-                  )
-                )}
-
-              </div>
-
-            </div>
-
-          )}
-
-          {/* Classes */}
-          {role !== "account-manager" && (
-
-            <div>
-
-              <h3 className="font-bold text-lg mb-4">
-
-                Select Classes
-
-              </h3>
-
-              <div className="flex flex-wrap gap-3">
-
-                {classes.map(
-                  (
-                    className,
-                    index
-                  ) => (
-
-                    <button
-                      type="button"
-                      key={index}
-                      onClick={() =>
-                        toggleClass(className)
-                      }
-                      className={`px-5 py-3 rounded-full font-medium transition
-
-          ${selectedClasses.includes(className)
-
-                          ? "bg-blue-600 text-white"
-
-                          : "bg-gray-100"
-
-                        }`}
-                    >
-
-                      {className}
-
-                    </button>
-
-                  )
-                )}
-
-              </div>
-
-            </div>
-
-          )}
-
-          {/* Generate */}
-          {role !== "account-manager" && (
-
-            <button
-              type="button"
-              onClick={generateAssignments}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-2xl font-semibold"
-            >
-
-              Generate Assignments
-
-            </button>
-
-          )}
-
-          {/* Assignment List */}
-          <div className="flex flex-wrap gap-3">
-
-            {assignments.map(
-              (
-                item,
-                index
-              ) => (
-
-                <div
-                  key={index}
-                  className="bg-emerald-100 text-emerald-700 px-5 py-3 rounded-full flex items-center gap-3"
-                >
-
-                  <span>
-
-                    {item.subject}
-                    {" - "}
-                    {item.className}
-
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      removeAssignment(
-                        index
-                      )
-                    }
-                    className="text-red-500 font-bold"
-                  >
-
-                    ✕
-
-                  </button>
-
-                </div>
-
-              )
-            )}
 
           </div>
 

@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
-import { getSettings } from "../services/settingsCache";
 import {
   UserPlus,
   Trash2,
   Edit3,
   Shield,
-  BookOpen,
   Users,
   KeyRound,
-  X,
   AlertTriangle,
 } from "lucide-react";
 import Toast from "../components/Toast";
@@ -22,36 +19,10 @@ const Teachers = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("AlBayan2026");
   const [role, setRole] = useState("teacher");
-  const [selectedSubjects, setSelectedSubjects] = useState([]);
-  const [selectedClasses, setSelectedClasses] = useState([]);
-  const [assignments, setAssignments] = useState([]);
-  const [systemSettings, setSystemSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
   const [resetting, setResetting] = useState(null);
-
-  const subjects =
-    systemSettings?.subjects?.length > 0
-      ? systemSettings.subjects
-      : ["Arabic", "Math", "English", "Bangla", "BGS", "Science", "MDP", "Islamic Studies"];
-
-  useEffect(() => {
-    getSettings().then((res) => setSystemSettings(res.data)).catch(() => {
-      setSystemSettings({
-        classes: [
-          { name: "Play Group", code: "P", order: 1 },
-          { name: "Nursery", code: "N", order: 2 },
-          { name: "KG", code: "K", order: 3 },
-          { name: "STD-I", code: "I", order: 4 },
-          { name: "STD-II", code: "J", order: 5 },
-          { name: "STD-III", code: "L", order: 6 },
-          { name: "STD-IV", code: "M", order: 7 },
-          { name: "STD-V", code: "V", order: 8 },
-        ],
-      });
-    });
-  }, []);
 
   const getTeachers = async () => {
     try {
@@ -68,62 +39,20 @@ const Teachers = () => {
     getTeachers();
   }, []);
 
-  const toggleSubject = (subject) => {
-    if (selectedSubjects.includes(subject)) {
-      setSelectedSubjects(selectedSubjects.filter((item) => item !== subject));
-    } else {
-      setSelectedSubjects([...selectedSubjects, subject]);
-    }
-  };
-
-  const toggleClass = (className) => {
-    if (selectedClasses.includes(className)) {
-      setSelectedClasses(selectedClasses.filter((item) => item !== className));
-    } else {
-      setSelectedClasses([...selectedClasses, className]);
-    }
-  };
-
-  const generateAssignments = () => {
-    let generated = [];
-    selectedSubjects.forEach((subject) => {
-      selectedClasses.forEach((className) => {
-        generated.push({ subject, className });
-      });
-    });
-    const unique = generated.filter(
-      (item, index, self) =>
-        index === self.findIndex((t) => t.subject === item.subject && t.className === item.className)
-    );
-    setAssignments(unique);
-  };
-
-  const removeAssignment = (index) => {
-    const updated = assignments.filter((_, i) => i !== index);
-    setAssignments(updated);
-  };
-
   const createTeacher = async (e) => {
     e.preventDefault();
-    if (role !== "account-manager" && assignments.length === 0) {
-      return setToast({ message: "Generate assignments first", type: "error" });
-    }
     try {
       await api.post("/teachers/create", {
         name,
         email,
         password,
         role,
-        assignments: role === "account-manager" ? [] : assignments,
       });
       setToast({ message: "Teacher Created Successfully", type: "success" });
       setName("");
       setEmail("");
       setPassword("");
       setRole("teacher");
-      setSelectedSubjects([]);
-      setSelectedClasses([]);
-      setAssignments([]);
       getTeachers();
     } catch (error) {
       setToast({ message: error.response?.data?.message || "Failed to create teacher", type: "error" });
@@ -276,85 +205,6 @@ const Teachers = () => {
               </select>
             </div>
           </div>
-
-          {/* Subjects & Classes */}
-          {role !== "account-manager" && (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wider">
-                  Subjects
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {subjects.map((subject, index) => (
-                    <button
-                      type="button"
-                      key={index}
-                      onClick={() => toggleSubject(subject)}
-                      className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                        selectedSubjects.includes(subject)
-                          ? "bg-indigo-600 text-white shadow-sm"
-                          : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-100"
-                      }`}
-                    >
-                      {subject}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wider">
-                  Classes
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {(systemSettings?.classes || []).map((c, index) => (
-                    <button
-                      type="button"
-                      key={index}
-                      onClick={() => toggleClass(c.name)}
-                      className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
-                        selectedClasses.includes(c.name)
-                          ? "bg-blue-600 text-white shadow-sm"
-                          : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-100"
-                      }`}
-                    >
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={generateAssignments}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition-all shadow-sm"
-              >
-                <BookOpen className="w-4 h-4" />
-                Generate Assignments
-              </button>
-            </>
-          )}
-
-          {/* Assignment List */}
-          {assignments.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {assignments.map((item, index) => (
-                <div
-                  key={index}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium"
-                >
-                  <span>
-                    {item.subject} - {item.className}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => removeAssignment(index)}
-                    className="text-indigo-400 hover:text-red-500 transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
 
           <button className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-all shadow-sm">
             <UserPlus className="w-4 h-4" />
