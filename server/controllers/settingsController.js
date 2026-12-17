@@ -1,12 +1,13 @@
 const Settings = require("../models/Settings");
 
 const ARRAY_KEYS = [
-  "classes",
-  "sections",
-  "subjects",
+  "expenseCategories",
+  "incomeCategories",
   "paymentMethods",
   "academicSessions",
 ];
+
+const PROFILE_KEYS = ["instituteName", "instituteNameBn", "tagline", "address", "addressBn", "phone", "email", "website", "facebook"];
 
 // GET /api/settings
 exports.getSettings = async (req, res) => {
@@ -22,9 +23,8 @@ exports.getSettings = async (req, res) => {
 exports.updateSettings = async (req, res) => {
   try {
     const allowed = [
-      "classes",
-      "sections",
-      "subjects",
+      ...PROFILE_KEYS,
+      ...ARRAY_KEYS,
       "paymentMethods",
       "academicSessions",
       "currentSession",
@@ -67,23 +67,12 @@ exports.addSettingItem = async (req, res) => {
     const settings = await Settings.getSettings();
     const list = settings[key] || [];
 
-    if (key === "classes") {
-      const name = String(req.body.name || "").trim();
-      const code = String(req.body.code || "").trim().toUpperCase();
-      if (!name) return res.status(400).json({ message: "Class name is required" });
-      if (!code) return res.status(400).json({ message: "Class code is required" });
-      if (list.some((c) => c.name === name || c.code === code)) {
-        return res.status(400).json({ message: "A class with that name or code already exists" });
-      }
-      list.push({ name, code, order: list.length + 1 });
-    } else {
-      const name = String(req.body.name || "").trim();
-      if (!name) return res.status(400).json({ message: "Name is required" });
-      if (list.includes(name)) {
-        return res.status(400).json({ message: "Item already exists" });
-      }
-      list.push(name);
+    const name = String(req.body.name || "").trim();
+    if (!name) return res.status(400).json({ message: "Name is required" });
+    if (list.includes(name)) {
+      return res.status(400).json({ message: "Item already exists" });
     }
+    list.push(name);
 
     settings.markModified(key);
     await settings.save();
@@ -107,24 +96,12 @@ exports.updateSettingItem = async (req, res) => {
       return res.status(404).json({ message: "Item not found" });
     }
 
-    if (key === "classes") {
-      const name = String(req.body.name || "").trim();
-      const code = String(req.body.code || "").trim().toUpperCase();
-      if (!name) return res.status(400).json({ message: "Class name is required" });
-      if (!code) return res.status(400).json({ message: "Class code is required" });
-      const dup = list.findIndex((c, i) => i !== idx && (c.name === name || c.code === code));
-      if (dup !== -1) {
-        return res.status(400).json({ message: "Another class already uses that name or code" });
-      }
-      list[idx] = { name, code, order: list[idx]?.order || idx + 1 };
-    } else {
-      const name = String(req.body.name || "").trim();
-      if (!name) return res.status(400).json({ message: "Name is required" });
-      if (list.includes(name)) {
-        return res.status(400).json({ message: "Item already exists" });
-      }
-      list[idx] = name;
+    const name = String(req.body.name || "").trim();
+    if (!name) return res.status(400).json({ message: "Name is required" });
+    if (list.includes(name)) {
+      return res.status(400).json({ message: "Item already exists" });
     }
+    list[idx] = name;
 
     settings.markModified(key);
     await settings.save();

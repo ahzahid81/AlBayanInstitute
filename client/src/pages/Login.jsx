@@ -22,7 +22,7 @@ const Login = () => {
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("teacher", JSON.stringify(res.data.teacher));
       if (res.data.teacher.role === "admin") {
-        window.location.href = "/admin";
+        window.location.href = "/dashboard";
       } else if (res.data.teacher.role === "teacher") {
         window.location.href = "/exam/results";
       } else {
@@ -47,8 +47,8 @@ const Login = () => {
         <div className="bg-white/10 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 md:p-10 shadow-2xl">
           {/* Logo */}
           <div className="text-center mb-8">
-            <img src={logo} alt="Al Bayan Institue" className="w-20 h-20 object-contain mx-auto mb-5" />
-            <h1 className="text-3xl font-bold text-white tracking-tight">Al Bayan Institue</h1>
+            <img src={logo} alt="Al Bayan Institute" className="w-20 h-20 object-contain mx-auto mb-5" />
+            <h1 className="text-3xl font-bold text-white tracking-tight">Al Bayan Institute</h1>
             <p className="text-indigo-200/70 mt-2 text-sm">Institute Management System</p>
           </div>
 
@@ -125,7 +125,7 @@ const Login = () => {
           {/* Footer */}
           <div className="text-center mt-8">
             <p className="text-indigo-200/40 text-xs">
-              &copy; {bdYear()} Al Bayan Institue
+              &copy; {bdYear()} Al Bayan Institute
             </p>
           </div>
         </div>

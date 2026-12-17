@@ -41,7 +41,7 @@ export default function StudentLogin() {
 
         <div className="bg-white/10 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 md:p-10 shadow-2xl">
           <div className="text-center mb-8">
-            <img src={logo} alt="Al Bayan Institue" className="w-20 h-20 object-contain mx-auto mb-5" />
+            <img src={logo} alt="Al Bayan Institute" className="w-20 h-20 object-contain mx-auto mb-5" />
             <h1 className="text-3xl font-bold text-white tracking-tight">Student Portal</h1>
             <p className="text-emerald-200/70 mt-2 text-sm">Sign in with your Student ID</p>
           </div>
@@ -114,7 +114,7 @@ export default function StudentLogin() {
 
           <div className="text-center mt-8">
             <p className="text-emerald-200/40 text-xs">
-              &copy; {bdYear()} Al Bayan Institue
+              &copy; {bdYear()} Al Bayan Institute
             </p>
           </div>
         </div>

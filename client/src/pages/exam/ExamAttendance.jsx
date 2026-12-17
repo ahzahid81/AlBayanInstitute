@@ -344,7 +344,7 @@ export default function ExamAttendance() {
       (s) =>
         s.name?.toLowerCase().includes(q) ||
         s.studentId?.toLowerCase().includes(q) ||
-        s.className?.toLowerCase().includes(q)
+        s.batchName?.toLowerCase().includes(q)
     );
   }, [roster, searchQuery]);
 
@@ -565,7 +565,7 @@ export default function ExamAttendance() {
                   <div className="text-sm">
                     <p className="font-bold text-gray-800">{lastResult.student?.name || "—"}</p>
                     <p className="text-gray-500 text-xs mt-0.5">
-                      {lastResult.student?.className} · {lastResult.student?.studentId}
+                      {lastResult.student?.batchName} · {lastResult.student?.studentId}
                     </p>
                     <p className="text-gray-400 text-xs mt-0.5">
                       Father: {lastResult.student?.fatherName || "—"}
@@ -645,7 +645,7 @@ export default function ExamAttendance() {
                     <th className="py-2.5 px-2">#</th>
                     <th className="py-2.5 px-2">Student</th>
                     <th className="py-2.5 px-2">ID</th>
-                    <th className="py-2.5 px-2">Class</th>
+                    <th className="py-2.5 px-2">Batch</th>
                     <th className="py-2.5 px-2">Status</th>
                     <th className="py-2.5 px-2">Days Present</th>
                     <th className="py-2.5 px-2">Marked At</th>
@@ -669,7 +669,7 @@ export default function ExamAttendance() {
                         </div>
                       </td>
                       <td className="py-2.5 px-2 text-gray-500">{s.studentId}</td>
-                      <td className="py-2.5 px-2 text-gray-500">{s.className}</td>
+                      <td className="py-2.5 px-2 text-gray-500">{s.batchName}</td>
                       <td className="py-2.5 px-2">
                         {isAdmin && s.status !== "Not Marked" ? (
                           <select
@@ -744,7 +744,7 @@ const ResultCard = ({ result }) => {
           <p className="text-emerald-700 font-bold">Attendance Marked</p>
           <p className="text-sm font-semibold text-gray-800 mt-1">{result.student?.name}</p>
           <p className="text-xs text-gray-500">
-            {result.student?.className} ({result.student?.studentId}) · Day {result.day || 1} · {bdDateTime(result.record?.scannedAt)}
+            {result.student?.batchName} ({result.student?.studentId}) · Day {result.day || 1} · {bdDateTime(result.record?.scannedAt)}
           </p>
         </div>
       </div>

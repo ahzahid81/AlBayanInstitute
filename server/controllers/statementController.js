@@ -1,4 +1,5 @@
 const Expense = require("../models/Expense");
+const Income = require("../models/Income");
 const FundTransfer = require("../models/FundTransfer");
 const StatementPeriod = require("../models/StatementPeriod");
 const Payment = require("../models/Payment");
@@ -63,7 +64,7 @@ function parseTxDate(input) {
 
 // Ordered account list: every configured payment method first, then any other
 // account names found on actual records (so nothing is silently dropped).
-function resolveAccounts(settings, payments, expenses, transfers) {
+function resolveAccounts(settings, payments, expenses, transfers, incomes = []) {
   const seen = [];
   const add = (m) => {
     const name = String(m || "").trim();
@@ -72,6 +73,7 @@ function resolveAccounts(settings, payments, expenses, transfers) {
   (Array.isArray(settings.paymentMethods) ? settings.paymentMethods : []).forEach(add);
   (payments || []).forEach((r) => add(r.paymentMethod || "Cash"));
   (expenses || []).forEach((r) => add(r.account));
+  (incomes || []).forEach((r) => add(r.account));
   (transfers || []).forEach((r) => {
     add(r.fromAccount);
     add(r.toAccount);
@@ -104,14 +106,15 @@ async function computeAccounts(period) {
   const since = new Date(period.periodStart);
   const n = (v) => Number(v || 0);
 
-  const [payments, transfers, expenses, settings] = await Promise.all([
+  const [payments, transfers, expenses, settings, incomes] = await Promise.all([
     Payment.find({ receiveDate: { $gte: since }, paymentStatus: "Completed", isVoided: { $ne: true } }),
     FundTransfer.find({ date: { $gte: since } }),
     Expense.find({ date: { $gte: since } }),
     Settings.getSettings(),
+    Income.find({ date: { $gte: since } }),
   ]);
 
-  const accNames = resolveAccounts(settings, payments, expenses, transfers);
+  const accNames = resolveAccounts(settings, payments, expenses, transfers, incomes);
   const income = {};
   const expenseBy = {};
   const transferIn = {};
@@ -125,8 +128,19 @@ async function computeAccounts(period) {
     charges[acc] = 0;
   });
 
+  const feeIncome = {};
+  const otherIncome = {};
+  accNames.forEach((acc) => { feeIncome[acc] = 0; otherIncome[acc] = 0; });
   payments.forEach((p) => {
-    income[String(p.paymentMethod || "Cash").trim()] += n(p.paidAmount);
+    const acc = String(p.paymentMethod || "Cash").trim();
+    income[acc] += n(p.paidAmount);
+    feeIncome[acc] += n(p.paidAmount);
+  });
+  incomes.forEach((i) => {
+    if (accNames.includes(i.account)) {
+      income[i.account] += n(i.amount);
+      otherIncome[i.account] += n(i.amount);
+    }
   });
   expenses.forEach((e) => {
     if (accNames.includes(e.account)) expenseBy[e.account] += n(e.amount);
@@ -146,6 +160,8 @@ async function computeAccounts(period) {
       key: acc,
       opening,
       income: income[acc],
+      feeIncome: feeIncome[acc],
+      otherIncome: otherIncome[acc],
       expense: expenseBy[acc],
       transferIn: transferIn[acc],
       transferOut: transferOut[acc],
@@ -161,6 +177,8 @@ async function computeAccounts(period) {
     totals: {
       opening: sum("opening"),
       income: sum("income"),
+      feeIncome: sum("feeIncome"),
+      otherIncome: sum("otherIncome"),
       expense: sum("expense"),
       transferIn: sum("transferIn"),
       transferOut: sum("transferOut"),
@@ -177,7 +195,7 @@ async function buildPayload(period) {
 const recentPayments = await Payment.find({ isVoided: { $ne: true } })
       .sort({ receiveDate: -1, createdAt: -1 })
       .limit(50)
-      .select("studentId studentName className receiptNo paymentMethod paidAmount receiveDate transactionId remarks")
+      .select("studentId studentName courseSummary receiptNo paymentMethod paidAmount receiveDate transactionId remarks")
       .lean();
 
     const payIds = recentPayments.map((p) => p._id);
@@ -191,11 +209,12 @@ const recentPayments = await Payment.find({ isVoided: { $ne: true } })
       p.recentItems = itemsByPay[p._id] || [];
     });
 
-    const [recentExpenses, recentTransfers, history, settings] = await Promise.all([
-      Expense.find().sort({ date: -1, createdAt: -1 }).limit(50).populate("createdBy", "name"),
+    const [recentExpenses, recentTransfers, history, settings, recentIncomes] = await Promise.all([
+      Expense.find().sort({ date: -1, createdAt: -1 }).limit(50).populate("createdBy", "name").populate("course", "name").populate("batch", "name code"),
       FundTransfer.find().sort({ date: -1, createdAt: -1 }).limit(50),
       StatementPeriod.find().sort({ periodStart: -1 }).limit(20),
       Settings.getSettings(),
+      Income.find().sort({ date: -1, createdAt: -1 }).limit(50).populate("createdBy", "name").populate("course", "name").populate("batch", "name code"),
     ]);
 
   return {
@@ -209,6 +228,9 @@ const recentPayments = await Payment.find({ isVoided: { $ne: true } })
     accounts,
     totals,
     paymentMethods: settings.paymentMethods,
+    expenseCategories: settings.expenseCategories,
+    incomeCategories: settings.incomeCategories,
+    recentIncomes,
     recentExpenses,
     recentTransfers,
     recentPayments,
@@ -260,14 +282,15 @@ async function buildExportData(fromRaw, toRaw) {
   const toDate = to < fromDate ? fromDate : to;
 
   // Flows before the range (basis for the opening balance).
-  const [payPre, exPre, trPre, settings] = await Promise.all([
+  const [payPre, exPre, trPre, settings, inPre] = await Promise.all([
     Payment.find({ receiveDate: { $gte: pStart, $lt: fromDate }, paymentStatus: "Completed", isVoided: { $ne: true } }),
     Expense.find({ date: { $gte: pStart, $lt: fromDate } }),
     FundTransfer.find({ date: { $gte: pStart, $lt: fromDate } }),
     Settings.getSettings(),
+    Income.find({ date: { $gte: pStart, $lt: fromDate } }),
   ]);
 
-  const accNames = resolveAccounts(settings, payPre, exPre, trPre);
+  const accNames = resolveAccounts(settings, payPre, exPre, trPre, inPre);
   const balance = {};
   accNames.forEach((a) => {
     balance[a] = Number(activePeriod.openingBalances?.[a] || 0);
@@ -280,6 +303,9 @@ async function buildExportData(fromRaw, toRaw) {
   exPre.forEach((e) => {
     balance[e.account] = (balance[e.account] || 0) - Number(e.amount || 0);
   });
+  inPre.forEach((i) => {
+    balance[i.account] = (balance[i.account] || 0) + Number(i.amount || 0);
+  });
   trPre.forEach((t) => {
     balance[t.fromAccount] = (balance[t.fromAccount] || 0) - Number(t.amount || 0);
     balance[t.toAccount] = (balance[t.toAccount] || 0) + Number(t.amount || 0);
@@ -290,10 +316,11 @@ async function buildExportData(fromRaw, toRaw) {
   const opening = { ...balance };
 
   // Flows inside the requested range.
-  const [payRange, exRange, trRange] = await Promise.all([
+  const [payRange, exRange, trRange, inRange] = await Promise.all([
     Payment.find({ receiveDate: { $gte: fromDate, $lte: toDate }, paymentStatus: "Completed", isVoided: { $ne: true } }).sort({ receiveDate: 1 }),
     Expense.find({ date: { $gte: fromDate, $lte: toDate } }).sort({ date: 1 }),
     FundTransfer.find({ date: { $gte: fromDate, $lte: toDate } }).sort({ date: 1 }),
+    Income.find({ date: { $gte: fromDate, $lte: toDate } }).sort({ date: 1 }),
   ]);
   const rangeItems = await PaymentItem.find({ payment: { $in: payRange.map((p) => p._id) } }).lean();
   const itemsByPay = {};
@@ -337,6 +364,26 @@ async function buildExportData(fromRaw, toRaw) {
           description: `${p.studentName || p.studentId}${p.receiptNo ? ` (${p.receiptNo})` : ""} [${m}]${detail}`,
           from: "Student",
           to: m,
+          amount: amt,
+          charge: "",
+          balance: total(),
+        });
+      },
+    });
+  });
+  inRange.forEach((i) => {
+    events.push({
+      ts: i.date,
+      sort: 0,
+      make: () => {
+        const amt = Number(i.amount || 0);
+        balance[i.account] = (balance[i.account] || 0) + amt;
+        rows.push({
+          date: csvDate(i.date),
+          type: "Income",
+          description: `${i.category}${i.description ? ` - ${i.description}` : ""}`,
+          from: i.receivedFrom || "Income",
+          to: i.account,
           amount: amt,
           charge: "",
           balance: total(),
@@ -465,7 +512,7 @@ const exportStatementJson = async (req, res) => {
 
 const addExpense = async (req, res) => {
   try {
-    const { account, category, description, amount, date, supportingVoucher } = req.body;
+    const { account, category, description, amount, date, supportingVoucher, course, batch, paidTo } = req.body;
 
     if (!String(account || "").trim()) {
       return res.status(400).json({ success: false, message: "Please select an account." });
@@ -488,6 +535,9 @@ const addExpense = async (req, res) => {
       hasVoucher: true,
       voucherNo: await generateVoucherNo(),
       supportingVoucher: String(supportingVoucher || "").trim(),
+      course: course || null,
+      batch: batch || null,
+      paidTo: String(paidTo || "").trim(),
     });
 
     const payload = await buildPayload(await getCurrentPeriod());
@@ -649,7 +699,77 @@ const resetAccount = async (req, res) => {
   }
 };
 
+// ============================================
+// OTHER INCOME (donations, book sales, events...)
+// ============================================
+
+const addIncome = async (req, res) => {
+  try {
+    const { account, category, description, amount, date, course, batch, receivedFrom, voucherNo } = req.body;
+    if (!String(account || "").trim()) return res.status(400).json({ success: false, message: "Please select an account." });
+    const amt = Number(amount || 0);
+    if (!(amt > 0)) return res.status(400).json({ success: false, message: "Income amount must be greater than 0." });
+    const settings = await Settings.getSettings();
+    await Income.create({
+      account: String(account).trim(),
+      category: String(category || "Other").trim(),
+      description: String(description || "").trim(),
+      amount: amt,
+      date: parseTxDate(date),
+      course: course || null,
+      batch: batch || null,
+      receivedFrom: String(receivedFrom || "").trim(),
+      voucherNo: String(voucherNo || "").trim(),
+      academicSession: settings.currentSession,
+      createdBy: req.user?._id || null,
+    });
+    const payload = await buildPayload(await getCurrentPeriod());
+    return res.status(201).json({ success: true, message: "Income recorded.", ...payload });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const updateIncome = async (req, res) => {
+  try {
+    const doc = await Income.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, message: "Income not found." });
+    ["account", "category", "description", "receivedFrom", "voucherNo"].forEach((k) => { if (req.body[k] !== undefined) doc[k] = String(req.body[k]).trim(); });
+    if (req.body.amount !== undefined) {
+      const amt = Number(req.body.amount);
+      if (!(amt > 0)) return res.status(400).json({ success: false, message: "Income amount must be greater than 0." });
+      doc.amount = amt;
+    }
+    if (req.body.date) doc.date = parseTxDate(req.body.date);
+    if (req.body.course !== undefined) doc.course = req.body.course || null;
+    if (req.body.batch !== undefined) doc.batch = req.body.batch || null;
+    await doc.save();
+    const payload = await buildPayload(await getCurrentPeriod());
+    return res.json({ success: true, message: "Income updated.", ...payload });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const deleteIncome = async (req, res) => {
+  try {
+    const Order = require("../models/Order");
+    if (await Order.exists({ income: req.params.id })) {
+      return res.status(400).json({ success: false, message: "This income belongs to a book order. Cancel / refund the order instead." });
+    }
+    await Income.findByIdAndDelete(req.params.id);
+    const payload = await buildPayload(await getCurrentPeriod());
+    return res.json({ success: true, message: "Income deleted.", ...payload });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
+  addIncome,
+  updateIncome,
+  deleteIncome,
   getStatement,
   exportStatement,
   exportStatementJson,

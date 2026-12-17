@@ -25,6 +25,20 @@ const expenseSchema = new mongoose.Schema(
       default: Date.now,
       index: true,
     },
+    course: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Course",
+      default: null,
+    },
+    batch: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Batch",
+      default: null,
+    },
+    paidTo: {
+      type: String,
+      default: "",
+    },
     academicSession: {
       type: String,
       default: "",

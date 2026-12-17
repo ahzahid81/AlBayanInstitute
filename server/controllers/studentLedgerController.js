@@ -1,164 +1,64 @@
 const StudentLedger = require("../models/StudentLedger");
 const Payment = require("../models/Payment");
-const PaymentItem = require("../models/PaymentItem");
 const Student = require("../models/Student");
+const { computeDues, isFallenDue } = require("../services/feeEngine");
+const { fail, wrap } = require("../utils/http");
 
-// ============================================
-// GET STUDENT LEDGER
-// ============================================
+// Every money movement of a student (charges at collection, payments,
+// discounts, reversals) with a running balance.
+const getStudentLedger = wrap(async (req, res) => {
+  const { studentId } = req.params;
+  const { limit = 200, page = 1 } = req.query;
+  const student = await Student.findById(studentId).select("studentId name mobile").lean();
+  if (!student) return fail(res, 404, "Student not found.");
 
-const getStudentLedger = async (req, res) => {
-  try {
-    const { studentId } = req.params;
-    const { academicSession, limit = 100, page = 1 } = req.query;
+  const filter = { student: studentId };
+  if (req.query.enrollment) filter.enrollment = req.query.enrollment;
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const [entries, total, last] = await Promise.all([
+    StudentLedger.find(filter).populate("createdBy", "name").populate("payment", "receiptNo")
+      .sort({ transactionDate: -1, createdAt: -1 }).skip(skip).limit(parseInt(limit)).lean(),
+    StudentLedger.countDocuments(filter),
+    StudentLedger.findOne({ student: studentId }).sort({ createdAt: -1 }).lean(),
+  ]);
+  res.json({ success: true, student, entries, currentBalance: last ? last.balance : 0, pagination: { total, page: Number(page), limit: Number(limit) } });
+});
 
-    const student = await Student.findById(studentId);
-    if (!student) {
-      return res.status(404).json({ success: false, message: "Student not found." });
-    }
+// Fee position of a student: paid so far and dues per enrollment.
+const getStudentDueSummary = wrap(async (req, res) => {
+  const student = await Student.findById(req.params.studentId).select("studentId name mobile").lean();
+  if (!student) return fail(res, 404, "Student not found.");
+  const [{ byEnrollment, dueItems }, paidAgg, recentPayments] = await Promise.all([
+    computeDues([student._id]),
+    Payment.aggregate([{ $match: { student: student._id, isVoided: false } }, { $group: { _id: null, totalPaid: { $sum: "$paidAmount" } } }]),
+    Payment.find({ student: student._id, isVoided: false }).sort({ receiveDate: -1 }).limit(5).lean(),
+  ]);
+  const outstanding = dueItems.filter((d) => isFallenDue(d)).reduce((s, d) => s + d.dueAmount, 0);
+  res.json({
+    success: true,
+    student,
+    summary: {
+      totalPaid: paidAgg[0]?.totalPaid || 0,
+      outstanding,
+      upcoming: dueItems.reduce((s, d) => s + d.dueAmount, 0) - outstanding,
+      dueItemsCount: dueItems.length,
+    },
+    enrollments: byEnrollment.map((e) => ({ enrollment: e.enrollment._id, courseName: e.courseName, batchName: e.batchName, totalDue: e.totalDue })),
+    recentPayments,
+  });
+});
 
-    const filter = { student: studentId };
-    if (academicSession) filter.academicSession = academicSession;
-
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-
-    const entries = await StudentLedger.find(filter)
-      .populate("createdBy", "name")
-      .populate("payment", "receiptNo")
-      .sort({ transactionDate: -1, createdAt: -1 })
-      .skip(skip)
-      .limit(parseInt(limit));
-
-    const total = await StudentLedger.countDocuments(filter);
-
-    // Calculate current balance
-    const balanceResult = await StudentLedger.aggregate([
-      { $match: filter },
-      { $group: { _id: null, balance: { $last: "$balance" } } },
-    ]);
-
-    const currentBalance = balanceResult.length > 0 ? balanceResult[0].balance : 0;
-
-    return res.status(200).json({
-      success: true,
-      student: { _id: student._id, name: student.name, studentId: student.studentId, className: student.className },
-      entries,
-      currentBalance,
-      pagination: {
-        total,
-        page: parseInt(page),
-        limit: parseInt(limit),
-        pages: Math.ceil(total / parseInt(limit)),
-      },
-    });
-  } catch (error) {
-    console.log(error);
-    return res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// ============================================
-// GET STUDENT DUE SUMMARY
-// ============================================
-
-const getStudentDueSummary = async (req, res) => {
-  try {
-    const { studentId } = req.params;
-    const { academicSession } = req.query;
-
-    const student = await Student.findById(studentId);
-    if (!student) {
-      return res.status(404).json({ success: false, message: "Student not found." });
-    }
-
-    const session = academicSession || student.session || "2026";
-
-    // Get all unpaid/partial payment items for this student in this session
-    const dueItems = await PaymentItem.find({
-      student: studentId,
-      paymentStatus: { $in: ["Unpaid", "Partial"] },
-      year: parseInt(session) || new Date().getFullYear(),
-    })
-      .populate("feeCategory", "name code category")
-      .populate("payment", "receiptNo receiveDate")
-      .sort({ createdAt: -1 });
-
-    const totalDue = dueItems.reduce((sum, item) => sum + (item.dueAmount || 0), 0);
-
-    // Get last 5 payments
-    const recentPayments = await Payment.find({
-      student: studentId,
-      isVoided: false,
-      academicSession: session,
-    })
-      .sort({ receiveDate: -1 })
-      .limit(5);
-
-    // Get total paid across all payments
-    const paymentAgg = await Payment.aggregate([
-      { $match: { student: student._id, isVoided: false, academicSession: session } },
-      { $group: { _id: null, totalPaid: { $sum: "$paidAmount" } } },
-    ]);
-    const totalPaid = paymentAgg.length > 0 ? paymentAgg[0].totalPaid : 0;
-
-    // Get opening balance (balance before first payment-related ledger entry in this session)
-    const firstLedger = await StudentLedger.findOne({
-      student: studentId,
-      academicSession: session,
-      transactionType: "Payment",
-    }).sort({ createdAt: 1 });
-
-    let openingBalance = 0;
-    if (firstLedger) {
-      const beforeFirstPayment = await StudentLedger.findOne({
-        student: studentId,
-        createdAt: { $lt: firstLedger.createdAt },
-      }).sort({ createdAt: -1 });
-      openingBalance = beforeFirstPayment ? beforeFirstPayment.balance : 0;
-    }
-
-    // Get current ledger balance
-    const lastLedger = await StudentLedger.findOne({ student: studentId, academicSession: session })
-      .sort({ createdAt: -1 });
-
-    const balance = lastLedger ? lastLedger.balance : 0;
-
-    return res.status(200).json({
-      success: true,
-      student: { _id: student._id, name: student.name, studentId: student.studentId, className: student.className },
-      academicSession: session,
-      summary: {
-        openingBalance,
-        totalPaid,
-        totalDue,
-        currentBalance: balance,
-        dueItemsCount: dueItems.length,
-      },
-      dueItems,
-      recentPayments,
-    });
-  } catch (error) {
-    console.log(error);
-    return res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// ============================================
-// CREATE LEDGER ENTRY (internal helper)
-// ============================================
-
-const createLedgerEntry = async ({ student, studentId, academicSession, payment, paymentItem, transactionType, description, debit, credit, createdBy, remarks, session: mongoSession }) => {
+const createLedgerEntry = async ({ student, studentId, academicSession, payment, paymentItem, enrollment, transactionType, description, debit, credit, createdBy, remarks, session: mongoSession }) => {
   const opts = mongoSession ? { session: mongoSession } : {};
   const lastEntry = await StudentLedger.findOne({ student }).sort({ createdAt: -1 }).session(mongoSession || null);
-  const previousBalance = lastEntry ? lastEntry.balance : 0;
-  const balance = previousBalance + (debit || 0) - (credit || 0);
-
-  const entry = await StudentLedger.create([{
+  const balance = (lastEntry ? lastEntry.balance : 0) + (debit || 0) - (credit || 0);
+  const [entry] = await StudentLedger.create([{
     student,
     studentId,
-    academicSession: academicSession || "2026",
+    academicSession: academicSession || String(new Date().getFullYear()),
     payment: payment || null,
     paymentItem: paymentItem || null,
+    enrollment: enrollment || null,
     transactionType: transactionType || "Adjustment",
     description: description || "",
     debit: debit || 0,
@@ -167,12 +67,7 @@ const createLedgerEntry = async ({ student, studentId, academicSession, payment,
     createdBy: createdBy || null,
     remarks: remarks || "",
   }], opts);
-
-  return entry[0];
+  return entry;
 };
 
-module.exports = {
-  getStudentLedger,
-  getStudentDueSummary,
-  createLedgerEntry,
-};
+module.exports = { getStudentLedger, getStudentDueSummary, createLedgerEntry };

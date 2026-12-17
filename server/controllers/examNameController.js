@@ -122,7 +122,7 @@ const updateExamName = async (
       await ExamName.findByIdAndUpdate(
         req.params.id,
         { name },
-        { new: true }
+        { returnDocument: "after" }
       );
 
     if (!examName) {

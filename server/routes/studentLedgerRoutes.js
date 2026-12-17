@@ -1,23 +1,10 @@
 const express = require("express");
 const router = express.Router();
-
-const { protect } = require("../middlewares/authMiddleware");
-
-const {
-  getStudentLedger,
-  getStudentDueSummary,
-} = require("../controllers/studentLedgerController");
-
-router.get(
-  "/:studentId",
-  protect,
-  getStudentLedger
-);
-
-router.get(
-  "/due-summary/:studentId",
-  protect,
-  getStudentDueSummary
-);
-
+const { protect, authorizeRoles, protectStaffOrStudent } = require("../middlewares/authMiddleware");
+const admin = [protect, authorizeRoles("admin")];
+const finance = [protect, authorizeRoles("admin", "account-manager")];
+const office = [protect, authorizeRoles("admin", "account-manager")];
+const c = require("../controllers/studentLedgerController");
+router.get("/student/:studentId", ...office, c.getStudentLedger);
+router.get("/student/:studentId/summary", ...office, c.getStudentDueSummary);
 module.exports = router;

@@ -1,48 +1,12 @@
 const express = require("express");
-
 const router = express.Router();
+const { protect } = require("../middlewares/authMiddleware");
+const c = require("../controllers/reportController");
 
-const {
-  createEntry,
-  getClassReport,
-  getAllReports,
-  getPendingSubjects,
-  getPendingSummary,
-  deleteEntry,
-  updateEntry,
-} = require("../controllers/reportController");
-
-router.post("/create", createEntry);
-
-router.get(
-  "/class-report",
-  getClassReport
-);
-
-router.get(
-  "/all",
-  getAllReports
-);
-
-router.get(
-  "/pending",
-  getPendingSubjects
-);
-
-// Must be declared before "/:reportId/:entryId" style routes to stay unambiguous.
-router.get(
-  "/pending-summary",
-  getPendingSummary
-);
-
-router.delete(
-  "/:reportId/:entryId",
-  deleteEntry
-);
-
-router.put(
-  "/:reportId/:entryId",
-  updateEntry
-);
-
+router.post("/create", protect, c.createEntry);
+router.get("/batch", protect, c.getBatchReport);
+router.get("/all", protect, c.getAllReports);
+router.get("/pending-summary", protect, c.getPendingSummary);
+router.put("/:reportId/:entryId", protect, c.updateEntry);
+router.delete("/:reportId/:entryId", protect, c.deleteEntry);
 module.exports = router;

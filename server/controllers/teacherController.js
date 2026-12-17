@@ -1,303 +1,101 @@
-const Teacher = require("../models/Teacher");
-
 const bcrypt = require("bcryptjs");
+const Teacher = require("../models/Teacher");
+const Batch = require("../models/Batch");
+const { wrap, fail, escapeRegex } = require("../utils/http");
+const { generatePassword, MIN_STAFF_PASSWORD } = require("../utils/password");
 
-const DEFAULT_TEACHER_PASSWORD =
-  "AlBayan2026";
+const ROLES = ["admin", "teacher", "account-manager"];
+const str = (v) => (typeof v === "string" ? v.trim() : "");
+const emailTaken = (email, exceptId) =>
+  Teacher.exists({ email: new RegExp("^" + escapeRegex(email) + "$", "i"), ...(exceptId ? { _id: { $ne: exceptId } } : {}) });
 
+// Attach each teacher's batches (Batch.teachers is the source of truth).
+const withBatches = async (teachers) => {
+  const batches = await Batch.find({ teachers: { $in: teachers.map((t) => t._id) } }).select("name code status teachers course").populate("course", "name").lean();
+  return teachers.map((t) => ({
+    ...(t.toJSON ? t.toJSON() : t),
+    batches: batches.filter((b) => b.teachers.some((x) => x.toString() === t._id.toString())).map(({ teachers: _t, ...b }) => b),
+  }));
+};
 
-// GET ALL TEACHERS
-const getTeachers = async (
-  req,
-  res
-) => {
-  try {
+// GET /teachers (any staff): names and roles, for pickers.
+const getTeachers = wrap(async (req, res) => {
+  const teachers = await Teacher.find().select("name role").sort({ createdAt: 1 });
+  res.json(await withBatches(teachers));
+});
 
-    const teachers =
-      await Teacher.find()
-        .select(
-          "_id name role assignments"
-        )
-        .sort({
-          createdAt: 1,
-        });
+// GET /teachers/manage (admin): accounts with last activity. Passwords are never returned.
+const getTeachersManage = wrap(async (req, res) => {
+  const teachers = await Teacher.find().select("name email role lastLogin lastActive createdAt").sort({ createdAt: 1 });
+  res.json(await withBatches(teachers));
+});
 
-    res.status(200).json(
-      teachers
-    );
+// POST /teachers/create (admin). Without a password a strong one is generated and shown once.
+const createTeacher = wrap(async (req, res) => {
+  const name = str(req.body.name);
+  const email = str(req.body.email).toLowerCase();
+  const role = ROLES.includes(req.body.role) ? req.body.role : "teacher";
+  if (!name || !/^\S+@\S+\.\S+$/.test(email)) return fail(res, 400, "Name and a valid email are required.");
+  if (await emailTaken(email)) return fail(res, 400, "This email is already used.");
+  const given = str(req.body.password);
+  if (given && given.length < MIN_STAFF_PASSWORD) return fail(res, 400, `Password must be at least ${MIN_STAFF_PASSWORD} characters.`);
+  const password = given || generatePassword();
+  const teacher = await Teacher.create({ name, email, role, password: await bcrypt.hash(password, 10), passwordChangedAt: new Date() });
+  res.status(201).json({ message: "Staff account created", teacher, password });
+});
 
-  } catch (error) {
+const otherAdmins = (id) => Teacher.countDocuments({ role: "admin", _id: { $ne: id } });
 
-    res.status(500).json({
-      message: error.message,
-    });
+// PUT /teachers/:id (admin)
+const updateTeacher = wrap(async (req, res) => {
+  const teacher = await Teacher.findById(req.params.id);
+  if (!teacher) return fail(res, 404, "Staff member not found.");
+  const name = str(req.body.name);
+  const email = str(req.body.email).toLowerCase();
+  const role = req.body.role;
+  const password = str(req.body.password);
+
+  if (name) teacher.name = name;
+  if (email && email !== teacher.email) {
+    if (!/^\S+@\S+\.\S+$/.test(email)) return fail(res, 400, "Please enter a valid email.");
+    if (await emailTaken(email, teacher._id)) return fail(res, 400, "This email is already used.");
+    teacher.email = email;
   }
-};
-
-
-// GET ALL TEACHERS (admin view: email, password, last activity)
-const getTeachersManage = async (
-  req,
-  res
-) => {
-  try {
-
-    const teachers =
-      await Teacher.find()
-        .select(
-          "_id name email role assignments lastLogin lastActive plainPassword"
-        )
-        .sort({
-          createdAt: 1,
-        });
-
-    res.status(200).json(
-      teachers
-    );
-
-  } catch (error) {
-
-    res.status(500).json({
-      message: error.message,
-    });
-
+  if (role && role !== teacher.role) {
+    if (!ROLES.includes(role)) return fail(res, 400, "Unknown role.");
+    if (teacher.role === "admin" && !(await otherAdmins(teacher._id))) return fail(res, 400, "The institute needs at least one admin.");
+    teacher.role = role;
+    teacher.passwordChangedAt = new Date(); // sign out old sessions with the old role
   }
-};
-
-
-// CREATE TEACHER
-const createTeacher = async (
-  req,
-  res
-) => {
-  try {
-
-    const {
-      name,
-      email,
-      password,
-      assignments,
-      role,
-    } = req.body;
-
-    const existingTeacher =
-      await Teacher.findOne({
-        email,
-      });
-
-    if (existingTeacher) {
-
-      return res.status(400).json({
-        message:
-          "Teacher already exists",
-      });
-    }
-
-    const finalPassword =
-      password || DEFAULT_TEACHER_PASSWORD;
-
-    const hashedPassword =
-      await bcrypt.hash(finalPassword, 10);
-
-    const teacher =
-      await Teacher.create({
-        name,
-        email,
-        password:
-          hashedPassword,
-        plainPassword: finalPassword,
-        role,
-        assignments,
-      });
-
-    res.status(201).json({
-      message:
-        "Teacher Created",
-      teacher,
-    });
-
-  } catch (error) {
-
-    res.status(500).json({
-      message: error.message,
-    });
+  if (password) {
+    if (password.length < MIN_STAFF_PASSWORD) return fail(res, 400, `Password must be at least ${MIN_STAFF_PASSWORD} characters.`);
+    teacher.password = await bcrypt.hash(password, 10);
+    teacher.passwordChangedAt = new Date();
   }
-};
+  await teacher.save();
+  res.json({ message: "Saved", teacher });
+});
 
+// PUT /teachers/:id/reset-password (admin): new random password, shown once; old sessions end.
+const resetTeacherPassword = wrap(async (req, res) => {
+  const teacher = await Teacher.findById(req.params.id);
+  if (!teacher) return fail(res, 404, "Staff member not found.");
+  const password = generatePassword();
+  teacher.password = await bcrypt.hash(password, 10);
+  teacher.passwordChangedAt = new Date();
+  await teacher.save();
+  res.json({ message: "New password created", password });
+});
 
-// DELETE TEACHER
-const deleteTeacher = async (
-  req,
-  res
-) => {
-  try {
+// DELETE /teachers/:id (admin)
+const deleteTeacher = wrap(async (req, res) => {
+  if (String(req.params.id) === String(req.user._id)) return fail(res, 400, "You cannot delete your own account.");
+  const teacher = await Teacher.findById(req.params.id);
+  if (!teacher) return fail(res, 404, "Staff member not found.");
+  if (teacher.role === "admin" && !(await otherAdmins(teacher._id))) return fail(res, 400, "The institute needs at least one admin.");
+  await Batch.updateMany({ teachers: teacher._id }, { $pull: { teachers: teacher._id } });
+  await teacher.deleteOne();
+  res.json({ message: "Deleted" });
+});
 
-    await Teacher.findByIdAndDelete(
-      req.params.id
-    );
-
-    res.status(200).json({
-      message:
-        "Teacher Deleted",
-    });
-
-  } catch (error) {
-
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-};
-
-// RESET A SINGLE TEACHER PASSWORD (to the fixed default)
-const resetTeacherPassword = async (
-  req,
-  res
-) => {
-  try {
-
-    const teacher =
-      await Teacher.findById(
-        req.params.id
-      );
-
-    if (!teacher) {
-      return res.status(404).json({
-        message: "Teacher not found",
-      });
-    }
-
-    teacher.password =
-      await bcrypt.hash(
-        DEFAULT_TEACHER_PASSWORD,
-        10
-      );
-
-    teacher.plainPassword =
-      DEFAULT_TEACHER_PASSWORD;
-
-    await teacher.save();
-
-    res.status(200).json({
-      message:
-        "Password reset to the default",
-      plainPassword: DEFAULT_TEACHER_PASSWORD,
-    });
-
-  } catch (error) {
-
-    if (error.kind === "ObjectId") {
-      return res.status(404).json({
-        message: "Teacher not found",
-      });
-    }
-
-    res.status(500).json({
-      message: error.message,
-    });
-
-  }
-};
-
-// RESET ALL TEACHERS PASSWORD (to the fixed default)
-const resetAllTeacherPasswords = async (
-  req,
-  res
-) => {
-  try {
-
-    const hashed =
-      await bcrypt.hash(
-        DEFAULT_TEACHER_PASSWORD,
-        10
-      );
-
-    const result =
-      await Teacher.updateMany(
-        {},
-
-        {
-          password: hashed,
-          plainPassword: DEFAULT_TEACHER_PASSWORD,
-        }
-      );
-
-    res.status(200).json({
-      message:
-        "All teacher passwords reset to the default",
-      count: result.modifiedCount,
-    });
-
-  } catch (error) {
-
-    res.status(500).json({
-      message: error.message,
-    });
-
-  }
-};
-
-// UPDATE TEACHER
-const updateTeacher = async (
-  req,
-  res
-) => {
-  try {
-
-    const {
-      name,
-      email,
-      password,
-      role,
-      assignments,
-    } = req.body;
-
-    const updateFields = {
-      name,
-      email,
-      role,
-      assignments,
-    };
-
-    if (password && password.trim() !== "") {
-      updateFields.password =
-        await bcrypt.hash(password, 10);
-      updateFields.plainPassword =
-        password;
-    }
-
-    const teacher =
-      await Teacher.findByIdAndUpdate(
-        req.params.id,
-
-        updateFields,
-
-        {
-          new: true,
-        }
-      );
-
-    res.status(200).json({
-      message:
-        "Teacher Updated",
-
-      teacher,
-    });
-
-  } catch (error) {
-
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-};
-
-module.exports = {
-  getTeachers,
-  getTeachersManage,
-  resetTeacherPassword,
-  resetAllTeacherPasswords,
-  createTeacher,
-  deleteTeacher,
-  updateTeacher,
-};
+module.exports = { getTeachers, getTeachersManage, createTeacher, updateTeacher, resetTeacherPassword, deleteTeacher };

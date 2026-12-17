@@ -3,6 +3,7 @@ import signatureController from "../../assets/signature-controller.png";
 import signaturePrincipal from "../../assets/signature-principal.png";
 import { QRCodeSVG } from "qrcode.react";
 import { getRemark } from "../../lib/remarks";
+import { fileUrl } from "../ui";
 
 const GRADING_SYSTEM = [
   { grade: "A+", range: "80% - 100%", point: "5.00" },
@@ -44,7 +45,6 @@ const ReportCard = ({ data, id }) => {
   const isFail = result.status === "Fail";
   const isAbsent = result.status === "Absent";
   const entries = result.entries || [];
-  const isHifz = !!result.isHifz;
 
   return (
     <div
@@ -58,10 +58,10 @@ const ReportCard = ({ data, id }) => {
         <div className="pointer-events-none select-none absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[3px] bg-gradient-to-r from-transparent via-yellow-400 to-transparent" />
         <div className="relative flex items-center gap-4">
           <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg ring-4 ring-yellow-400/40">
-            <img src={logo} alt="Al Bayan Institue logo" className="w-14 h-14 object-contain" />
+            <img src={logo} alt="Al Bayan Institute logo" className="w-14 h-14 object-contain" />
           </div>
           <div>
-            <h1 className="text-center text-3xl font-black uppercase tracking-wide">Al Bayan Institue</h1>
+            <h1 className="text-center text-3xl font-black uppercase tracking-wide">Al Bayan Institute</h1>
             <p className="text-center text-[12px] text-yellow-300 font-semibold tracking-wide">Learn Arabic and Islamic Shariah</p>
             <p className="text-center text-[10px] text-white/70 font-medium">Learn Arabic and Islamic Shariah</p>
           </div>
@@ -84,7 +84,7 @@ const ReportCard = ({ data, id }) => {
           </div>
         </div>
         <p className="relative text-center text-[10px] text-slate-500 mt-1 mb-2">
-          Academic Session: {exam.academicSession}
+          {exam.course?.name}
         </p>
 
         {/* PHOTO (LEFT) | INFO (MIDDLE) | GRADING SYSTEM (RIGHT) */}
@@ -94,7 +94,7 @@ const ReportCard = ({ data, id }) => {
             <div className="flex-1 border border-slate-200 rounded-xl p-1.5 bg-white shadow-sm flex flex-col">
               {student.photo ? (
                 <img
-                  src={student.photo}
+                  src={fileUrl(student.photo)}
                   alt={student.name}
                   className="flex-1 w-full min-h-0 object-cover rounded-lg border border-slate-200"
                 />
@@ -118,10 +118,10 @@ const ReportCard = ({ data, id }) => {
 
             <div className="mt-2 flex-1 divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
               {[
-                { label: "Class", value: student.className },
-                { label: "Section", value: student.section },
+                { label: "Course", value: exam.course?.name },
+                { label: "Batch", value: student.batchName },
                 { label: "Student ID", value: student.studentId },
-                { label: "Session", value: exam.academicSession },
+                { label: "Position", value: result.position ? `${result.position} of ${result.totalStudents}` : "—" },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between px-3 py-1.5 bg-white odd:bg-slate-50/50">
                   <span className="text-[11px] text-slate-400 font-medium uppercase tracking-wide">{row.label}</span>
@@ -131,11 +131,6 @@ const ReportCard = ({ data, id }) => {
             </div>
 
             <div className="mt-2 flex items-center gap-2">
-              {isHifz && (
-                <span className="px-2.5 py-1 rounded-full bg-teal-100 text-teal-700 text-[10px] font-black uppercase tracking-wider">
-                  Hifz Student
-                </span>
-              )}
               {/* <span className={`px-3 py-1 rounded-full font-black text-[11px] ${isFail ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}`}>
                 {isFail ? "❌ Failed" : "✅ Passed"}
               </span> */}
@@ -248,7 +243,7 @@ const ReportCard = ({ data, id }) => {
           <div className="border rounded-xl p-1.5 text-center bg-slate-50">
             <div className="flex justify-center">
               <QRCodeSVG
-                value={`Al Bayan Institue\n${student.studentId}\n${student.name}\n${entries.map((e) => `${e.subjectName}:${e.status === "Absent" ? "—" : e.obtainedMarks}/${e.fullMarks}`).join("\n")}\nTotal: ${result.totalObtained}/${result.totalFullMarks}\nGPA: ${isAbsent ? "—" : isFail ? "0.00" : result.gpa.toFixed(2)}\nRemarks: ${isAbsent ? "Absent" : isFail ? "Fail" : getRemark(result.percentage)}`}
+                value={`Al Bayan Institute\n${student.studentId}\n${student.name}\n${entries.map((e) => `${e.subjectName}:${e.status === "Absent" ? "—" : e.obtainedMarks}/${e.fullMarks}`).join("\n")}\nTotal: ${result.totalObtained}/${result.totalFullMarks}\nGPA: ${isAbsent ? "—" : isFail ? "0.00" : result.gpa.toFixed(2)}\nRemarks: ${isAbsent ? "Absent" : isFail ? "Fail" : getRemark(result.percentage)}`}
                 size={100}
                 includeMargin
               />

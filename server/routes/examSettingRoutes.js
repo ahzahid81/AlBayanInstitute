@@ -1,173 +1,26 @@
 const express = require("express");
-
 const router = express.Router();
+const { protect, authorizeRoles } = require("../middlewares/authMiddleware");
+const e = require("../controllers/examController");
+const r = require("../controllers/examResultController");
+const admin = [protect, authorizeRoles("admin")];
 
-const {
+router.get("/", protect, e.getExams);
+router.post("/", ...admin, e.createExam);
+router.get("/:id", protect, e.getExam);
+router.put("/:id", ...admin, e.updateExam);
+router.delete("/:id", ...admin, e.deleteExam);
 
-protect,
+router.get("/:examId/subjects", protect, e.getSubjects);
+router.post("/:examId/subjects/bulk", ...admin, e.bulkSetSubjects);
+router.post("/:examId/subjects", ...admin, e.createSubject);
+router.put("/:examId/subjects/:subjectId", ...admin, e.updateSubject);
+router.delete("/:examId/subjects/:subjectId", ...admin, e.deleteSubject);
 
-authorizeRoles,
-
-} = require("../middlewares/authMiddleware");
-
-const {
-
-createExam,
-
-getExams,
-
-getExam,
-
-updateExam,
-
-deleteExam,
-
-} = require("../controllers/examSettingController");
-
-const {
-
-createSubject,
-
-getSubjects,
-
-updateSubject,
-
-deleteSubject,
-
-bulkSetSubjects,
-
-} = require("../controllers/examSubjectController");
-
-const {
-
-getStudentsForMarks,
-
-saveMarks,
-
-getResults,
-
-getResult,
-
-publishResults,
-
-exportResults,
-
-} = require("../controllers/examResultController");
-
-// =====================================
-// EXAM SETTINGS
-// =====================================
-
-router.post(
-"/",
-protect,
-authorizeRoles("admin"),
-createExam
-);
-
-router.get(
-"/",
-protect,
-getExams
-);
-
-router.get(
-"/:id",
-protect,
-getExam
-);
-
-router.put(
-"/:id",
-protect,
-authorizeRoles("admin"),
-updateExam
-);
-
-router.delete(
-"/:id",
-protect,
-authorizeRoles("admin"),
-deleteExam
-);
-
-// =====================================
-// EXAM SUBJECTS
-// =====================================
-
-router.post(
-"/:examId/subjects/bulk",
-protect,
-authorizeRoles("admin"),
-bulkSetSubjects
-);
-
-router.post(
-"/:examId/subjects",
-protect,
-authorizeRoles("admin"),
-createSubject
-);
-
-router.get(
-"/:examId/subjects",
-protect,
-getSubjects
-);
-
-router.put(
-"/:examId/subjects/:subjectId",
-protect,
-authorizeRoles("admin"),
-updateSubject
-);
-
-router.delete(
-"/:examId/subjects/:subjectId",
-protect,
-authorizeRoles("admin"),
-deleteSubject
-);
-
-// =====================================
-// EXAM RESULTS / MARKS
-// =====================================
-
-router.get(
-"/:examId/students",
-protect,
-getStudentsForMarks
-);
-
-router.post(
-"/:examId/results/save",
-protect,
-saveMarks
-);
-
-router.get(
-"/:examId/results",
-protect,
-getResults
-);
-
-router.get(
-"/:examId/results/student/:studentId",
-protect,
-getResult
-);
-
-router.post(
-  "/:examId/results/publish",
-  protect,
-  authorizeRoles("admin"),
-  publishResults
-);
-
-router.get(
-  "/:examId/results/export",
-  protect,
-  exportResults
-);
-
+router.get("/:examId/students", protect, r.getStudentsForMarks);
+router.post("/:examId/results/save", protect, r.saveMarks);
+router.get("/:examId/results", protect, r.getResults);
+router.get("/:examId/results/export", protect, r.exportResults);
+router.get("/:examId/results/student/:studentId", protect, r.getResult);
+router.post("/:examId/results/publish", ...admin, r.publishResults);
 module.exports = router;

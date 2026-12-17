@@ -24,14 +24,14 @@ export default function EventsPage() {
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Events & Activities | Al Bayan Institue",
+          name: "Events & Activities | Al Bayan Institute",
           url: `${SITE_URL}/events`,
           isPartOf: { "@id": `${SITE_URL}/#website` },
         },
         {
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "Al Bayan Institue Events",
+          name: "Al Bayan Institute Events",
           itemListElement: events.map((event, index) => ({
             "@type": "ListItem",
             position: index + 1,
@@ -46,8 +46,8 @@ export default function EventsPage() {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <SEO
         title="School Events & Activities"
-        description="Every celebration, competition and milestone at Al Bayan Institue — school events and activities in one place."
-        keywords="Al Bayan Institue events, school activities Sylhet, Al Bayan Institue school events, school celebrations Sylhet"
+        description="Every celebration, competition and milestone at Al Bayan Institute — school events and activities in one place."
+        keywords="Al Bayan Institute events, school activities Sylhet, Al Bayan Institute school events, school celebrations Sylhet"
         url={`${SITE_URL}/events`}
         image={
           events?.length && events[0]?.thumbnail
@@ -61,8 +61,8 @@ export default function EventsPage() {
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img src={logo} alt="Al Bayan Institue" className="w-9 h-9 object-contain flex-shrink-0" />
-            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0" />
+            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institute</span>
           </Link>
           <Link
             to="/student-login"
@@ -145,10 +145,10 @@ export default function EventsPage() {
       <footer className="bg-gray-900 text-gray-400 py-8 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Al Bayan Institue" className="w-8 h-8 object-contain" />
-            <span className="text-sm font-semibold text-white">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
+            <span className="text-sm font-semibold text-white">Al Bayan Institute</span>
           </div>
-          <p className="text-xs">&copy; {bdYear()} Al Bayan Institue. All rights reserved.</p>
+          <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
         </div>
       </footer>
     </div>

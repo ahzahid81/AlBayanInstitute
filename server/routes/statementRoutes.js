@@ -1,39 +1,23 @@
 const express = require("express");
 const router = express.Router();
-
 const { protect, authorizeRoles } = require("../middlewares/authMiddleware");
+const c = require("../controllers/statementController");
+const r = require("../controllers/financeReportController");
+const finance = [protect, authorizeRoles("admin", "account-manager")];
 
-const {
-  getStatement,
-  exportStatement,
-  exportStatementJson,
-  addExpense,
-  updateExpense,
-  deleteExpense,
-  addFundTransfer,
-  deleteFundTransfer,
-  resetAccount,
-} = require("../controllers/statementController");
+router.get("/", ...finance, c.getStatement);
+router.get("/export", ...finance, c.exportStatement);
+router.get("/export-json", ...finance, c.exportStatementJson);
+router.post("/income", ...finance, c.addIncome);
+router.put("/income/:id", ...finance, c.updateIncome);
+router.delete("/income/:id", ...finance, c.deleteIncome);
+router.post("/expense", ...finance, c.addExpense);
+router.put("/expense/:id", ...finance, c.updateExpense);
+router.delete("/expense/:id", ...finance, c.deleteExpense);
+router.post("/fund-transfer", ...finance, c.addFundTransfer);
+router.delete("/fund-transfer/:id", ...finance, c.deleteFundTransfer);
+router.post("/reset", protect, authorizeRoles("admin"), c.resetAccount);
 
-// Full school statement (balances, breakdown, recent entries, audit history)
-router.get("/", protect, getStatement);
-
-// Date-wise CSV download
-router.get("/export", protect, exportStatement);
-
-// Date-wise report as JSON (used by the printable Print Statement)
-router.get("/export-json", protect, exportStatementJson);
-
-// Expenses
-router.post("/expense", protect, addExpense);
-router.put("/expense/:id", protect, updateExpense);
-router.delete("/expense/:id", protect, deleteExpense);
-
-// Fund transfers
-router.post("/fund-transfer", protect, addFundTransfer);
-router.delete("/fund-transfer/:id", protect, deleteFundTransfer);
-
-// Close the audit and reset the accounts (admin only)
-router.post("/reset", protect, authorizeRoles("admin"), resetAccount);
-
+router.get("/reports/summary", ...finance, r.getFinanceSummary);
+router.get("/reports/dues", ...finance, r.getDuesReport);
 module.exports = router;

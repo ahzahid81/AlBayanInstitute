@@ -2,6 +2,7 @@ const logo = "/AlBayanLogo.png";
 import signatureController from "../../assets/signature-controller.png";
 import signaturePrincipal from "../../assets/signature-principal.png";
 import { QRCodeSVG } from "qrcode.react";
+import { fileUrl } from "../ui";
 
 const AdmitCardPreview = ({ student, exam, onPrint, bulk = false }) => {
     if (!student || !exam) return null;
@@ -31,10 +32,10 @@ const AdmitCardPreview = ({ student, exam, onPrint, bulk = false }) => {
                 <div className="bg-gradient-to-r from-[#3B0A0D] to-[#B82025] text-white px-5 py-2 flex justify-between items-center">
                     <div className="flex items-center gap-3">
                         <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center flex-shrink-0">
-                            <img src={logo} alt="Al Bayan Institue logo" className="w-9 h-9 object-contain" />
+                            <img src={logo} alt="Al Bayan Institute logo" className="w-9 h-9 object-contain" />
                         </div>
                         <div>
-                            <h1 className="text-lg font-black uppercase tracking-wide leading-tight">Al Bayan Institue</h1>
+                            <h1 className="text-lg font-black uppercase tracking-wide leading-tight">Al Bayan Institute</h1>
                             <p className="text-[10px] text-yellow-300 font-medium leading-tight">Learn Arabic and Islamic Shariah</p>
                             <p className="text-[9px] text-white/70 leading-tight">Learn Arabic and Islamic Shariah</p>
                         </div>
@@ -43,7 +44,7 @@ const AdmitCardPreview = ({ student, exam, onPrint, bulk = false }) => {
                         <div className="bg-yellow-400 text-[#3B0A0D] font-black text-sm px-4 py-1 rounded-md uppercase tracking-widest">
                             Admit Card
                         </div>
-                        <p className="text-[9px] text-white/70 mt-1">Session {exam.academicSession}</p>
+                        <p className="text-[9px] text-white/70 mt-1">{exam.examCode}</p>
                     </div>
                 </div>
 
@@ -63,7 +64,7 @@ const AdmitCardPreview = ({ student, exam, onPrint, bulk = false }) => {
                             <div className="border border-slate-200 rounded-lg p-1.5 shadow-sm h-full flex flex-col">
                                 {student.photo ? (
                                     <img
-                                        src={student.photo}
+                                        src={fileUrl(student.photo)}
                                         alt={student.name}
                                         className="w-full aspect-[3/4] object-cover rounded border-2 border-slate-200"
                                     />
@@ -92,9 +93,10 @@ const AdmitCardPreview = ({ student, exam, onPrint, bulk = false }) => {
                                 </div>
                                 <div className="grid grid-cols-2 gap-x-5 gap-y-2 mt-3">
                                     <InfoItem label="Student ID" value={student.studentId} />
-                                    <InfoItem label="Class" value={student.className} />
+                                    <InfoItem label="Course" value={exam.course?.name} />
+                                    <InfoItem label="Batch / Roll" value={[student.batchName, student.roll && `Roll ${student.roll}`].filter(Boolean).join(" · ")} />
                                     <InfoItem label="Father's Name" value={student.fatherName} />
-                                    <InfoItem label="Guardian Mobile" value={student.fatherMobile} />
+                                    <InfoItem label="Mobile" value={student.mobile} />
                                 </div>
                             </div>
                         </div>
@@ -106,7 +108,7 @@ const AdmitCardPreview = ({ student, exam, onPrint, bulk = false }) => {
                                     value={JSON.stringify({
                                         id: student.studentId,
                                         name: student.name,
-                                        class: student.className,
+                                        course: exam.course?.name,
                                         session: exam.academicSession,
                                     })}
                                     size={96}
@@ -123,8 +125,8 @@ const AdmitCardPreview = ({ student, exam, onPrint, bulk = false }) => {
                         </div>
                         <div className="flex-1 grid grid-cols-3 divide-x divide-slate-200 bg-white">
                             <div className="px-3 py-2 min-w-0"><InfoItem label="Examination" value={exam.examName} /></div>
-                            <div className="px-3 py-2 min-w-0"><InfoItem label="Academic Session" value={exam.academicSession} /></div>
-                            <div className="px-3 py-2 min-w-0"><InfoItem label="Center" value="Al Bayan Institue" /></div>
+                            <div className="px-3 py-2 min-w-0"><InfoItem label="Exam date" value={exam.startDate ? new Date(exam.startDate).toLocaleDateString("en-GB") : "—"} /></div>
+                            <div className="px-3 py-2 min-w-0"><InfoItem label="Center" value="Al Bayan Institute" /></div>
                         </div>
                     </div>
 

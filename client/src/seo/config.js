@@ -1,4 +1,4 @@
-export const SITE_NAME = "Al Bayan Institue";
+export const SITE_NAME = "Al Bayan Institute";
 export const SITE_URL = "";
 
 const API_BASE = import.meta.env.VITE_API_URL || "";

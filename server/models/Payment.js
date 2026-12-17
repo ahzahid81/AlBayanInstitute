@@ -24,9 +24,10 @@ const paymentSchema = new mongoose.Schema(
       required: true,
     },
 
-    className: {
+    // Course / batch names this receipt covers.
+    courseSummary: {
       type: String,
-      required: true,
+      default: "",
     },
 
     // ===========================

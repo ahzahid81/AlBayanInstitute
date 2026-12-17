@@ -38,19 +38,19 @@ export default function AllGallery() {
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "School Gallery | Al Bayan Institue",
+          name: "School Gallery | Al Bayan Institute",
           url: `${SITE_URL}/gallery`,
           isPartOf: { "@id": `${SITE_URL}/#website` },
         },
         {
           "@context": "https://schema.org",
           "@type": "ImageGallery",
-          name: "Al Bayan Institue Gallery",
+          name: "Al Bayan Institute Gallery",
           url: `${SITE_URL}/gallery`,
           image: photos.map((p) => ({
             "@type": "ImageObject",
             url: absoluteUrl(p.photo),
-            caption: p.altText || "Al Bayan Institue photo",
+            caption: p.altText || "Al Bayan Institute photo",
           })),
         },
       ]
@@ -60,19 +60,19 @@ export default function AllGallery() {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <SEO
         title="School Gallery"
-        description="Every smile, celebration and proud moment — the Al Bayan Institue photo gallery, captured for the Al Bayan Institue family in Sylhet."
-        keywords="Al Bayan Institue gallery, school photos Sylhet, Al Bayan Institue school pictures, school memories Bangladesh"
+        description="Every smile, celebration and proud moment — the Al Bayan Institute photo gallery, captured for the Al Bayan Institute family in Sylhet."
+        keywords="Al Bayan Institute gallery, school photos Sylhet, Al Bayan Institute school pictures, school memories Bangladesh"
         url={`${SITE_URL}/gallery`}
         image={photos?.length ? absoluteUrl(photos[0].photo) : undefined}
-        imageAlt={photos?.length ? photos[0].altText || "Al Bayan Institue photo" : undefined}
+        imageAlt={photos?.length ? photos[0].altText || "Al Bayan Institute photo" : undefined}
         jsonLd={jsonLd}
       />
 
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img src={logo} alt="Al Bayan Institue" className="w-9 h-9 object-contain flex-shrink-0" />
-            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0" />
+            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institute</span>
           </Link>
           <Link
             to="/student-login"
@@ -95,7 +95,7 @@ export default function AllGallery() {
           <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">Moments in Time</h3>
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mt-3">School Gallery</h1>
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
-            Every smile, celebration and proud moment — captured for the Al Bayan Institue family.
+            Every smile, celebration and proud moment — captured for the Al Bayan Institute family.
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export default function AllGallery() {
               >
                 <img
                   src={p.photo}
-                  alt={p.altText || "Al Bayan Institue photo"}
+                  alt={p.altText || "Al Bayan Institute photo"}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -135,10 +135,10 @@ export default function AllGallery() {
       <footer className="bg-gray-900 text-gray-400 py-8 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Al Bayan Institue" className="w-8 h-8 object-contain" />
-            <span className="text-sm font-semibold text-white">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
+            <span className="text-sm font-semibold text-white">Al Bayan Institute</span>
           </div>
-          <p className="text-xs">&copy; {bdYear()} Al Bayan Institue. All rights reserved.</p>
+          <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
         </div>
       </footer>
 
@@ -161,7 +161,7 @@ export default function AllGallery() {
           <figure className="max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>
             <img
               src={photo.photo}
-              alt={photo.altText || "Al Bayan Institue photo"}
+              alt={photo.altText || "Al Bayan Institute photo"}
               className="w-full max-h-[80vh] object-contain rounded-xl"
             />
             {photo.altText && (

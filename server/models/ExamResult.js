@@ -40,7 +40,7 @@ const marksEntrySchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["Pass", "Fail"],
+      enum: ["Pass", "Fail", "Absent"],
       default: "Pass",
     },
   },
@@ -63,7 +63,22 @@ const examResultSchema = new mongoose.Schema(
       required: true,
     },
 
-    className: {
+    enrollment: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Enrollment",
+      default: null,
+    },
+    batch: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Batch",
+      default: null,
+    },
+    course: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Course",
+      default: null,
+    },
+    batchName: {
       type: String,
       default: "",
     },
@@ -117,16 +132,11 @@ const examResultSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["Pass", "Fail"],
+      enum: ["Pass", "Fail", "Absent"],
       default: "Pass",
     },
 
     resultPublished: {
-      type: Boolean,
-      default: false,
-    },
-
-    isHifz: {
       type: Boolean,
       default: false,
     },

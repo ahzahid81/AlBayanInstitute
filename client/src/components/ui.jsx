@@ -1,0 +1,299 @@
+/* eslint-disable react-refresh/only-export-components -- shared UI kit: components plus small helpers */
+// Shared building blocks for the admin panel, so every screen looks the same.
+import { useCallback, useEffect, useState } from "react";
+import { bdToday } from "../utils/bdTime";
+import { Loader2, X, Inbox } from "lucide-react";
+import api from "../services/api";
+
+export const cx = (...c) => c.filter(Boolean).join(" ");
+
+export const money = (n) => `৳${Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—");
+export const fmtDateTime = (d) => (d ? new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
+// Today in Bangladesh (the server works in Asia/Dhaka), whatever the device clock zone.
+export const todayStr = () => bdToday();
+export const toInputDate = (d) => (d ? String(d).slice(0, 10) : "");
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const errMsg = (e, fallback = "Something went wrong") => e?.response?.data?.message || e?.message || fallback;
+export const currentUser = () => { try { return JSON.parse(localStorage.getItem("teacher")) || {}; } catch { return {}; } };
+export const batchLabel = (b) => (b ? `${b.name}${b.code ? ` (${b.code})` : ""}` : "");
+
+// Fetch a URL and keep it fresh: const { data, loading, error, reload } = useFetch("/batches")
+export function useFetch(url, { initial = null, deps = [] } = {}) {
+  const [state, setState] = useState({ data: initial, loading: !!url, error: null });
+  const load = useCallback(async () => {
+    if (!url) { setState({ data: initial, loading: false, error: null }); return; }
+    setState((s) => ({ ...s, loading: true, error: null }));
+    try {
+      const res = await api.get(url);
+      setState({ data: res.data, loading: false, error: null });
+    } catch (e) {
+      setState((s) => ({ ...s, loading: false, error: errMsg(e) }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, ...deps]);
+  useEffect(() => { load(); }, [load]);
+  return { ...state, reload: load, setData: (d) => setState((s) => ({ ...s, data: typeof d === "function" ? d(s.data) : d })) };
+}
+
+export function PageHeader({ title, subtitle, actions, icon: Icon }) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 print:hidden">
+      <div className="flex items-center gap-3">
+        {Icon && (
+          <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <Icon className="w-5 h-5" />
+          </div>
+        )}
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          {subtitle && <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>}
+        </div>
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function Card({ children, className = "", title, actions, padded = true }) {
+  return (
+    <div className={cx("bg-white rounded-2xl border border-gray-200 shadow-sm", className)}>
+      {(title || actions) && (
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+          {title && <h2 className="font-semibold text-gray-900">{title}</h2>}
+          {actions && <div className="flex items-center gap-2">{actions}</div>}
+        </div>
+      )}
+      <div className={padded ? "p-5" : ""}>{children}</div>
+    </div>
+  );
+}
+
+const BTN = {
+  primary: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm shadow-indigo-200",
+  secondary: "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50",
+  danger: "bg-red-600 text-white hover:bg-red-700",
+  ghost: "text-gray-600 hover:bg-gray-100",
+  success: "bg-emerald-600 text-white hover:bg-emerald-700",
+  soft: "bg-indigo-50 text-indigo-700 hover:bg-indigo-100",
+};
+
+export function Button({ variant = "primary", size = "md", icon: Icon, loading, children, className = "", ...props }) {
+  const sz = size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2.5 text-sm";
+  return (
+    <button
+      {...props}
+      disabled={loading || props.disabled}
+      className={cx("inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed", sz, BTN[variant], className)}
+    >
+      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : Icon ? <Icon className={size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4"} /> : null}
+      {children}
+    </button>
+  );
+}
+
+const INPUT = "w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 disabled:bg-gray-50";
+
+export function Field({ label, hint, required, children, className = "" }) {
+  return (
+    <label className={cx("block", className)}>
+      {label && (
+        <span className="block text-xs font-semibold text-gray-600 mb-1.5">
+          {label} {required && <span className="text-red-500">*</span>}
+        </span>
+      )}
+      {children}
+      {hint && <span className="block text-xs text-gray-400 mt-1">{hint}</span>}
+    </label>
+  );
+}
+
+export const Input = ({ className = "", ...p }) => <input {...p} className={cx(INPUT, className)} />;
+export const Textarea = ({ className = "", ...p }) => <textarea rows={3} {...p} className={cx(INPUT, className)} />;
+export function Select({ options = [], placeholder, className = "", ...p }) {
+  return (
+    <select {...p} className={cx(INPUT, "pr-8", className)}>
+      {placeholder !== undefined && <option value="">{placeholder}</option>}
+      {options.map((o) => (typeof o === "string" ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>))}
+    </select>
+  );
+}
+
+const BADGE = {
+  gray: "bg-gray-100 text-gray-700",
+  green: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+  red: "bg-red-50 text-red-700 ring-1 ring-red-200",
+  amber: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
+  blue: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
+  indigo: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200",
+  purple: "bg-purple-50 text-purple-700 ring-1 ring-purple-200",
+};
+export const Badge = ({ color = "gray", children, className = "" }) => (
+  <span className={cx("inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold whitespace-nowrap", BADGE[color], className)}>{children}</span>
+);
+
+const STATUS_COLOR = {
+  Active: "green", Running: "green", Paid: "green", Delivered: "green", Verified: "green", Admitted: "green", Present: "green", Completed: "blue", Pass: "green",
+  Upcoming: "blue", New: "blue", Confirmed: "indigo", Packed: "purple", Shipped: "indigo", Contacted: "amber", Partial: "amber", Late: "amber", Leave: "amber", Suspended: "amber", Unverified: "amber",
+  Inactive: "gray", Archived: "gray", Alumni: "purple", Due: "red", Dropped: "red", Cancelled: "red", Rejected: "red", Returned: "red", Absent: "red", Fail: "red", Refunded: "gray", Waived: "gray",
+};
+export const StatusBadge = ({ status }) => <Badge color={STATUS_COLOR[status] || "gray"}>{status}</Badge>;
+
+export function Spinner({ label = "Loading..." }) {
+  return (
+    <div className="py-16 text-center">
+      <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mx-auto" />
+      <p className="text-sm text-gray-400 mt-3">{label}</p>
+    </div>
+  );
+}
+
+export function Empty({ icon: Icon = Inbox, title = "Nothing here yet", text, action }) {
+  return (
+    <div className="py-14 text-center">
+      <Icon className="w-10 h-10 text-gray-300 mx-auto" />
+      <p className="text-base font-semibold text-gray-700 mt-3">{title}</p>
+      {text && <p className="text-sm text-gray-400 mt-1">{text}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function ErrorBox({ error, onRetry }) {
+  if (!error) return null;
+  return (
+    <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 flex items-center justify-between gap-3">
+      <span>{error}</span>
+      {onRetry && <button onClick={onRetry} className="font-semibold underline">Retry</button>}
+    </div>
+  );
+}
+
+export function StatCard({ label, value, sub, icon: Icon, tone = "indigo", onClick }) {
+  const tones = { indigo: "bg-indigo-50 text-indigo-600", green: "bg-emerald-50 text-emerald-600", red: "bg-red-50 text-red-600", amber: "bg-amber-50 text-amber-600", blue: "bg-blue-50 text-blue-600", purple: "bg-purple-50 text-purple-600" };
+  return (
+    <div onClick={onClick} className={cx("bg-white rounded-2xl border border-gray-200 p-5 shadow-sm", onClick && "cursor-pointer hover:shadow-md transition")}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{label}</p>
+          <p className="text-2xl font-bold text-gray-900 mt-1 truncate">{value}</p>
+          {sub && <p className="text-xs text-gray-500 mt-1">{sub}</p>}
+        </div>
+        {Icon && <div className={cx("w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0", tones[tone])}><Icon className="w-5 h-5" /></div>}
+      </div>
+    </div>
+  );
+}
+
+export function Modal({ open, onClose, title, children, footer, wide }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[90] flex items-start sm:items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm overflow-y-auto" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div className={cx("bg-white rounded-2xl shadow-2xl w-full my-8", wide ? "max-w-3xl" : "max-w-lg")}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="font-semibold text-gray-900">{title}</h3>
+          <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100"><X className="w-5 h-5 text-gray-500" /></button>
+        </div>
+        <div className="p-5">{children}</div>
+        {footer && <div className="px-5 py-4 border-t border-gray-100 flex justify-end gap-2">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+// Simple table. columns: [{ key, label, render?(row), className? }]
+export function Table({ columns, rows, rowKey = "_id", empty, onRowClick }) {
+  if (!rows?.length) return empty || <Empty />;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide border-b border-gray-100">
+            {columns.map((c) => <th key={c.key} className={cx("px-4 py-3 whitespace-nowrap", c.className)}>{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-50">
+          {rows.map((r, i) => (
+            <tr key={r[rowKey] || i} onClick={onRowClick ? () => onRowClick(r) : undefined} className={cx("hover:bg-gray-50/70", onRowClick && "cursor-pointer")}>
+              {columns.map((c) => <td key={c.key} className={cx("px-4 py-3 align-top", c.className)}>{c.render ? c.render(r, i) : r[c.key]}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Tabs({ tabs, value, onChange }) {
+  return (
+    <div className="flex gap-1 p-1 bg-gray-100 rounded-xl w-fit max-w-full overflow-x-auto print:hidden">
+      {tabs.map((t) => (
+        <button key={t.value} onClick={() => onChange(t.value)} className={cx("px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition", value === t.value ? "bg-white text-indigo-700 shadow-sm" : "text-gray-600 hover:text-gray-900")}>
+          {t.label}{t.count !== undefined && <span className="ml-1.5 text-xs text-gray-400">{t.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const AVATAR = { 8: "w-8 h-8", 9: "w-9 h-9", 10: "w-10 h-10", 12: "w-12 h-12", 16: "w-16 h-16" };
+export function Avatar({ src, name, size = 9 }) {
+  const initials = String(name || "?").split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+  const sz = AVATAR[size] || AVATAR[9];
+  return src ? (
+    <img src={fileUrl(src)} alt={name} className={`${sz} rounded-full object-cover ring-2 ring-white flex-shrink-0`} />
+  ) : (
+    <div className={`${sz} rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold flex-shrink-0`}>{initials}</div>
+  );
+}
+
+// Course + batch pickers used on many screens.
+export function useCoursesAndBatches({ all = true } = {}) {
+  const courses = useFetch(`/courses?all=1`, { initial: [] });
+  const batches = useFetch(`/batches${all ? "?all=1" : ""}`, { initial: [] });
+  return { courses: courses.data || [], batches: batches.data || [], loading: courses.loading || batches.loading, reload: () => { courses.reload(); batches.reload(); } };
+}
+
+export function CourseBatchFilter({ course, batch, onChange, courses, batches, allowAllBatches = true, batchStatus }) {
+  const visible = batches.filter((b) => (!course || (b.course?._id || b.course) === course) && (!batchStatus || batchStatus.includes(b.status)));
+  return (
+    <div className="grid sm:grid-cols-2 gap-3">
+      <Select value={course} onChange={(e) => onChange({ course: e.target.value, batch: "" })} placeholder="All courses" options={courses.map((c) => ({ value: c._id, label: c.name }))} />
+      <Select value={batch} onChange={(e) => onChange({ course, batch: e.target.value })} placeholder={allowAllBatches ? "All batches" : "Choose batch"} options={visible.map((b) => ({ value: b._id, label: `${b.name} (${b.code})${course ? "" : ` — ${b.course?.name || ""}`}` }))} />
+    </div>
+  );
+}
+
+// Uploaded files are served by the API server, not the website.
+const API_ORIGIN = String(import.meta.env.VITE_API_URL || "").replace(/\/api\/?$/, "");
+export const fileUrl = (p) => (!p ? "" : /^(https?:|data:|blob:)/.test(p) ? p : p.startsWith("/uploads") ? `${API_ORIGIN}${p}` : p);
+
+export const COURSE_CATEGORIES = ["Arabic Language", "Quran", "Islamic Studies", "Shariah", "Spoken Arabic", "Kids", "Other"];
+export const WEEK_DAYS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+export const BATCH_STATUSES = ["Upcoming", "Running", "Completed", "Cancelled"];
+export const ENROLL_STATUSES = ["Active", "Completed", "Dropped", "Suspended"];
+export const fmtTime = (t) => {
+  if (!t) return "";
+  const [h, m] = String(t).split(":").map(Number);
+  if (Number.isNaN(h)) return t;
+  return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+};
+export const scheduleText = (b) => [b?.days?.length ? b.days.join(", ") : "", b?.startTime ? `${fmtTime(b.startTime)}${b.endTime ? `–${fmtTime(b.endTime)}` : ""}` : ""].filter(Boolean).join(" · ");
+
+// Shows a newly created password once. It is not stored anywhere readable afterwards.
+export function PasswordModal({ info, onClose }) {
+  const [copied, setCopied] = useState(false);
+  if (!info) return null;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(`${info.login}\n${info.password}`); setCopied(true); } catch { /* clipboard blocked */ }
+  };
+  return (
+    <Modal open onClose={onClose} title={info.title || "New password"} footer={<><Button variant="secondary" onClick={copy}>{copied ? "Copied" : "Copy"}</Button><Button onClick={onClose}>I have noted it</Button></>}>
+      <p className="text-sm text-gray-600">Give this to {info.name || "the user"} now. For security it is shown only once; if it is lost, reset the password again.</p>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="rounded-xl bg-gray-50 p-4"><p className="text-xs text-gray-500 font-semibold">{info.loginLabel || "Login"}</p><p className="text-lg font-bold font-mono break-all">{info.login}</p></div>
+        <div className="rounded-xl bg-emerald-50 p-4"><p className="text-xs text-emerald-700 font-semibold">Password</p><p className="text-lg font-bold font-mono break-all">{info.password}</p></div>
+      </div>
+    </Modal>
+  );
+}

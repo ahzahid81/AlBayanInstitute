@@ -13,7 +13,7 @@ const examAttendanceSchema = new mongoose.Schema(
     },
     academicSession: {
       type: String,
-      required: true,
+      default: "",
     },
     student: {
       type: mongoose.Schema.Types.ObjectId,
@@ -28,11 +28,12 @@ const examAttendanceSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    className: {
-      type: String,
-      required: true,
+    batch: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Batch",
+      default: null,
     },
-    section: {
+    batchName: {
       type: String,
       default: "",
     },

@@ -1,183 +1,106 @@
 const Course = require("../models/Course");
+const Batch = require("../models/Batch");
+const Enrollment = require("../models/Enrollment");
+const { wrap, fail } = require("../utils/http");
 
 const imagePath = (filename) => `/uploads/courses/${filename}`;
 
-// =====================================
-// VALIDATE + NORMALISE BODY
-// Returns { data } or { error }. With partial=true only the
-// fields that were sent are checked (used by update).
-// =====================================
-
+// Validate + normalise the body. With partial=true only the fields sent are checked.
 const readCourseBody = (body = {}, partial = false) => {
   const data = {};
   const has = (key) => body[key] !== undefined;
 
-  const requiredText = [
-    ["name", "Course name is required"],
-    ["instructor", "Course instructor is required"],
-  ];
-
-  for (const [key, message] of requiredText) {
-    if (!partial || has(key)) {
-      const value = String(body[key] ?? "").trim();
-      if (!value) return { error: message };
-      data[key] = value;
+  if (!partial || has("name")) {
+    const name = String(body.name ?? "").trim();
+    if (!name) return { error: "Course name is required" };
+    data.name = name;
+  }
+  ["nameBn", "code", "description", "instructor", "duration"].forEach((k) => {
+    if (has(k)) data[k] = String(body[k]).trim();
+  });
+  const enums = { category: Course.CATEGORIES, status: Course.STATUSES, courseType: Course.COURSE_TYPES, feeType: Course.FEE_TYPES };
+  for (const [k, list] of Object.entries(enums)) {
+    if (has(k) && body[k] !== "") {
+      if (!list.includes(body[k])) return { error: `Choose a valid ${k}` };
+      data[k] = body[k];
     }
   }
-
-  if (!partial || has("courseType")) {
-    if (!Course.COURSE_TYPES.includes(body.courseType)) {
-      return { error: "Choose a valid course type" };
+  for (const k of ["feeAmount", "durationMonths", "order"]) {
+    if (has(k) && String(body[k]).trim() !== "") {
+      const n = Number(body[k]);
+      if (!Number.isFinite(n) || n < 0) return { error: `Enter a valid ${k}` };
+      data[k] = n;
     }
-    data.courseType = body.courseType;
   }
-
-  if (!partial || has("feeType")) {
-    if (!Course.FEE_TYPES.includes(body.feeType)) {
-      return { error: "Choose a valid fee type" };
-    }
-    data.feeType = body.feeType;
+  if (has("isPublic")) data.isPublic = body.isPublic === true || body.isPublic === "true";
+  if (has("subjects")) {
+    const list = Array.isArray(body.subjects) ? body.subjects : String(body.subjects).split(/[,\n]/);
+    data.subjects = list.map((x) => String(x).trim()).filter(Boolean);
   }
-
-  if (!partial || has("feeAmount")) {
-    const raw = String(body.feeAmount ?? "").trim();
-    const amount = Number(raw);
-    if (raw === "" || !Number.isFinite(amount) || amount < 0) {
-      return { error: "Enter a valid fee amount" };
-    }
-    data.feeAmount = amount;
-  }
-
-  if (has("duration")) {
-    data.duration = String(body.duration).trim();
-  }
-
   return { data };
 };
 
-// =====================================
-// CREATE COURSE
-// =====================================
+const createCourse = wrap(async (req, res) => {
+  const { data, error } = readCourseBody(req.body);
+  if (error) return fail(res, 400, error);
+  if (req.file) data.thumbnail = imagePath(req.file.filename);
+  const course = await Course.create(data);
+  res.status(201).json({ success: true, course });
+});
 
-const createCourse = async (req, res) => {
-  try {
-    const { data, error } = readCourseBody(req.body);
-    if (error) return res.status(400).json({ message: error });
+// Public list hides hidden / archived courses unless ?all=1 (admin screens).
+// ?withBatches=1 adds the open batches (website) or all batches (admin).
+const getCourses = wrap(async (req, res) => {
+  const all = req.query.all === "1";
+  const filter = all ? {} : { isPublic: { $ne: false }, status: { $ne: "Archived" } };
+  const limit = parseInt(req.query.limit, 10);
+  let query = Course.find(filter).sort({ order: 1, createdAt: -1 });
+  if (!Number.isNaN(limit) && limit > 0) query = query.limit(limit);
+  let courses = await query.lean();
 
-    if (req.file) data.thumbnail = imagePath(req.file.filename);
-
-    const course = await Course.create(data);
-
-    res.status(201).json({ success: true, course });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  if (req.query.withBatches === "1" || all) {
+    const ids = courses.map((c) => c._id);
+    const bFilter = { course: { $in: ids } };
+    if (!all) Object.assign(bFilter, { admissionOpen: true, status: { $in: ["Upcoming", "Running"] } });
+    const batches = await Batch.find(bFilter).select("course name code startDate days startTime endTime mode capacity status admissionOpen").sort({ startDate: 1 }).lean();
+    const counts = all
+      ? await Enrollment.aggregate([{ $match: { course: { $in: ids }, status: "Active" } }, { $group: { _id: "$course", n: { $sum: 1 } } }])
+      : [];
+    const countMap = Object.fromEntries(counts.map((c) => [c._id.toString(), c.n]));
+    courses = courses.map((c) => ({
+      ...c,
+      batches: batches.filter((b) => b.course.toString() === c._id.toString()),
+      ...(all ? { activeStudents: countMap[c._id.toString()] || 0 } : {}),
+    }));
   }
-};
+  res.status(200).json(courses);
+});
 
-// =====================================
-// LIST COURSES (recent first)
-// Supports ?limit=N
-// =====================================
+const getCourse = wrap(async (req, res) => {
+  const course = await Course.findById(req.params.id).lean();
+  if (!course) return fail(res, 404, "Course not found");
+  const batches = await Batch.find({ course: course._id }).sort({ startDate: -1 }).lean();
+  res.status(200).json({ ...course, batches });
+});
 
-const getCourses = async (req, res) => {
-  try {
-    const limit = parseInt(req.query.limit, 10);
+const updateCourse = wrap(async (req, res) => {
+  const course = await Course.findById(req.params.id);
+  if (!course) return fail(res, 404, "Course not found");
+  const { data, error } = readCourseBody(req.body, true);
+  if (error) return fail(res, 400, error);
+  Object.assign(course, data);
+  if (req.file) course.thumbnail = imagePath(req.file.filename);
+  else if (req.body.removeThumbnail === "true") course.thumbnail = "";
+  await course.save();
+  res.status(200).json({ success: true, course });
+});
 
-    let query = Course.find().sort({ createdAt: -1 });
+const deleteCourse = wrap(async (req, res) => {
+  const batches = await Batch.countDocuments({ course: req.params.id });
+  if (batches > 0) return fail(res, 400, "This course has batches. Archive it instead of deleting.");
+  const course = await Course.findByIdAndDelete(req.params.id);
+  if (!course) return fail(res, 404, "Course not found");
+  res.status(200).json({ success: true, message: "Course deleted" });
+});
 
-    if (!Number.isNaN(limit) && limit > 0) {
-      query = query.limit(limit);
-    }
-
-    const courses = await query.lean();
-
-    res.status(200).json(courses);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// =====================================
-// SINGLE COURSE
-// =====================================
-
-const getCourse = async (req, res) => {
-  try {
-    const course = await Course.findById(req.params.id).lean();
-
-    if (!course) {
-      return res.status(404).json({ message: "Course not found" });
-    }
-
-    res.status(200).json(course);
-  } catch (error) {
-    if (error.kind === "ObjectId") {
-      return res.status(404).json({ message: "Course not found" });
-    }
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// =====================================
-// UPDATE COURSE
-// Send removeThumbnail=true to clear the photo.
-// =====================================
-
-const updateCourse = async (req, res) => {
-  try {
-    const course = await Course.findById(req.params.id);
-
-    if (!course) {
-      return res.status(404).json({ message: "Course not found" });
-    }
-
-    const { data, error } = readCourseBody(req.body, true);
-    if (error) return res.status(400).json({ message: error });
-
-    Object.assign(course, data);
-
-    if (req.file) {
-      course.thumbnail = imagePath(req.file.filename);
-    } else if (req.body.removeThumbnail === "true") {
-      course.thumbnail = "";
-    }
-
-    await course.save();
-
-    res.status(200).json({ success: true, course });
-  } catch (error) {
-    if (error.kind === "ObjectId") {
-      return res.status(404).json({ message: "Course not found" });
-    }
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// =====================================
-// DELETE COURSE
-// =====================================
-
-const deleteCourse = async (req, res) => {
-  try {
-    const course = await Course.findByIdAndDelete(req.params.id);
-
-    if (!course) {
-      return res.status(404).json({ message: "Course not found" });
-    }
-
-    res.status(200).json({ success: true, message: "Course deleted" });
-  } catch (error) {
-    if (error.kind === "ObjectId") {
-      return res.status(404).json({ message: "Course not found" });
-    }
-    res.status(500).json({ message: error.message });
-  }
-};
-
-module.exports = {
-  createCourse,
-  getCourses,
-  getCourse,
-  updateCourse,
-  deleteCourse,
-};
+module.exports = { createCourse, getCourses, getCourse, updateCourse, deleteCourse };

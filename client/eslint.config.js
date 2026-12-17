@@ -17,5 +17,9 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // Data-loading effects set a loading flag before fetching; keep this as a hint, not a failure.
+      "react-hooks/set-state-in-effect": "warn",
+    },
   },
 ])

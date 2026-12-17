@@ -29,7 +29,7 @@ export default function EventDetails() {
           name: event.title,
           description:
             event.description ||
-            `${event.title} — an event at Al Bayan Institue, Sylhet.`,
+            `${event.title} — an event at Al Bayan Institute, Sylhet.`,
           url: `${SITE_URL}/events/${event._id}`,
           image: event.thumbnail ? [absoluteUrl(event.thumbnail)] : undefined,
           startDate: event.createdAt,
@@ -88,10 +88,10 @@ export default function EventDetails() {
             : event?.description
               ? event.description.slice(0, 160)
               : event
-                ? `${event.title} — an event at Al Bayan Institue, Sylhet.`
-                : "Explore the latest events and activities at Al Bayan Institue, Sylhet."
+                ? `${event.title} — an event at Al Bayan Institute, Sylhet.`
+                : "Explore the latest events and activities at Al Bayan Institute, Sylhet."
         }
-        keywords={event ? `${event.title}, Al Bayan Institue event, school event Sylhet` : undefined}
+        keywords={event ? `${event.title}, Al Bayan Institute event, school event Sylhet` : undefined}
         type="article"
         url={`${SITE_URL}/events/${id}`}
         image={event?.thumbnail ? absoluteUrl(event.thumbnail) : undefined}
@@ -103,8 +103,8 @@ export default function EventDetails() {
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img src={logo} alt="Al Bayan Institue" className="w-9 h-9 object-contain flex-shrink-0" />
-            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0" />
+            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institute</span>
           </Link>
           <Link
             to="/student-login"
@@ -189,10 +189,10 @@ export default function EventDetails() {
       <footer className="bg-gray-900 text-gray-400 py-8 px-6 mt-auto">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Al Bayan Institue" className="w-8 h-8 object-contain" />
-            <span className="text-sm font-semibold text-white">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
+            <span className="text-sm font-semibold text-white">Al Bayan Institute</span>
           </div>
-          <p className="text-xs">&copy; {bdYear()} Al Bayan Institue. All rights reserved.</p>
+          <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
         </div>
       </footer>
     </div>

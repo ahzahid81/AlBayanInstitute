@@ -34,7 +34,12 @@ const studentLedgerSchema = new mongoose.Schema(
         default:null,
     },
 
-    paymentItem:{
+    enrollment:{
+  type:mongoose.Schema.Types.ObjectId,
+  ref:"Enrollment",
+  default:null,
+ },
+ paymentItem:{
         type:mongoose.Schema.Types.ObjectId,
         ref:"PaymentItem",
         default:null,

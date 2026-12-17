@@ -15,7 +15,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // A wrong password on a sign-in form is also a 401; only end the session for other calls.
+    if (error.response?.status === 401 && !String(error.config?.url || "").startsWith("/auth/")) {
       localStorage.removeItem("token");
       localStorage.removeItem("teacher");
       if (window.location.pathname !== "/login") {

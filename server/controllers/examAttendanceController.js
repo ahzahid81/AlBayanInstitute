@@ -1,20 +1,27 @@
 const ExamAttendance = require("../models/ExamAttendance");
 const ExamSetting = require("../models/ExamSetting");
 const Student = require("../models/Student");
+const Enrollment = require("../models/Enrollment");
+
+// Enrollments that sit this exam (its course, optionally limited batches).
+const examEnrollmentFilter = (exam) => {
+  const f = { course: exam.course, status: { $in: ["Active", "Suspended"] } };
+  if (exam.batches && exam.batches.length) f.batch = { $in: exam.batches };
+  return f;
+};
 
 // ============================================
 // HELPERS
 // ============================================
 
-const studentShape = (student) => ({
+const studentShape = (student, enrollment) => ({
   _id: student._id,
   studentId: student.studentId,
   name: student.name,
-  className: student.className,
-  section: student.section,
   photo: student.photo,
-  fatherName: student.fatherName,
-  fatherMobile: student.fatherMobile,
+  mobile: student.mobile,
+  roll: enrollment?.roll || "",
+  batchName: enrollment?.batch ? `${enrollment.batch.name} (${enrollment.batch.code})` : "",
 });
 
 const parseQrId = (qrData) => {
@@ -92,6 +99,10 @@ const scanQR = async (req, res) => {
         message: `No active student found with ID "${studentId}".`,
       });
     }
+    const enrollment = await Enrollment.findOne({ student: student._id, ...examEnrollmentFilter(exam) }).populate("batch", "name code").lean();
+    if (!enrollment) {
+      return res.status(400).json({ success: false, message: `${student.name} is not enrolled in this exam's course.` });
+    }
 
     // A student may be marked once per exam day. Records created before the
     // multi-day feature have no `day`, which is treated as day 1.
@@ -110,7 +121,7 @@ const scanQR = async (req, res) => {
         alreadyMarked: true,
         day: dayNumber,
         record: existing,
-        student: studentShape(student),
+        student: studentShape(student, enrollment),
       });
     }
 
@@ -121,8 +132,8 @@ const scanQR = async (req, res) => {
       student: student._id,
       studentId: student.studentId,
       name: student.name,
-      className: student.className,
-      section: student.section || "",
+      batch: enrollment.batch?._id || null,
+      batchName: enrollment.batch ? `${enrollment.batch.name} (${enrollment.batch.code})` : "",
       status: "Present",
       day: dayNumber,
       attendanceDate: bdMidnight(),
@@ -137,7 +148,7 @@ const scanQR = async (req, res) => {
       day: dayNumber,
       attendanceDays,
       record,
-      student: studentShape(student),
+      student: studentShape(student, enrollment),
     });
   } catch (error) {
     console.log(error);
@@ -192,9 +203,7 @@ const getRoster = async (req, res) => {
     const attendanceDays = exam.attendanceDays || 1;
 
     const [students, records] = await Promise.all([
-      Student.find({ status: "Active" })
-        .select("studentId name className section photo fatherName fatherMobile")
-        .sort({ className: 1, name: 1 }),
+      Enrollment.find(examEnrollmentFilter(exam)).populate("student", "studentId name photo mobile status").populate("batch", "name code").lean(),
       ExamAttendance.find({ exam: examId })
         .select("student status day scannedAt method markedByName")
         .lean(),
@@ -208,7 +217,8 @@ const getRoster = async (req, res) => {
 
     const roster = [];
     let presentCount = 0;
-    for (const student of students) {
+    for (const enr of students.filter((e) => e.student).sort((a, b) => (a.batch?.code || "").localeCompare(b.batch?.code || "") || (Number(a.roll) || 0) - (Number(b.roll) || 0))) {
+      const student = enr.student;
       const dayRecords = recordsByStudent[String(student._id)] || [];
       const record = dayRecords.find((r) => (r.day || 1) === day) || null;
       let status = "Not Marked";
@@ -218,7 +228,7 @@ const getRoster = async (req, res) => {
       }
 
       roster.push({
-        ...studentShape(student),
+        ...studentShape(student, enr),
         status,
         record,
         day,
@@ -263,7 +273,7 @@ const updateStatus = async (req, res) => {
     const record = await ExamAttendance.findByIdAndUpdate(
       id,
       { status, ...(remarks !== undefined ? { remarks } : {}) },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!record) {
       return res.status(404).json({ success: false, message: "Record not found." });

@@ -1,0 +1,13 @@
+const express = require("express");
+const router = express.Router();
+const { protect, authorizeRoles, protectStaffOrStudent } = require("../middlewares/authMiddleware");
+const admin = [protect, authorizeRoles("admin")];
+const finance = [protect, authorizeRoles("admin", "account-manager")];
+const office = [protect, authorizeRoles("admin", "account-manager")];
+const c = require("../controllers/batchController");
+router.get("/", protect, c.getBatches);
+router.get("/:id", protect, c.getBatch);
+router.post("/", ...admin, c.createBatch);
+router.put("/:id", ...admin, c.updateBatch);
+router.delete("/:id", ...admin, c.deleteBatch);
+module.exports = router;

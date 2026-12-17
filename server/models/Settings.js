@@ -1,118 +1,58 @@
 const mongoose = require("mongoose");
 
-const classSchema = new mongoose.Schema(
-  {
-    name: { type: String, required: true },
-    code: { type: String, required: true },
-    order: { type: Number, default: 0 },
-  },
-  { _id: false }
-);
-
+// Institute-wide settings: the institute's profile (used on receipts,
+// courier labels and the website), payment methods and their accounts,
+// and the current session label used on finance records.
 const settingsSchema = new mongoose.Schema(
   {
-    classes: [classSchema],
-    sections: [String],
-    subjects: [String],
+    instituteName: { type: String, default: "Al Bayan Institute" },
+    instituteNameBn: { type: String, default: "আল বায়ান ইনস্টিটিউট" },
+    tagline: { type: String, default: "Learn Arabic Language & Islamic Shariah" },
+    address: { type: String, default: "Ayub Complex (3rd floor), beside Queens Hospital, Subidbazar, Sylhet" },
+    addressBn: { type: String, default: "আইয়ুব কমপ্লেক্স ৩য় তলা, (কুইন্স হসপিটালের পাশে), সুবিদবাজার, সিলেট" },
+    phone: { type: String, default: "+880 1733-235384" },
+    email: { type: String, default: "" },
+    website: { type: String, default: "albayaninstitute.com" },
+    facebook: { type: String, default: "https://www.facebook.com/albayanarabi" },
+    expenseCategories: [String],
+    incomeCategories: [String],
     examNames: [String],
     paymentMethods: [String],
     academicSessions: [String],
-    currentSession: { type: String, default: "2026" },
+    currentSession: { type: String, default: String(new Date().getFullYear()) },
     paymentMethodAccounts: { type: Object, default: {} },
   },
   { timestamps: true }
 );
 
 const DEFAULT_SETTINGS = {
-  classes: [
-    { name: "Play Group", code: "P", order: 1 },
-    { name: "Nursery", code: "N", order: 2 },
-    { name: "KG", code: "K", order: 3 },
-    { name: "STD-I", code: "I", order: 4 },
-    { name: "STD-II", code: "J", order: 5 },
-    { name: "STD-III", code: "L", order: 6 },
-    { name: "STD-IV", code: "M", order: 7 },
-    { name: "STD-V", code: "V", order: 8 },
-  ],
-  sections: ["A", "B", "C"],
-  subjects: [
-    "Arabic",
-    "Math",
-    "English",
-    "Bangla",
-    "BGS",
-    "Science",
-    "MDP",
-    "Islamic Studies",
-  ],
-  paymentMethods: [
-    "Cash",
-    "bKash",
-    "Nagad",
-    "Rocket",
-    "Bank",
-    "Cheque",
-    "Card",
-    "Online",
-    "Other",
-  ],
-  academicSessions: ["2025", "2026", "2027"],
-  currentSession: "2026",
+  expenseCategories: ["Salary", "Rent", "Utilities", "Teaching Materials", "Printing", "Marketing", "Maintenance", "Courier", "Other"],
+  incomeCategories: ["Book Sales", "Donation", "Event", "Other"],
+  paymentMethods: ["Cash", "bKash", "Nagad", "Rocket", "Bank", "Cheque", "Card", "Online", "Other"],
+  academicSessions: ["2026", "2027", "2028"],
   paymentMethodAccounts: {},
 };
 
-const LEGACY_EXAM_NAMES = [
-  "Half Yearly",
-  "Year Final",
-  "Model Test",
-  "Monthly Assessment",
-  "Admission Test",
-];
-
 settingsSchema.statics.getSettings = async function () {
   let settings = await this.findOne();
-  if (!settings) {
-    return this.create(DEFAULT_SETTINGS);
-  }
+  if (!settings) return this.create(DEFAULT_SETTINGS);
 
   let changed = false;
   for (const key of Object.keys(DEFAULT_SETTINGS)) {
-    const emptyList =
-      key === "subjects" &&
-      Array.isArray(settings[key]) &&
-      settings[key].length === 0;
-    if (
-      settings[key] === undefined ||
-      settings[key] === null ||
-      emptyList
-    ) {
+    const v = settings[key];
+    const emptyList = Array.isArray(v) && v.length === 0 && Array.isArray(DEFAULT_SETTINGS[key]);
+    if (v === undefined || v === null || emptyList) {
       settings[key] = DEFAULT_SETTINGS[key];
       changed = true;
     }
   }
-
-  if (
-    Array.isArray(settings.examNames) &&
-    settings.examNames.length === LEGACY_EXAM_NAMES.length &&
-    settings.examNames.every((name) =>
-      LEGACY_EXAM_NAMES.includes(name)
-    )
-  ) {
-    settings.examNames = [];
-    changed = true;
-  }
-
   if (changed) {
-    // Persist structural defaults when we can; if validation fails on an
-    // older/odd settings document, still return the corrected copy instead
-    // of crashing every read that consults the settings.
     try {
       await settings.save();
     } catch {
       /* keep in-memory corrected copy */
     }
   }
-
   return settings;
 };
 

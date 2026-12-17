@@ -7,6 +7,7 @@ const os = require("os");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const compression = require("compression");
+const security = require("./middlewares/security");
 
 const connectDB = require("./config/db");
 
@@ -16,7 +17,7 @@ const teacherRoutes = require("./routes/teacherRoutes");
 const studentRoutes = require("./routes/studentRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const examSettingRoutes = require("./routes/examSettingRoutes");
-const feeSettingRoutes = require("./routes/feeSettingRoutes");
+const feeRoutes = require("./routes/feeRoutes");
 const studentLedgerRoutes = require("./routes/studentLedgerRoutes");
 const settingsRoutes = require("./routes/settingsRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
@@ -26,20 +27,38 @@ const publicRoutes = require("./routes/publicRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 const galleryRoutes = require("./routes/galleryRoutes");
 const examNameRoutes = require("./routes/examNameRoutes");
-const hifzReportRoutes = require("./routes/hifzReportRoutes");
-const discountRoutes = require("./routes/discountRoutes");
 const statementRoutes = require("./routes/statementRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const courseRoutes = require("./routes/courseRoutes");
+const batchRoutes = require("./routes/batchRoutes");
+const enrollmentRoutes = require("./routes/enrollmentRoutes");
+const admissionRoutes = require("./routes/admissionRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 
 
 dotenv.config();
 
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET must be set.");
+}
+if (process.env.JWT_SECRET.length < 32) {
+  console.warn("Warning: JWT_SECRET is short. Use a random value of 32+ characters.");
+}
+
 const app = express();
 
-app.use(cors());
-
-app.use(express.json());
+// Vercel sits in front of the app: trust its proxy so rate limits see the real client address.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+app.use(security.headers);
+app.use(cors(security.corsOptions()));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: false, limit: "1mb" }));
+app.use(security.sanitize);
+app.use("/api", security.apiLimiter);
+app.use(["/api/auth/login", "/api/auth/student-login"], security.loginLimiter);
+app.use(["/api/public/apply", "/api/public/orders"], (req, res, next) => (req.method === "POST" ? security.publicFormLimiter(req, res, next) : next()));
+app.use("/api/public/orders/track", security.trackLimiter);
 
 const uploadsDir = process.env.VERCEL
   ? path.join(os.tmpdir(), "al-bayan-uploads")
@@ -64,7 +83,7 @@ app.use("/api/payments", paymentRoutes);
 
 app.use("/api/exams", examSettingRoutes);
 
-app.use("/api/fees", feeSettingRoutes);
+app.use("/api/fees", feeRoutes);
 
 app.use("/api/ledger", studentLedgerRoutes);
 
@@ -84,19 +103,26 @@ app.use("/api/gallery", galleryRoutes);
 
 app.use("/api/exam-names", examNameRoutes);
 
-app.use("/api/hifz", hifzReportRoutes);
-
-app.use("/api/discounts", discountRoutes);
-
 app.use("/api/statement", statementRoutes);
 
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api/courses", courseRoutes);
 
+app.use("/api/batches", batchRoutes);
+
+app.use("/api/enrollments", enrollmentRoutes);
+
+app.use("/api/admissions", admissionRoutes);
+
+app.use("/api/orders", orderRoutes);
+
 app.get("/", (req, res) => {
   res.send("API Running");
 });
+
+app.use("/api", (req, res) => res.status(404).json({ message: "Not found" }));
+app.use(security.errorHandler);
 
 if (require.main === module) {
   connectDB().then(() => {

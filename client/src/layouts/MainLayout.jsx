@@ -1,5 +1,6 @@
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import StudentSearch from "../components/StudentSearch";
+import { useState, useEffect } from "react";
 const logo = "/AlBayanLogo.png";
 import {
   LayoutDashboard,
@@ -10,8 +11,6 @@ import {
   Wallet,
   IdCard,
   Settings,
-  Shield,
-  Bell,
   Search,
   LogOut,
   Menu,
@@ -24,75 +23,79 @@ import {
   ClipboardList,
   Database,
   Receipt,
-  UserCheck,
   BadgePercent,
   Landmark,
   CalendarDays,
   Image as ImageIcon,
-  Scroll,
   ScanLine,
+  Layers,
+  Inbox,
+  Package,
+  ShoppingCart,
+  PenLine,
 } from "lucide-react";
 
+const ALL = ["admin", "teacher", "account-manager"];
+const OFFICE = ["admin", "account-manager"];
 const navGroups = [
   {
     label: "Main",
     items: [
-      { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, roles: ["admin", "teacher", "account-manager"] },
-      { name: "Create Report", path: "/create-report", icon: FileText, roles: ["admin", "teacher", "account-manager"] },
-      { name: "Class Reports", path: "/class-report", icon: BookOpen, roles: ["admin", "teacher", "account-manager"] },
-      { name: "Hifz Report", path: "/hifz-report", icon: Scroll, roles: ["admin", "teacher"] },
-      { name: "Hifz Progress", path: "/hifz-progress", icon: UserCheck, roles: ["admin", "teacher"] },
+      { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, roles: ALL },
+      { name: "Daily Attendance", path: "/attendance/daily", icon: CheckSquare, roles: ALL },
+      { name: "Class Log", path: "/class-log", icon: BookOpen, roles: ALL },
     ],
   },
   {
-    label: "Students",
-    roles: ["admin", "account-manager"],
+    label: "Academics",
     items: [
-      { name: "All Students", path: "/students", icon: Users, roles: ["admin", "account-manager"] },
-      { name: "New Admission", path: "/student-admission", icon: GraduationCap, roles: ["admin", "account-manager"] },
-    ],
-  },
-  {
-    label: "Attendance",
-    roles: ["admin", "teacher", "account-manager"],
-    items: [
-      { name: "Daily Attendance", path: "/attendance/daily", icon: CheckSquare, roles: ["admin", "teacher", "account-manager"] },
-      { name: "Attendance Report", path: "/attendance/report", icon: ClipboardList, roles: ["admin", "account-manager"] },
+      { name: "Courses", path: "/academics/courses", icon: Library, roles: ["admin"] },
+      { name: "Batches", path: "/academics/batches", icon: Layers, roles: OFFICE },
+      { name: "Admission Applications", path: "/academics/admissions", icon: Inbox, roles: OFFICE },
+      { name: "Attendance Report", path: "/attendance/report", icon: ClipboardList, roles: ALL },
       { name: "Manage Attendance", path: "/attendance/manage", icon: Database, roles: ["admin"] },
     ],
   },
   {
+    label: "Students",
+    items: [
+      { name: "All Students", path: "/students", icon: Users, roles: OFFICE },
+      { name: "New Admission", path: "/students/admission", icon: GraduationCap, roles: OFFICE },
+    ],
+  },
+  {
     label: "Finance",
-    roles: ["admin", "account-manager"],
     items: [
-      { name: "Collect Payment", path: "/collect-payment", icon: Wallet, roles: ["admin", "account-manager"] },
-      { name: "School Statement", path: "/statement", icon: Landmark, roles: ["admin", "account-manager"] },
-      { name: "Discount Management", path: "/discounts", icon: BadgePercent, roles: ["admin"] },
-      { name: "Payment History", path: "/payment-history", icon: Receipt, roles: ["admin", "account-manager"] },
-      { name: "Fee Settings", path: "/fees/settings", icon: Settings, roles: ["admin"] },
-      { name: "Student-wise Fees", path: "/fees/student-wise", icon: UserCheck, roles: ["admin"] },
+      { name: "Collect Payment", path: "/finance/collect", icon: Wallet, roles: OFFICE },
+      { name: "Payment History", path: "/finance/payments", icon: Receipt, roles: OFFICE },
+      { name: "Institute Statement", path: "/finance/statement", icon: Landmark, roles: OFFICE },
+      { name: "Finance Reports", path: "/finance/reports", icon: BarChart3, roles: OFFICE },
+      { name: "Fee Settings", path: "/finance/fee-settings", icon: BadgePercent, roles: OFFICE },
     ],
   },
   {
-    label: "Examination",
-    roles: ["admin", "account-manager", "teacher"],
+    label: "Exams",
     items: [
-      { name: "Admit Card", path: "/exam/admit-card", icon: IdCard, roles: ["admin", "account-manager", "teacher"] },
-      { name: "Exam Attendance", path: "/exam/attendance", icon: ScanLine, roles: ["admin", "account-manager", "teacher"] },
-      { name: "Marks Entry", path: "/exam/marks-entry", icon: BookOpen, roles: ["admin", "account-manager", "teacher"] },
-      { name: "Exam Results", path: "/exam/results", icon: BarChart3, roles: ["admin", "account-manager", "teacher"] },
-      { name: "Exam Management", path: "/exam/management", icon: FileText, roles: ["admin"] },
+      { name: "Exams", path: "/exams", icon: FileText, roles: ALL },
+      { name: "Marks Entry", path: "/exams/marks", icon: PenLine, roles: ALL },
+      { name: "Results", path: "/exams/results", icon: BarChart3, roles: ALL },
+      { name: "Admit Cards", path: "/exams/admit-cards", icon: IdCard, roles: OFFICE },
+      { name: "Exam Attendance", path: "/exam/attendance", icon: ScanLine, roles: ALL },
     ],
   },
   {
-    label: "Administration",
-    roles: ["admin"],
+    label: "Book Orders",
     items: [
-      { name: "Admin Panel", path: "/admin", icon: Shield, roles: ["admin"] },
-      { name: "Teachers", path: "/teachers", icon: User, roles: ["admin"] },
+      { name: "Orders", path: "/orders", icon: Package, roles: OFFICE },
+      { name: "New Phone Order", path: "/orders/new", icon: ShoppingCart, roles: OFFICE },
+    ],
+  },
+  {
+    label: "Website and Admin",
+    items: [
+      { name: "Teachers and Staff", path: "/teachers", icon: User, roles: ["admin"] },
       { name: "Events", path: "/admin/events", icon: CalendarDays, roles: ["admin"] },
       { name: "Gallery", path: "/admin/gallery", icon: ImageIcon, roles: ["admin"] },
-      { name: "Courses", path: "/admin/courses", icon: Library, roles: ["admin"] },
       { name: "System Settings", path: "/admin/settings", icon: Settings, roles: ["admin"] },
     ],
   },
@@ -102,10 +105,11 @@ const MainLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState({});
   const location = useLocation();
-  const searchRef = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const teacher = JSON.parse(localStorage.getItem("teacher"));
+  const navigate = useNavigate();
+  const isOffice = ["admin", "account-manager"].includes(teacher?.role);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -125,7 +129,7 @@ const MainLayout = () => {
       }
       return null;
     })
-    .filter(Boolean);
+    .filter((group) => group && group.items.length > 0);
 
   useEffect(() => {
     const defaultExpanded = {};
@@ -158,9 +162,9 @@ const MainLayout = () => {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-        <img src={logo} alt="Al Bayan Institue" className="w-10 h-10 object-contain" />
+        <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain" />
         <div>
-          <h1 className="text-xl font-bold text-gray-900 leading-tight">Al Bayan Institue</h1>
+          <h1 className="text-xl font-bold text-gray-900 leading-tight">Al Bayan Institute</h1>
           <p className="text-xs text-gray-400 font-medium">Institute Management</p>
         </div>
       </div>
@@ -286,27 +290,17 @@ const MainLayout = () => {
 
             <div className="flex items-center gap-2">
               {/* Search */}
-              <div className="hidden sm:block relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="w-48 lg:w-64 pl-9 pr-4 py-2 bg-gray-100 border border-transparent focus:border-gray-300 rounded-xl text-sm text-gray-700 placeholder-gray-400 outline-none transition-all"
-                />
+              <div className="hidden sm:block w-56 lg:w-72">
+                {isOffice && <StudentSearch placeholder="Find a student..." onSelect={(st) => navigate(`/students/${st._id}`)} />}
               </div>
               <button
-                className="sm:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-100 transition-colors"
+                className={`${isOffice ? "" : "hidden "}sm:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-100 transition-colors`}
                 onClick={() => setSearchOpen(!searchOpen)}
               >
                 <Search className="w-5 h-5" />
               </button>
 
-              {/* Notifications */}
-              <button className="relative p-2 rounded-xl text-gray-500 hover:bg-gray-100 transition-colors">
-                <Bell className="w-5 h-5" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white" />
-              </button>
-
+              
               {/* Profile */}
               <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-gray-200">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs shadow-sm">
@@ -323,15 +317,7 @@ const MainLayout = () => {
           {/* Mobile search expand */}
           {searchOpen && (
             <div className="sm:hidden px-4 pb-3">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="w-full pl-9 pr-4 py-2.5 bg-gray-100 rounded-xl text-sm text-gray-700 placeholder-gray-400 outline-none"
-                  autoFocus
-                />
-              </div>
+              {isOffice && <StudentSearch autoFocus placeholder="Find a student..." onSelect={(st) => { setSearchOpen(false); navigate(`/students/${st._id}`); }} />}
             </div>
           )}
         </header>

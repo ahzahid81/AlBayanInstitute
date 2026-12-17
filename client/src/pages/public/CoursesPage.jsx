@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import ApplyModal from "../../components/ApplyModal";
 import api from "../../services/api";
 const logo = "/AlBayanLogo.png";
 import { ArrowLeft, GraduationCap, Sparkles, Phone, ChevronRight } from "lucide-react";
@@ -7,38 +8,42 @@ import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
 import CourseCard from "../../components/CourseCard";
 import { SITE_URL } from "../../seo/config";
-import { COURSE_TYPES } from "../../lib/courseOptions";
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [params, setParams] = useSearchParams();
+  const [applying, setApplying] = useState(null);
 
   useEffect(() => {
     api
-      .get("/courses")
+      .get("/courses?withBatches=1")
       .then((res) => setCourses(res.data))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
-  const shown = filter === "all" ? courses : courses.filter((c) => c.courseType === filter);
+  // Links from the home page: /courses?apply=<courseId>
+  const applyId = params.get("apply");
+  const applyCourse = applying || (applyId ? courses.find((c) => c._id === applyId) || null : null);
+  const closeApply = () => { setApplying(null); if (applyId) setParams({}, { replace: true }); };
 
-  // Only offer filter chips for types that actually have courses
-  const typesInUse = COURSE_TYPES.filter((t) => courses.some((c) => c.courseType === t.value));
+  const shown = filter === "all" ? courses : courses.filter((c) => c.category === filter);
+  const typesInUse = [...new Set(courses.map((c) => c.category).filter(Boolean))].map((c) => ({ value: c, label: c }));
 
   const jsonLd = courses.length
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: "Al Bayan Institue Courses",
+        name: "Al Bayan Institute Courses",
         itemListElement: courses.map((course, index) => ({
           "@type": "ListItem",
           position: index + 1,
           item: {
             "@type": "Course",
             name: course.name,
-            provider: { "@type": "Organization", name: "Al Bayan Institue", sameAs: SITE_URL },
+            provider: { "@type": "Organization", name: "Al Bayan Institute", sameAs: SITE_URL },
           },
         })),
       }
@@ -48,8 +53,8 @@ export default function CoursesPage() {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <SEO
         title="Courses"
-        description="Courses offered at Al Bayan Institue — instructors, duration and fees."
-        keywords="Al Bayan Institue courses, Arabic course Sylhet, Islamic course Sylhet"
+        description="Arabic language and Islamic Shariah courses at Al Bayan Institute, Sylhet: open batches, schedules, fees and online admission."
+        keywords="Al Bayan Institute courses, Arabic course Sylhet, Islamic course Sylhet"
         url={`${SITE_URL}/courses`}
         jsonLd={jsonLd}
       />
@@ -69,8 +74,8 @@ export default function CoursesPage() {
         <header className="relative z-10 border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <Link to="/" className="flex items-center gap-3 min-w-0">
-              <img src={logo} alt="Al Bayan Institue" className="w-9 h-9 object-contain flex-shrink-0 rounded-lg bg-white p-0.5" />
-              <span className="text-lg font-bold text-white truncate">Al Bayan Institue</span>
+              <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0 rounded-lg bg-white p-0.5" />
+              <span className="text-lg font-bold text-white truncate">Al Bayan Institute</span>
             </Link>
             <Link
               to="/student-login"
@@ -100,7 +105,7 @@ export default function CoursesPage() {
               </span>
             </h1>
             <p className="text-indigo-100/70 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-              Find the right course — see who teaches it, how long it runs and what it costs.
+              See open batches, class times and fees, then apply online. We will call you to confirm your seat.
             </p>
 
             {typesInUse.length > 1 && (
@@ -142,12 +147,12 @@ export default function CoursesPage() {
           <div className="bg-white rounded-3xl ring-1 ring-black/5 shadow-xl p-16 text-center">
             <GraduationCap className="w-12 h-12 text-indigo-200 mx-auto" />
             <p className="text-lg font-bold text-gray-800 mt-4">No courses yet</p>
-            <p className="text-sm text-gray-400 mt-1">Check back soon — new courses are on the way.</p>
+            <p className="text-sm text-gray-400 mt-1">Check back soon. New courses are on the way.</p>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {shown.map((course) => (
-              <CourseCard key={course._id} course={course} />
+              <CourseCard key={course._id} course={course} onApply={setApplying} />
             ))}
           </div>
         )}
@@ -178,13 +183,15 @@ export default function CoursesPage() {
         </div>
       </main>
 
+      {applyCourse && <ApplyModal course={applyCourse} courses={courses} onClose={closeApply} />}
+
       <footer className="bg-gray-900 text-gray-400 py-8 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Al Bayan Institue" className="w-8 h-8 object-contain" />
-            <span className="text-sm font-semibold text-white">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
+            <span className="text-sm font-semibold text-white">Al Bayan Institute</span>
           </div>
-          <p className="text-xs">&copy; {bdYear()} Al Bayan Institue. All rights reserved.</p>
+          <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
         </div>
       </footer>
     </div>

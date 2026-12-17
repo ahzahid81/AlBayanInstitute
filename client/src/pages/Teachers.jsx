@@ -1,354 +1,101 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Users, UserPlus, KeyRound, Pencil, Trash2, Shield } from "lucide-react";
 import api from "../services/api";
-import {
-  UserPlus,
-  Trash2,
-  Edit3,
-  Shield,
-  Users,
-  KeyRound,
-  AlertTriangle,
-} from "lucide-react";
 import Toast from "../components/Toast";
-import { bdDateTime } from "../utils/bdTime";
+import { PageHeader, Card, Button, Field, Input, Select, Table, Spinner, ErrorBox, Badge, PasswordModal, useFetch, errMsg, currentUser, fmtDateTime } from "../components/ui";
 
-const Teachers = () => {
-  const [teachers, setTeachers] = useState([]);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("AlBayan2026");
-  const [role, setRole] = useState("teacher");
-  const [loading, setLoading] = useState(true);
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [toast, setToast] = useState(null);
-  const [resetting, setResetting] = useState(null);
+const ROLES = [{ value: "teacher", label: "Teacher" }, { value: "account-manager", label: "Account manager" }, { value: "admin", label: "Admin" }];
+const ROLE_COLOR = { admin: "purple", "account-manager": "green", teacher: "blue" };
+const EMPTY = { name: "", email: "", password: "", role: "teacher" };
 
-  const getTeachers = async () => {
-    try {
-      const res = await api.get("/teachers/manage");
-      setTeachers(res.data);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getTeachers();
-  }, []);
-
-  const createTeacher = async (e) => {
-    e.preventDefault();
-    try {
-      await api.post("/teachers/create", {
-        name,
-        email,
-        password,
-        role,
-      });
-      setToast({ message: "Teacher Created Successfully", type: "success" });
-      setName("");
-      setEmail("");
-      setPassword("");
-      setRole("teacher");
-      getTeachers();
-    } catch (error) {
-      setToast({ message: error.response?.data?.message || "Failed to create teacher", type: "error" });
-    }
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!deleteTarget) return;
-    try {
-      await api.delete(`/teachers/${deleteTarget}`);
-      setToast({ message: "Teacher Deleted", type: "success" });
-      setDeleteTarget(null);
-      getTeachers();
-    } catch (error) {
-      setToast({ message: error.response?.data?.message || "Delete failed", type: "error" });
-    }
-  };
-
-  const handleResetPassword = async (teacher) => {
-    const confirmed = window.confirm(
-      `Reset password for ${teacher.name} to AlBayan2026?\n\nThe old password will stop working immediately.`
-    );
-    if (!confirmed) return;
-    setResetting(teacher._id);
-    try {
-      const res = await api.put(`/teachers/${teacher._id}/reset-password`);
-      setTeachers((prev) =>
-        prev.map((t) =>
-          t._id === teacher._id ? { ...t, plainPassword: res.data.plainPassword } : t
-        )
-      );
-      setToast({ message: `Password reset to: ${res.data.plainPassword}`, type: "success" });
-    } catch (error) {
-      setToast({ message: error.response?.data?.message || "Reset failed", type: "error" });
-    } finally {
-      setResetting(null);
-    }
-  };
-
-  const handleResetAllPasswords = async () => {
-    const confirmed = window.confirm(
-      "Reset ALL teacher passwords to AlBayan2026?\n\nEvery teacher login will use this password immediately."
-    );
-    if (!confirmed) return;
-    setResetting("all");
-    try {
-      const res = await api.post("/teachers/reset-all-passwords");
-      setToast({ message: res.data.message, type: "success" });
-      getTeachers();
-    } catch (error) {
-      setToast({ message: error.response?.data?.message || "Reset failed", type: "error" });
-    } finally {
-      setResetting(null);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 p-6 md:p-8">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full translate-y-1/2 -translate-x-1/2" />
-        <div className="relative z-10 flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white">Teacher Management</h1>
-            <p className="mt-1.5 text-indigo-200 text-sm md:text-base">
-              Smart Multi Assignment System
-            </p>
-          </div>
-          <button
-            onClick={handleResetAllPasswords}
-            disabled={resetting === "all"}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors border border-white/20 flex-shrink-0 disabled:opacity-60"
-            title="Set every teacher's password to AlBayan2026"
-          >
-            <KeyRound className="w-4 h-4" />
-            {resetting === "all" ? "Resetting..." : "Reset All Passwords"}
-          </button>
-        </div>
-      </div>
-
-      {/* Create Teacher Form */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-            <UserPlus className="w-5 h-5 text-indigo-600" />
-          </div>
-          <h2 className="text-lg font-bold text-gray-900">Create Teacher</h2>
-        </div>
-
-        <form onSubmit={createTeacher} className="space-y-5">
-          {/* Basic Info */}
-          <div className="grid md:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">
-                Name
-              </label>
-              <input
-                type="text"
-                placeholder="Teacher Name"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 transition-all"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">
-                Email
-              </label>
-              <input
-                type="email"
-                placeholder="teacher@school.com"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 transition-all"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">
-                Password
-              </label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 transition-all"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">
-                Role
-              </label>
-              <select
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 transition-all bg-white"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              >
-                <option value="teacher">Teacher</option>
-                <option value="admin">Admin</option>
-                <option value="account-manager">Account Manager</option>
-              </select>
-            </div>
-          </div>
-
-          <button className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-all shadow-sm">
-            <UserPlus className="w-4 h-4" />
-            Create Teacher
-          </button>
-        </form>
-      </div>
-
-      {/* Teachers List */}
-      {teachers.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
-          <Users className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-          <p className="text-sm text-gray-400">No teachers found</p>
-        </div>
-      ) : (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-100 text-left text-xs uppercase tracking-wider text-gray-500">
-                  <th className="px-5 py-3.5 font-semibold">Teacher</th>
-                  <th className="px-5 py-3.5 font-semibold">Email</th>
-                  <th className="px-5 py-3.5 font-semibold">Password</th>
-                  <th className="px-5 py-3.5 font-semibold">Role</th>
-                  <th className="px-5 py-3.5 font-semibold">Last Seen</th>
-                  <th className="px-5 py-3.5 font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {teachers.map((teacher) => (
-                  <tr key={teacher._id} className="hover:bg-gray-50/50 transition">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-50 to-purple-50 flex items-center justify-center font-bold text-indigo-600 border border-indigo-100">
-                          {teacher.name?.charAt(0)?.toUpperCase() || "T"}
-                        </span>
-                        <span className="font-medium text-gray-900">{teacher.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 text-gray-600">{teacher.email || "—"}</td>
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-semibold bg-slate-100 px-2.5 py-1 rounded-lg text-slate-700">
-                          {teacher.plainPassword || "—"}
-                        </span>
-                        {!teacher.plainPassword && (
-                          <button
-                            onClick={() => handleResetPassword(teacher)}
-                            disabled={resetting === teacher._id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors text-xs font-semibold disabled:opacity-60"
-                            title="Reset to AlBayan2026"
-                          >
-                            <KeyRound className="w-3 h-3" />
-                            {resetting === teacher._id ? "..." : "Reset"}
-                          </button>
-                        )}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold ${
-                          teacher.role === "admin"
-                            ? "bg-purple-50 text-purple-700"
-                            : teacher.role === "account-manager"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-blue-50 text-blue-700"
-                        }`}
-                      >
-                        <Shield className="w-3 h-3" />
-                        {teacher.role === "account-manager" ? "A/C Manager" : teacher.role}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs whitespace-nowrap">
-                      {teacher.lastActive ? (
-                        <span className="inline-flex items-center gap-1.5">
-                          {new Date() - new Date(teacher.lastActive) < 5 * 60 * 1000 ? (
-                            <>
-                              <span className="relative flex w-2 h-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                                <span className="relative inline-flex rounded-full w-2 h-2 bg-emerald-500" />
-                              </span>
-                              <span className="text-emerald-600 font-semibold">Online</span>
-                            </>
-                          ) : (
-                            <>
-                              <span className="w-2 h-2 rounded-full bg-gray-300 inline-block" />
-                              {bdDateTime(teacher.lastActive, { shortMonth: true })}
-                            </>
-                          )}
-                        </span>
-                      ) : (
-                        <span className="text-gray-400">Never</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={`/teachers/${teacher._id}/edit`}
-                          state={{ teacher }}
-                          className="p-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
-                          title="Edit"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </Link>
-                        <button
-                          onClick={() => setDeleteTarget(teacher._id)}
-                          className="p-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 transition-colors"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-      {/* Delete Confirm Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-6">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle className="w-7 h-7 text-red-500" />
-            </div>
-            <h2 className="text-lg font-bold text-gray-900">Delete Teacher</h2>
-            <p className="text-sm text-gray-400 mt-1">Are you sure? This action cannot be undone.</p>
-            <div className="flex gap-3 mt-6">
-              <button onClick={handleDeleteConfirm} className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-all">
-                Delete
-              </button>
-              <button onClick={() => setDeleteTarget(null)} className="flex-1 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 text-sm font-semibold transition-all border border-gray-100">
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
-    </div>
-  );
+const lastSeen = (t) => {
+  if (!t.lastActive) return <span className="text-gray-400">Never</span>;
+  if (Date.now() - new Date(t.lastActive).getTime() < 5 * 60 * 1000) return <span className="text-emerald-600 font-semibold">Online</span>;
+  return <span className="text-gray-500">{fmtDateTime(t.lastActive)}</span>;
 };
 
-export default Teachers;
+export default function Teachers() {
+  const navigate = useNavigate();
+  const me = currentUser();
+  const { data, loading, error, reload } = useFetch("/teachers/manage", { initial: [] });
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [newPass, setNewPass] = useState(null);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const create = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const r = await api.post("/teachers/create", form);
+      if (!form.password) setNewPass({ title: "Staff account created", name: r.data.teacher.name, loginLabel: "Email", login: r.data.teacher.email, password: r.data.password });
+      else setToast({ message: "Staff account created", type: "success" });
+      setForm(EMPTY);
+      reload();
+    } catch (err) {
+      setToast({ message: errMsg(err), type: "error" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const reset = async (t) => {
+    if (!window.confirm(`Create a new password for ${t.name}? Their current password and sessions stop working.`)) return;
+    try {
+      const r = await api.put(`/teachers/${t._id}/reset-password`);
+      setNewPass({ title: "New password", name: t.name, loginLabel: "Email", login: t.email, password: r.data.password });
+    } catch (err) {
+      setToast({ message: errMsg(err), type: "error" });
+    }
+  };
+
+  const remove = async (t) => {
+    if (!window.confirm(`Delete ${t.name}'s account? They will be removed from their batches.`)) return;
+    try {
+      await api.delete(`/teachers/${t._id}`);
+      setToast({ message: "Deleted", type: "success" });
+      reload();
+    } catch (err) {
+      setToast({ message: errMsg(err), type: "error" });
+    }
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
+      <PasswordModal info={newPass} onClose={() => setNewPass(null)} />
+      <PageHeader icon={Users} title="Teachers and Staff" subtitle="Staff accounts, roles and the batches they teach. Passwords are never shown again after they are created." />
+
+      <Card title={<span className="inline-flex items-center gap-2"><UserPlus className="w-4 h-4" />Add a staff member</span>}>
+        <form onSubmit={create} className="grid md:grid-cols-5 gap-3 items-end">
+          <Field label="Name"><Input value={form.name} onChange={set("name")} required /></Field>
+          <Field label="Email (login)"><Input type="email" value={form.email} onChange={set("email")} required /></Field>
+          <Field label="Password" hint="Leave empty to generate one"><Input value={form.password} onChange={set("password")} minLength={8} placeholder="Min 8 characters" /></Field>
+          <Field label="Role"><Select value={form.role} onChange={set("role")} options={ROLES} /></Field>
+          <Button type="submit" icon={UserPlus} loading={saving}>Create</Button>
+        </form>
+      </Card>
+
+      {loading ? <Spinner /> : error ? <ErrorBox error={error} onRetry={reload} /> : (
+        <Card padded={false}>
+          <Table rows={data} columns={[
+            { key: "name", label: "Name", render: (t) => <b>{t.name}{t._id === me._id ? <span className="text-xs text-gray-400 font-normal"> (you)</span> : null}</b> },
+            { key: "email", label: "Email", render: (t) => <span className="text-gray-600">{t.email}</span> },
+            { key: "role", label: "Role", render: (t) => <Badge color={ROLE_COLOR[t.role]}><Shield className="w-3 h-3 inline mr-1" />{ROLES.find((r) => r.value === t.role)?.label || t.role}</Badge> },
+            { key: "batches", label: "Batches", render: (t) => <span className="text-xs text-gray-600">{(t.batches || []).filter((b) => ["Running", "Upcoming"].includes(b.status)).map((b) => `${b.course?.name || ""} · ${b.name}`).join(", ") || "—"}</span> },
+            { key: "lastActive", label: "Last seen", render: lastSeen },
+            { key: "a", label: "", className: "text-right whitespace-nowrap", render: (t) => (
+              <span className="inline-flex gap-1">
+                <Button size="sm" variant="ghost" icon={Pencil} onClick={() => navigate(`/teachers/${t._id}/edit`)} title="Edit" />
+                <Button size="sm" variant="ghost" icon={KeyRound} onClick={() => reset(t)} title="New password" />
+                {t._id !== me._id && <Button size="sm" variant="ghost" icon={Trash2} className="text-red-600" onClick={() => remove(t)} title="Delete" />}
+              </span>
+            ) },
+          ]} />
+        </Card>
+      )}
+    </div>
+  );
+}

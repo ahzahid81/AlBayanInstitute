@@ -1,0 +1,12 @@
+const express = require("express");
+const router = express.Router();
+const { protect, authorizeRoles, protectStaffOrStudent } = require("../middlewares/authMiddleware");
+const admin = [protect, authorizeRoles("admin")];
+const finance = [protect, authorizeRoles("admin", "account-manager")];
+const office = [protect, authorizeRoles("admin", "account-manager")];
+const c = require("../controllers/admissionController");
+router.get("/", ...office, c.getApplications);
+router.put("/:id", ...office, c.updateApplication);
+router.post("/:id/admit", ...office, c.admitApplication);
+router.delete("/:id", ...admin, c.deleteApplication);
+module.exports = router;

@@ -1,139 +1,77 @@
 const jwt = require("jsonwebtoken");
 const Teacher = require("../models/Teacher");
 const Student = require("../models/Student");
+const { tokenIsStale } = require("../utils/password");
 
-// =======================================
-// VERIFY LOGIN
-// =======================================
+const bearer = (req) => {
+  const header = req.headers.authorization || "";
+  return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+};
 
-const protect = async (req, res, next) => {
+const verify = (token) => {
   try {
-
-    const authHeader = req.headers.authorization;
-
-    if (
-      !authHeader ||
-      !authHeader.startsWith("Bearer ")
-    ) {
-      return res.status(401).json({
-        message: "Unauthorized",
-      });
-    }
-
-    const token =
-      authHeader.split(" ")[1];
-
-    const decoded =
-      jwt.verify(
-        token,
-        process.env.JWT_SECRET
-      );
-
-    const teacher =
-      await Teacher.findById(decoded.id)
-        .select("-password");
-
-    if (!teacher) {
-      return res.status(401).json({
-        message: "User not found",
-      });
-    }
-
-    req.user = teacher;
-
-    // Track "last active on the website" (throttled to once per minute)
-    try {
-      const now = new Date();
-      const last = teacher.lastActive ? new Date(teacher.lastActive).getTime() : 0;
-      if (now.getTime() - last > 60000) {
-        teacher.lastActive = now;
-        Teacher.updateOne({ _id: teacher._id }, { $set: { lastActive: now } }).catch(() => {});
-      }
-    } catch {
-      // never block a request because of activity tracking
-    }
-
-    next();
-
-  } catch (error) {
-
-    return res.status(401).json({
-      message: "Invalid Token",
-    });
-
+    return jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+  } catch {
+    return null;
   }
 };
 
-// =======================================
-// ROLE
-// =======================================
+const loadStaff = async (decoded) => {
+  if (!decoded || decoded.role === "student") return null;
+  const teacher = await Teacher.findById(decoded.id);
+  if (!teacher || tokenIsStale(decoded, teacher.passwordChangedAt)) return null;
+  return teacher;
+};
 
-const authorizeRoles =
-  (...roles) => {
+const loadStudent = async (decoded) => {
+  if (!decoded || decoded.role !== "student") return null;
+  const student = await Student.findById(decoded.id);
+  if (!student || student.status !== "Active" || tokenIsStale(decoded, student.passwordChangedAt)) return null;
+  return student;
+};
 
-    return (req, res, next) => {
-
-      if (!roles.includes(req.user.role)) {
-
-        return res.status(403).json({
-
-          message:
-            "Access Denied",
-
-        });
-
-      }
-
-      next();
-
-    };
-
-  };
-
-// =======================================
-// STAFF OR STUDENT
-// =======================================
-// A few screens are reachable from both portals (a student opens their own
-// receipt from the student portal, staff open the same page from payment
-// history). This accepts either token and sets req.user or req.student, so the
-// controller can still enforce ownership.
-
-const protectStaffOrStudent = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-
-  const token = authHeader.split(" ")[1];
-
-  let decoded;
+// Staff sign-in required (admin, teacher, account manager).
+const protect = async (req, res, next) => {
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
-  } catch {
-    return res.status(401).json({ message: "Invalid Token" });
-  }
-
-  if (decoded.role === "student") {
-    const student = await Student.findById(decoded.id).select("-password -plainPassword");
-    if (!student) {
-      return res.status(401).json({ message: "Student not found" });
+    const teacher = await loadStaff(verify(bearer(req)));
+    if (!teacher) return res.status(401).json({ message: "Please sign in again." });
+    req.user = teacher;
+    // "Last active", at most once a minute; never blocks the request.
+    const now = Date.now();
+    if (!teacher.lastActive || now - new Date(teacher.lastActive).getTime() > 60000) {
+      Teacher.updateOne({ _id: teacher._id }, { $set: { lastActive: new Date(now) } }).catch(() => {});
     }
-    req.student = student;
     return next();
+  } catch {
+    return res.status(401).json({ message: "Please sign in again." });
   }
+};
 
-  const teacher = await Teacher.findById(decoded.id).select("-password");
-  if (!teacher) {
-    return res.status(401).json({ message: "User not found" });
+const authorizeRoles = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.role)) {
+    return res.status(403).json({ message: "You do not have access to this." });
   }
-
-  req.user = teacher;
   return next();
 };
 
-module.exports = {
-  protect,
-  authorizeRoles,
-  protectStaffOrStudent,
+// Pages opened from both portals (a receipt). Sets req.user or req.student;
+// the controller still checks that a student only sees their own record.
+const protectStaffOrStudent = async (req, res, next) => {
+  try {
+    const decoded = verify(bearer(req));
+    if (decoded?.role === "student") {
+      const student = await loadStudent(decoded);
+      if (!student) return res.status(401).json({ message: "Please sign in again." });
+      req.student = student;
+      return next();
+    }
+    const teacher = await loadStaff(decoded);
+    if (!teacher) return res.status(401).json({ message: "Please sign in again." });
+    req.user = teacher;
+    return next();
+  } catch {
+    return res.status(401).json({ message: "Please sign in again." });
+  }
 };
+
+module.exports = { protect, authorizeRoles, protectStaffOrStudent, verify, bearer, loadStudent };

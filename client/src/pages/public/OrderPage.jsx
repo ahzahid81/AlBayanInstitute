@@ -21,6 +21,7 @@ import {
   User,
 } from "lucide-react";
 import SEO from "../../components/SEO";
+import api from "../../services/api";
 
 const logo = "/AlBayanLogo.png";
 
@@ -511,17 +512,19 @@ export default function OrderPage() {
     if (!ORDER_ENDPOINT) window.open(wa, "_blank", "noopener");
 
     setSending(true);
-    try {
-      if (ORDER_ENDPOINT) {
-        await fetch(ORDER_ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
-      }
-    } catch {
+    // The institute database is the main record; the Google Sheet stays as a backup copy.
+    const results = await Promise.allSettled([
+      api.post("/public/orders", data),
+      ORDER_ENDPOINT ? fetch(ORDER_ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) }) : Promise.reject(new Error("no sheet")),
+    ]);
+    if (results.every((r) => r.status === "rejected")) {
       setSending(false);
       setFormErr(t.net);
       return;
     }
+    if (results[0].status === "fulfilled" && results[0].value?.data?.orderNo) data.order_id = results[0].value.data.orderNo;
     setSending(false);
-    setDone({ oid, data, calc: c, chosen: chosen.map((b) => ({ ...b, q: qty[b.id] })), wa });
+    setDone({ oid: data.order_id, data, calc: c, chosen: chosen.map((b) => ({ ...b, q: qty[b.id] })), wa });
   }
 
   return (
@@ -541,8 +544,8 @@ export default function OrderPage() {
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-gray-100">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img src={logo} alt="Al Bayan Institue" className="w-10 h-10 object-contain flex-shrink-0" />
-            <span className="text-lg font-bold text-gray-900 leading-tight truncate">Al Bayan Institue</span>
+            <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain flex-shrink-0" />
+            <span className="text-lg font-bold text-gray-900 leading-tight truncate">Al Bayan Institute</span>
           </Link>
           <div role="group" aria-label="Language / ভাষা" className="inline-flex rounded-full bg-gray-100 p-1 gap-0.5 flex-shrink-0">
             {[
@@ -828,6 +831,7 @@ export default function OrderPage() {
             <a href={done.wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-4 px-6 py-3 rounded-full bg-green-600 text-white font-bold hover:bg-green-700">
               <MessageCircle className="w-5 h-5" /> {ORDER_ENDPOINT ? t.doneOkWa : t.doneWaWa}
             </a>
+            <Link to={`/track-order?order=${encodeURIComponent(done.oid)}&phone=${encodeURIComponent(done.data.phone)}`} className="inline-flex items-center gap-2 mt-4 ml-2 px-6 py-3 rounded-full border-2 border-indigo-600 text-indigo-700 font-bold hover:bg-indigo-50">{en ? "Track this order" : "অর্ডার ট্র্যাক করুন"}</Link>
           </section>
         )}
 

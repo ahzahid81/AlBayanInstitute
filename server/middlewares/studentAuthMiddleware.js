@@ -1,29 +1,14 @@
-const jwt = require("jsonwebtoken");
-const Student = require("../models/Student");
+const { verify, bearer, loadStudent } = require("./authMiddleware");
 
+// Student portal sign-in required.
 const protectStudent = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({ message: "Not authorized, no token." });
-    }
-
-    const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    if (decoded.role !== "student") {
-      return res.status(403).json({ message: "Access denied. Student token required." });
-    }
-
-    const student = await Student.findById(decoded.id).select("-password -plainPassword");
-    if (!student) {
-      return res.status(401).json({ message: "Student not found." });
-    }
-
+    const student = await loadStudent(verify(bearer(req)));
+    if (!student) return res.status(401).json({ message: "Please sign in again." });
     req.student = student;
-    next();
-  } catch (error) {
-    return res.status(401).json({ message: "Token invalid or expired." });
+    return next();
+  } catch {
+    return res.status(401).json({ message: "Please sign in again." });
   }
 };
 

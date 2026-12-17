@@ -31,6 +31,30 @@ const paymentItemSchema = new mongoose.Schema(
         // DISPLAY
         // ===========================
 
+        enrollment: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Enrollment",
+            default: null,
+            index: true,
+        },
+        course: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Course",
+            default: null,
+        },
+        batch: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Batch",
+            default: null,
+        },
+        courseName: {
+            type: String,
+            default: "",
+        },
+        batchName: {
+            type: String,
+            default: "",
+        },
         feeName: {
             type: String,
             required: true,

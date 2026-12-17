@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { Settings, Save, Plus, Trash2, Building2 } from "lucide-react";
+import api from "../../services/api";
+import Toast from "../../components/Toast";
+import { invalidate } from "../../services/resources";
+import { PageHeader, Card, Button, Field, Input, Select, Spinner, Tabs, useFetch, errMsg } from "../../components/ui";
+
+const PROFILE = [
+  ["instituteName", "Institute name (English)"], ["instituteNameBn", "Institute name (Bangla)"], ["tagline", "Tagline"],
+  ["phone", "Phone"], ["email", "Email"], ["website", "Website"], ["facebook", "Facebook page"],
+  ["address", "Address (English)"], ["addressBn", "Address (Bangla)"],
+];
+const LISTS = [
+  ["paymentMethods", "Payment accounts", "Where money is received or kept: Cash, bKash, Bank... Each one is an account in the statement."],
+  ["incomeCategories", "Income categories", "Income that is not a student fee: Book Sales, Donation, Event..."],
+  ["expenseCategories", "Expense categories", "Salary, Rent, Utilities, Printing, Courier..."],
+  ["academicSessions", "Sessions", "Labels used on finance records and exams, e.g. 2026."],
+];
+
+function ListEditor({ k, title, help, items, onChange, onToast }) {
+  const [value, setValue] = useState("");
+  const add = async () => {
+    if (!value.trim()) return;
+    try { const r = await api.post(`/settings/${k}`, { name: value.trim() }); onChange(r.data); setValue(""); } catch (e) { onToast({ message: errMsg(e), type: "error" }); }
+  };
+  const remove = async (i) => {
+    if (!window.confirm(`Remove "${items[i]}"?`)) return;
+    try { const r = await api.delete(`/settings/${k}/${i}`); onChange(r.data); } catch (e) { onToast({ message: errMsg(e), type: "error" }); }
+  };
+  return (
+    <Card title={title}>
+      <p className="text-sm text-gray-500 mb-4">{help}</p>
+      <div className="flex gap-2 mb-4"><Input value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Add new" /><Button icon={Plus} onClick={add}>Add</Button></div>
+      <div className="flex flex-wrap gap-2">
+        {(items || []).map((x, i) => (
+          <span key={x} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-sm">{x}<button onClick={() => remove(i)} className="text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></span>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+export default function SystemSettings() {
+  const [tab, setTab] = useState("profile");
+  const [toast, setToast] = useState(null);
+  const [profile, setProfile] = useState({});
+  const [saving, setSaving] = useState(false);
+  const { data, loading, setData } = useFetch("/settings");
+  useEffect(() => { if (data) setProfile(Object.fromEntries([...PROFILE.map(([k]) => [k, data[k] || ""]), ["currentSession", data.currentSession || ""]])); }, [data]);
+
+  const update = (s) => { setData(s); invalidate.settings(); };
+  const saveProfile = async () => {
+    setSaving(true);
+    try { const r = await api.put("/settings", profile); update(r.data); setToast({ message: "Settings saved", type: "success" }); } catch (e) { setToast({ message: errMsg(e), type: "error" }); } finally { setSaving(false); }
+  };
+
+  if (loading || !data) return <Spinner />;
+  return (
+    <div className="max-w-5xl mx-auto">
+      <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
+      <PageHeader icon={Settings} title="System Settings" subtitle="Institute profile (used on receipts, labels and the website) and the lists used across the system." />
+      <div className="mb-5"><Tabs value={tab} onChange={setTab} tabs={[{ value: "profile", label: "Institute profile" }, { value: "lists", label: "Accounts and categories" }]} /></div>
+      {tab === "profile" ? (
+        <Card title={<span className="inline-flex items-center gap-2"><Building2 className="w-4 h-4" /> Institute</span>}>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {PROFILE.map(([k, label]) => (
+              <Field key={k} label={label} className={k.startsWith("address") ? "sm:col-span-2" : ""}><Input value={profile[k] || ""} onChange={(e) => setProfile((p) => ({ ...p, [k]: e.target.value }))} /></Field>
+            ))}
+            <Field label="Current session"><Select value={profile.currentSession} onChange={(e) => setProfile((p) => ({ ...p, currentSession: e.target.value }))} options={data.academicSessions || []} /></Field>
+          </div>
+          <Button className="mt-5" icon={Save} loading={saving} onClick={saveProfile}>Save</Button>
+        </Card>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-5">
+          {LISTS.map(([k, title, help]) => <ListEditor key={k} k={k} title={title} help={help} items={data[k]} onChange={update} onToast={setToast} />)}
+        </div>
+      )}
+    </div>
+  );
+}

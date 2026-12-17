@@ -23,7 +23,7 @@ const AuthRedirect = ({
 
       return (
         <Navigate
-          to="/admin"
+          to="/dashboard"
         />
       );
     }

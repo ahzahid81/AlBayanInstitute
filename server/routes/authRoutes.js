@@ -1,6 +1,7 @@
 const express = require("express");
 
 const router = express.Router();
+const { protect, authorizeRoles } = require("../middlewares/authMiddleware");
 
 const {
   registerTeacher,
@@ -8,7 +9,8 @@ const {
   loginStudent,
 } = require("../controllers/authController");
 
-router.post("/register", registerTeacher);
+// Staff accounts are created by an admin only.
+router.post("/register", protect, authorizeRoles("admin"), registerTeacher);
 
 router.post("/login", loginTeacher);
 

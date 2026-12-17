@@ -1,0 +1,253 @@
+const XLSX = require("xlsx");
+const Order = require("../models/Order");
+const Income = require("../models/Income");
+const Settings = require("../models/Settings");
+const { price, BOOKS, DELIVERY } = require("../config/orderCatalog");
+const { fail, wrap, pick, escapeRegex } = require("../utils/http");
+
+const makeOrderNo = () => {
+  const d = new Date();
+  const ymd = `${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  return `AB-${ymd}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+};
+
+// =====================================================
+// PUBLIC: place an order from the /order page
+// =====================================================
+const createOrder = wrap(async (req, res) => {
+  const b = req.body || {};
+  const txt = (v, n = 120) => (typeof v === "string" || typeof v === "number" ? String(v).trim().slice(0, n) : "");
+  const name = txt(b.name);
+  const phone = txt(b.phone, 30).replace(/[^\d]/g, "");
+  const address = txt(b.address, 400);
+  if (!name) return fail(res, 400, "Name is required.");
+  if (phone.length < 11) return fail(res, 400, "A valid mobile number is required.");
+  if (address.length < 5) return fail(res, 400, "Address is required.");
+
+  const qty = {};
+  BOOKS.forEach((bk) => { qty[bk.code] = b[bk.code] ?? b.items?.[bk.code] ?? 0; });
+  const calc = price(qty, b.delivery);
+  if (!calc.copies) return fail(res, 400, "Please choose at least one book.");
+
+  let orderNo = txt(b.order_id || b.orderNo, 40).replace(/[^\w-]/g, "") || makeOrderNo();
+  if (await Order.exists({ orderNo })) {
+    // Same order sent twice (double click / retry): return the existing one.
+    const existing = await Order.findOne({ orderNo }).lean();
+    if (existing.phone === phone) return res.status(200).json({ success: true, orderNo, duplicate: true });
+    orderNo = makeOrderNo();
+  }
+
+  const order = await Order.create({
+    orderNo,
+    lang: b.lang === "en" ? "en" : "bn",
+    customerType: txt(b.type, 60),
+    institution: txt(b.institution, 200),
+    name,
+    phone,
+    address,
+    deliveryMethod: calc.deliveryMethod,
+    items: calc.items,
+    copies: calc.copies,
+    discountPercent: calc.discountPercent,
+    fullTotal: calc.fullTotal,
+    booksTotal: calc.booksTotal,
+    deliveryFee: calc.deliveryFee,
+    total: calc.total,
+    paymentMethod: txt(b.payment, 60),
+    payer: txt(b.payer, 60),
+    transactionId: txt(b.trx, 60).toUpperCase(),
+    note: txt(b.note, 1000),
+    source: txt(b.source, 80) || "website",
+    history: [{ status: "New", note: "Order placed on the website" }],
+  });
+  res.status(201).json({ success: true, orderNo: order.orderNo, total: order.total });
+});
+
+// =====================================================
+// ADMIN
+// =====================================================
+const listFilter = (q) => {
+  const filter = {};
+  if (q.status) filter.status = { $in: String(q.status).split(",") };
+  if (q.paymentStatus) filter.paymentStatus = q.paymentStatus;
+  if (q.from || q.to) {
+    filter.createdAt = {};
+    if (q.from) filter.createdAt.$gte = new Date(q.from);
+    if (q.to) { const t = new Date(q.to); t.setHours(23, 59, 59, 999); filter.createdAt.$lte = t; }
+  }
+  if (q.search) {
+    const rx = new RegExp(escapeRegex(q.search), "i");
+    filter.$or = [{ orderNo: rx }, { name: rx }, { phone: rx }, { institution: rx }, { transactionId: rx }, { trackingNo: rx }];
+  }
+  if (q.ids) filter._id = { $in: String(q.ids).split(",") };
+  return filter;
+};
+
+const getOrders = wrap(async (req, res) => {
+  const orders = await Order.find(listFilter(req.query)).sort({ createdAt: -1 }).limit(Number(req.query.limit) || 1000).lean();
+  const stats = await Order.aggregate([
+    { $group: { _id: "$status", n: { $sum: 1 }, total: { $sum: "$total" }, copies: { $sum: "$copies" } } },
+  ]);
+  res.json({ orders, stats });
+});
+
+const getOrder = wrap(async (req, res) => {
+  const order = await Order.findById(req.params.id).populate("history.by", "name").lean();
+  if (!order) return fail(res, 404, "Order not found.");
+  res.json(order);
+});
+
+const TIMESTAMP = { Shipped: "shippedAt", Delivered: "deliveredAt" };
+
+const applyStatus = (order, status, note, userId) => {
+  if (!Order.STATUSES.includes(status)) throw Object.assign(new Error("Invalid status."), { status: 400 });
+  if (status === order.status) return;
+  order.status = status;
+  if (TIMESTAMP[status]) order[TIMESTAMP[status]] = new Date();
+  order.history.push({ status, note: note || "", by: userId || null });
+};
+
+const updateOrder = wrap(async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) return fail(res, 404, "Order not found.");
+  const data = pick(req.body, ["name", "phone", "address", "institution", "courier", "trackingNo", "codAmount", "weightKg", "adminNote", "note"]);
+  Object.assign(order, data);
+  if (req.body.status) {
+    try {
+      applyStatus(order, req.body.status, req.body.statusNote, req.user?._id);
+    } catch (e) {
+      return fail(res, e.status || 400, e.message);
+    }
+  }
+  await order.save();
+  res.json({ success: true, order });
+});
+
+const bulkStatus = wrap(async (req, res) => {
+  const { ids = [], status, courier } = req.body;
+  if (!ids.length) return fail(res, 400, "No orders selected.");
+  const orders = await Order.find({ _id: { $in: ids } });
+  for (const o of orders) {
+    if (courier) o.courier = courier;
+    applyStatus(o, status, "Bulk update", req.user?._id);
+    await o.save();
+  }
+  res.json({ success: true, message: `${orders.length} order(s) updated.` });
+});
+
+// Verify the customer's payment and book it as institute income.
+const verifyPayment = wrap(async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) return fail(res, 404, "Order not found.");
+  if (order.paymentStatus === "Verified") return fail(res, 400, "Payment is already verified.");
+  const settings = await Settings.getSettings();
+  const accountFor = (method) => {
+    const m = String(method || "");
+    if (/বিকাশ|bkash/i.test(m)) return "bKash";
+    if (/ব্যাংক|bank/i.test(m)) return "Bank";
+    return settings.paymentMethods?.[0] || "Cash";
+  };
+  const account = String(req.body.account || "").trim() || accountFor(order.paymentMethod);
+  const amount = Number(req.body.amount ?? order.total) || 0;
+
+  const income = await Income.create({
+    account,
+    category: "Book Sales",
+    description: `Book order ${order.orderNo} — ${order.name} (${order.copies} copies)`,
+    amount,
+    date: new Date(),
+    receivedFrom: order.name,
+    voucherNo: order.orderNo,
+    academicSession: settings.currentSession,
+    createdBy: req.user?._id,
+  });
+  order.paymentStatus = "Verified";
+  order.paidAccount = account;
+  order.income = income._id;
+  if (order.status === "New") applyStatus(order, "Confirmed", `Payment verified (${account})`, req.user?._id);
+  else order.history.push({ status: order.status, note: `Payment verified (${account})`, by: req.user?._id });
+  await order.save();
+  res.json({ success: true, message: "Payment verified and recorded as income.", order });
+});
+
+// Cancel / return: reverses the income entry if the money is refunded.
+const refundOrder = wrap(async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) return fail(res, 404, "Order not found.");
+  if (order.income) await Income.findByIdAndDelete(order.income);
+  order.income = null;
+  if (order.paymentStatus === "Verified") order.paymentStatus = "Refunded";
+  applyStatus(order, req.body.status === "Returned" ? "Returned" : "Cancelled", req.body.note || "Refunded", req.user?._id);
+  await order.save();
+  res.json({ success: true, message: "Order cancelled and income reversed.", order });
+});
+
+const deleteOrder = wrap(async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) return fail(res, 404, "Order not found.");
+  if (order.paymentStatus === "Verified") return fail(res, 400, "Refund / cancel a verified order instead of deleting it.");
+  await order.deleteOne();
+  res.json({ success: true });
+});
+
+// Excel export (courier bulk upload or records). Same filters as the list.
+const exportOrders = wrap(async (req, res) => {
+  const orders = await Order.find(listFilter(req.query)).sort({ createdAt: -1 }).lean();
+  const rows = orders.map((o) => ({
+    "Order No": o.orderNo,
+    Date: new Date(o.createdAt).toLocaleDateString("en-GB"),
+    "Recipient Name": o.institution ? `${o.name} (${o.institution})` : o.name,
+    "Recipient Phone": o.phone,
+    "Recipient Address": o.address,
+    Items: o.items.map((i) => `${i.title} x${i.qty}`).join(", "),
+    Copies: o.copies,
+    "Books (Tk)": o.booksTotal,
+    "Delivery (Tk)": o.deliveryFee,
+    "Total (Tk)": o.total,
+    "COD Amount": o.codAmount || 0,
+    "Weight (kg)": o.weightKg || "",
+    Payment: o.paymentMethod,
+    TrxID: o.transactionId,
+    "Payment Status": o.paymentStatus,
+    Status: o.status,
+    Courier: o.courier,
+    "Tracking No": o.trackingNo,
+    Note: o.note,
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Orders");
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", `attachment; filename="orders-${Date.now()}.xlsx"`);
+  res.send(buf);
+});
+
+const getCatalog = (req, res) => res.json({ books: BOOKS, delivery: DELIVERY, statuses: Order.STATUSES });
+
+module.exports = { createOrder, getOrders, getOrder, updateOrder, bulkStatus, verifyPayment, refundOrder, deleteOrder, exportOrders, getCatalog };
+
+// Public: track an order by order number + phone (both must match).
+const trackOrder = wrap(async (req, res) => {
+  const orderNo = String(req.query.orderNo || "").trim();
+  const phone = String(req.query.phone || "").replace(/[^\d]/g, "");
+  if (!orderNo || phone.length < 11) return fail(res, 400, "Order number and phone are required.");
+  const o = await Order.findOne({ orderNo: new RegExp(`^${escapeRegex(orderNo)}$`, "i"), phone }).lean();
+  if (!o) return fail(res, 404, "No order found with that number and phone.");
+  res.json({
+    orderNo: o.orderNo,
+    name: o.name,
+    createdAt: o.createdAt,
+    items: o.items,
+    total: o.total,
+    status: o.status,
+    paymentStatus: o.paymentStatus,
+    courier: o.courier,
+    trackingNo: o.trackingNo,
+    shippedAt: o.shippedAt,
+    deliveredAt: o.deliveredAt,
+    history: (o.history || []).map((h) => ({ status: h.status, at: h.at })),
+  });
+});
+
+module.exports.trackOrder = trackOrder;

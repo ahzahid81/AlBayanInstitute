@@ -12,7 +12,6 @@ export const keys = {
   studentsSearch: "students:search",
   dashboard: "dashboard:summary",
   publicCounts: "public:counts",
-  publicStudents: "public:students",
   events: "events",
   gallery: "gallery",
   courses: "courses",
@@ -21,7 +20,6 @@ export const keys = {
   ledger: "ledger",
   attendance: "attendance",
   examAttendance: "exam-attendance",
-  hifz: "hifz",
   statement: "statement",
 };
 
@@ -47,7 +45,7 @@ export const fetcher = {
   settings: fetchSettings,
   exams: () => api.get("/exams").then((res) => asArray(res.data, "exams")),
   feeCategories: () =>
-    api.get("/payments/fee-categories").then((res) => asArray(res.data, "categories")),
+    api.get("/fees/categories").then((res) => asArray(res.data, "categories")),
   students: (params = {}) => {
     const qs = stableParams(params);
     return api.get(`/students${qs ? `?${qs}` : ""}`).then((res) => asArray(res.data));
@@ -58,11 +56,10 @@ export const fetcher = {
       .then((res) => asArray(res.data)),
   dashboard: () => api.get("/dashboard/summary").then((res) => res.data),
   publicCounts: () => api.get("/public/counts").then((res) => res.data),
-  publicStudents: () => api.get("/public/students").then((res) => asArray(res.data)),
   events: (limit = 4) => api.get(`/events?limit=${limit}`).then((res) => asArray(res.data)),
   gallery: (limit = 10) => api.get(`/gallery?limit=${limit}`).then((res) => asArray(res.data)),
   courses: (limit) =>
-    api.get(`/courses${limit ? `?limit=${limit}` : ""}`).then((res) => asArray(res.data)),
+    api.get(`/courses?withBatches=1${limit ? `&limit=${limit}` : ""}`).then((res) => asArray(res.data)),
 };
 
 export function useSettings(options) {
@@ -116,9 +113,6 @@ export function useStudentSearch(term, options = {}) {
 }
 
 export function useLandingData() {
-  const students = useQuery(keys.publicStudents, fetcher.publicStudents, {
-    staleTime: 5 * 60_000,
-  });
   const counts = useQuery(keys.publicCounts, fetcher.publicCounts, {
     staleTime: 5 * 60_000,
   });
@@ -134,13 +128,11 @@ export function useLandingData() {
   });
 
   return {
-    students,
     counts,
     events,
     gallery,
     courses,
     loading:
-      students.loading ||
       counts.loading ||
       events.loading ||
       gallery.loading ||
@@ -156,7 +148,6 @@ export const invalidate = {
   payments: () => queryCache.invalidate(keys.payments, keys.ledger),
   fees: () => queryCache.invalidate(keys.fees, keys.payments, keys.ledger),
   attendance: () => queryCache.invalidate(keys.attendance, keys.examAttendance),
-  hifz: () => queryCache.invalidate(keys.hifz),
   statement: () => queryCache.invalidate(keys.statement),
   all: () => queryCache.invalidate("*"),
 };
