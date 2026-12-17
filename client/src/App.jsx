@@ -12,6 +12,7 @@ import LandingPage from "./pages/public/LandingPage";
 import EventDetails from "./pages/public/EventDetails";
 import EventsPage from "./pages/public/EventsPage";
 import AllGallery from "./pages/public/AllGallery";
+import OrderPage from "./pages/public/OrderPage";
 import StudentLogin from "./pages/student/StudentLogin";
 import StudentPortal from "./pages/student/StudentPortal";
 
@@ -89,6 +90,9 @@ function App() {
 
         {/* Public Gallery */}
         <Route path="/gallery" element={<AllGallery />} />
+
+        {/* Book pre-order (Al Bayan Publications) */}
+        <Route path="/order" element={<OrderPage />} />
 
         {/* Public Event Detail */}
         <Route path="/events/:id" element={<EventDetails />} />
