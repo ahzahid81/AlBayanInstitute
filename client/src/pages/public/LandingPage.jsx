@@ -68,6 +68,7 @@ const [paused, setPaused] = useState(false);
               { name: "About", href: "#about" },
               { name: "Students", href: "#students" },
               { name: "Programs", href: "#programs" },
+              { name: "Courses", href: "/courses" },
               { name: "Gallery", href: "#gallery" },
               { name: "Contact", href: "#contact" },
             ].map((l) => (

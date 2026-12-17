@@ -30,6 +30,7 @@ const hifzReportRoutes = require("./routes/hifzReportRoutes");
 const discountRoutes = require("./routes/discountRoutes");
 const statementRoutes = require("./routes/statementRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const courseRoutes = require("./routes/courseRoutes");
 
 
 dotenv.config();
@@ -90,6 +91,8 @@ app.use("/api/discounts", discountRoutes);
 app.use("/api/statement", statementRoutes);
 
 app.use("/api/dashboard", dashboardRoutes);
+
+app.use("/api/courses", courseRoutes);
 
 app.get("/", (req, res) => {
   res.send("API Running");

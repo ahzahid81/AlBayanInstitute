@@ -13,6 +13,7 @@ import EventDetails from "./pages/public/EventDetails";
 import EventsPage from "./pages/public/EventsPage";
 import AllGallery from "./pages/public/AllGallery";
 import OrderPage from "./pages/public/OrderPage";
+import CoursesPage from "./pages/public/CoursesPage";
 import StudentLogin from "./pages/student/StudentLogin";
 import StudentPortal from "./pages/student/StudentPortal";
 
@@ -70,6 +71,8 @@ import Events from "./pages/admin/Events";
 import EventForm from "./pages/admin/EventForm";
 import Gallery from "./pages/admin/Gallery";
 import GalleryForm from "./pages/admin/GalleryForm";
+import Courses from "./pages/admin/Courses";
+import CourseForm from "./pages/admin/CourseForm";
 
 function App() {
 
@@ -90,6 +93,9 @@ function App() {
 
         {/* Public Gallery */}
         <Route path="/gallery" element={<AllGallery />} />
+
+        {/* Public Courses */}
+        <Route path="/courses" element={<CoursesPage />} />
 
         {/* Book pre-order (Al Bayan Publications) */}
         <Route path="/order" element={<OrderPage />} />
@@ -637,6 +643,32 @@ function App() {
             element={
               <ProtectedRoute adminOnly={true}>
                 <GalleryForm />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Courses */}
+          <Route
+            path="/admin/courses"
+            element={
+              <ProtectedRoute adminOnly={true}>
+                <Courses />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses/new"
+            element={
+              <ProtectedRoute adminOnly={true}>
+                <CourseForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses/:id/edit"
+            element={
+              <ProtectedRoute adminOnly={true}>
+                <CourseForm />
               </ProtectedRoute>
             }
           />
