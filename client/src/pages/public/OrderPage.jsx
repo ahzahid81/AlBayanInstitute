@@ -30,7 +30,7 @@ const logo = "/AlBayanLogo.png";
 
 // Google Apps Script web-app URL that writes each order to the Google Sheet.
 // While it is empty, the finished order is sent to us on WhatsApp instead.
-const ORDER_ENDPOINT = "";
+const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbx5Pb9fVG5RfTdiTCxjFHTyICUskGqKyZ428TcXqyuu5YxKid_0uDJnSwG4XpsvX-Xy/exec";
 const WHATSAPP = "8801733235384";
 const PHONE = "01733-235384";
 const PHONE_TEL = "+8801733235384";
