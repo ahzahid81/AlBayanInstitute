@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../services/api";
 const logo = "/AlBayanLogo.png";
-import { ArrowLeft, GraduationCap, Loader2, User, Clock, Wallet } from "lucide-react";
+import { ArrowLeft, GraduationCap, Sparkles, Phone, ChevronRight } from "lucide-react";
 import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
+import CourseCard from "../../components/CourseCard";
 import { SITE_URL } from "../../seo/config";
-import { COURSE_TYPES, courseTypeLabel, feeTypeLabel, formatFee } from "../../lib/courseOptions";
+import { COURSE_TYPES } from "../../lib/courseOptions";
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState([]);
@@ -53,115 +54,128 @@ export default function CoursesPage() {
         jsonLd={jsonLd}
       />
 
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img src={logo} alt="Al Bayan Institue" className="w-9 h-9 object-contain flex-shrink-0" />
-            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institue</span>
-          </Link>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-indigo-950 pb-28">
+        <div className="pointer-events-none absolute -top-40 -left-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-56 -right-24 w-[34rem] h-[34rem] rounded-full bg-amber-500/20 blur-3xl" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)",
+            backgroundSize: "28px 28px",
+          }}
+        />
+
+        <header className="relative z-10 border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+            <Link to="/" className="flex items-center gap-3 min-w-0">
+              <img src={logo} alt="Al Bayan Institue" className="w-9 h-9 object-contain flex-shrink-0 rounded-lg bg-white p-0.5" />
+              <span className="text-lg font-bold text-white truncate">Al Bayan Institue</span>
+            </Link>
+            <Link
+              to="/student-login"
+              className="px-4 py-2 text-sm font-semibold text-amber-300 hover:bg-white/10 rounded-xl transition whitespace-nowrap"
+            >
+              Student Login
+            </Link>
+          </div>
+        </header>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-8">
           <Link
-            to="/student-login"
-            className="px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 rounded-xl transition whitespace-nowrap"
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-100/70 hover:text-white transition"
           >
-            Student Login
+            <ArrowLeft className="w-4 h-4" /> Back to Home
           </Link>
+
+          <div className="text-center mt-10">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 ring-1 ring-amber-300/30 text-amber-300 text-xs font-bold uppercase tracking-[0.2em]">
+              <Sparkles className="w-3.5 h-3.5" /> Learn With Us
+            </span>
+            <h1 className="mt-5 text-4xl sm:text-6xl font-extrabold text-white leading-tight">
+              Our{" "}
+              <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 bg-clip-text text-transparent">
+                Courses
+              </span>
+            </h1>
+            <p className="text-indigo-100/70 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+              Find the right course — see who teaches it, how long it runs and what it costs.
+            </p>
+
+            {typesInUse.length > 1 && (
+              <div className="mt-8 inline-flex flex-wrap justify-center gap-1.5 p-1.5 rounded-2xl bg-white/5 ring-1 ring-white/10 backdrop-blur">
+                {[{ value: "all", label: "All Courses" }, ...typesInUse].map((t) => (
+                  <button
+                    key={t.value}
+                    onClick={() => setFilter(t.value)}
+                    className={`px-5 py-2 rounded-xl text-sm font-bold transition ${
+                      filter === t.value
+                        ? "bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 shadow-lg shadow-amber-500/20"
+                        : "text-indigo-100/80 hover:text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </header>
+      </section>
 
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Home
-        </Link>
-
-        <div className="text-center my-10">
-          <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">Learn With Us</h3>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mt-3">Our Courses</h1>
-          <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
-            Find the right course — see who teaches it, how long it runs and what it costs.
-          </p>
-        </div>
-
-        {typesInUse.length > 1 && (
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
-            {[{ value: "all", label: "All" }, ...typesInUse].map((t) => (
-              <button
-                key={t.value}
-                onClick={() => setFilter(t.value)}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
-                  filter === t.value
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                    : "bg-white border border-gray-200 text-gray-600 hover:border-indigo-300"
-                }`}
-              >
-                {t.label}
-              </button>
+      {/* Course grid (overlaps the hero) */}
+      <main className="relative -mt-16 max-w-7xl mx-auto w-full px-4 sm:px-6 pb-20 flex-1">
+        {loading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="rounded-3xl bg-white ring-1 ring-black/5 shadow-xl overflow-hidden">
+                <div className="aspect-[16/10] bg-gray-100 animate-pulse" />
+                <div className="p-6 flex flex-col gap-4">
+                  <div className="h-4 w-2/3 rounded bg-gray-100 animate-pulse" />
+                  <div className="h-8 w-1/3 rounded bg-gray-100 animate-pulse" />
+                </div>
+              </div>
             ))}
           </div>
-        )}
-
-        {loading ? (
-          <div className="text-center py-20">
-            <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mx-auto" />
-            <p className="text-sm text-gray-400 mt-4">Loading courses...</p>
-          </div>
         ) : shown.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center">
-            <GraduationCap className="w-10 h-10 text-gray-300 mx-auto" />
-            <p className="text-base font-semibold text-gray-700 mt-4">No courses yet</p>
+          <div className="bg-white rounded-3xl ring-1 ring-black/5 shadow-xl p-16 text-center">
+            <GraduationCap className="w-12 h-12 text-indigo-200 mx-auto" />
+            <p className="text-lg font-bold text-gray-800 mt-4">No courses yet</p>
             <p className="text-sm text-gray-400 mt-1">Check back soon — new courses are on the way.</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {shown.map((course) => (
-              <article
-                key={course._id}
-                className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col"
-              >
-                <div className="aspect-video bg-gray-100 overflow-hidden relative">
-                  {course.thumbnail ? (
-                    <img
-                      src={course.thumbnail}
-                      alt={course.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-100 to-purple-100">
-                      <span className="text-5xl font-bold text-indigo-300">{course.name?.charAt(0)?.toUpperCase() || "?"}</span>
-                    </div>
-                  )}
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/90 text-xs font-semibold text-indigo-700 shadow-sm">
-                    {courseTypeLabel(course.courseType)}
-                  </span>
-                </div>
-                <div className="p-5 flex flex-col gap-3 flex-1">
-                  <h2 className="font-bold text-gray-900 leading-snug line-clamp-2">{course.name}</h2>
-                  <ul className="space-y-1.5 text-sm text-gray-600 flex-1">
-                    <li className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-indigo-500" /> {course.instructor}
-                    </li>
-                    {course.duration && (
-                      <li className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-indigo-500" /> {course.duration}
-                      </li>
-                    )}
-                    <li className="flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-indigo-500" /> {feeTypeLabel(course.feeType)}
-                    </li>
-                  </ul>
-                  <div className="pt-3 border-t border-gray-100 flex items-baseline justify-between">
-                    <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Fee</span>
-                    <span className="text-xl font-bold text-indigo-600">{formatFee(course.feeAmount)}</span>
-                  </div>
-                </div>
-              </article>
+              <CourseCard key={course._id} course={course} />
             ))}
           </div>
         )}
+
+        {/* Call to action */}
+        <div className="mt-20 relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-800 to-indigo-950 px-8 py-12 sm:px-14 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl shadow-indigo-950/30">
+          <div className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-amber-400/20 blur-3xl" />
+          <div className="relative text-center md:text-left">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Ready to enrol?</h2>
+            <p className="text-indigo-100/80 mt-2 text-sm sm:text-base">
+              Contact us for admission, class times or any question about a course.
+            </p>
+          </div>
+          <div className="relative flex flex-col sm:flex-row gap-3">
+            <a
+              href="tel:+8801733235384"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
+            >
+              <Phone className="w-4 h-4" /> Call Now
+            </a>
+            <Link
+              to="/#contact"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 ring-1 ring-white/20 text-white text-sm font-bold hover:bg-white/20 transition"
+            >
+              Contact Details <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
       </main>
 
       <footer className="bg-gray-900 text-gray-400 py-8 px-6">

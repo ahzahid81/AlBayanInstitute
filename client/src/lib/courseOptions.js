@@ -20,3 +20,7 @@ export const feeTypeLabel = (value) => labelOf(FEE_TYPES, value);
 
 export const formatFee = (amount) =>
   `৳${Number(amount || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+
+// Short billing note shown next to the price, e.g. "৳1,500 / month"
+export const priceSuffix = (courseType) =>
+  ({ monthly: "/ month", yearly: "/ year", one_time: "one time" })[courseType] || "";

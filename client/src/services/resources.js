@@ -15,6 +15,7 @@ export const keys = {
   publicStudents: "public:students",
   events: "events",
   gallery: "gallery",
+  courses: "courses",
   payments: "payments",
   fees: "fees",
   ledger: "ledger",
@@ -60,6 +61,8 @@ export const fetcher = {
   publicStudents: () => api.get("/public/students").then((res) => asArray(res.data)),
   events: (limit = 4) => api.get(`/events?limit=${limit}`).then((res) => asArray(res.data)),
   gallery: (limit = 10) => api.get(`/gallery?limit=${limit}`).then((res) => asArray(res.data)),
+  courses: (limit) =>
+    api.get(`/courses${limit ? `?limit=${limit}` : ""}`).then((res) => asArray(res.data)),
 };
 
 export function useSettings(options) {
@@ -126,13 +129,22 @@ export function useLandingData() {
     staleTime: 5 * 60_000,
   });
 
+  const courses = useQuery(`${keys.courses}:6`, () => fetcher.courses(6), {
+    staleTime: 60_000,
+  });
+
   return {
     students,
     counts,
     events,
     gallery,
+    courses,
     loading:
-      students.loading || counts.loading || events.loading || gallery.loading,
+      students.loading ||
+      counts.loading ||
+      events.loading ||
+      gallery.loading ||
+      courses.loading,
   };
 }
 

@@ -4,6 +4,7 @@ const logo = "/AlBayanLogo.png";
 import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
 import { useLandingData } from "../../services/resources";
+import CourseCard from "../../components/CourseCard";
 
 import {
   Users,
@@ -22,6 +23,7 @@ import {
   Wallet,
   Sprout,
   Star,
+  Sparkles,
 } from "lucide-react";
 
 const getVisibleCount = () => {
@@ -37,7 +39,18 @@ export default function LandingPage() {
   const [showAll, setShowAll] = useState(false);
 const [paused, setPaused] = useState(false);
 
-  const { students, counts: countsQuery, events, gallery } = useLandingData();
+  const { students, counts: countsQuery, events, gallery, courses } = useLandingData();
+  const courseList = courses.data || [];
+
+  // Links like "/#contact" from other pages: scroll to the section once it renders
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const timer = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, []);
   const studentList = students.data || [];
   const countData = countsQuery.data;
   const eventList = events.data || [];
@@ -68,7 +81,7 @@ const [paused, setPaused] = useState(false);
               { name: "About", href: "#about" },
               { name: "Students", href: "#students" },
               { name: "Programs", href: "#programs" },
-              { name: "Courses", href: "/courses" },
+              { name: "Courses", href: "#courses" },
               { name: "Gallery", href: "#gallery" },
               { name: "Contact", href: "#contact" },
             ].map((l) => (
@@ -202,6 +215,64 @@ const [paused, setPaused] = useState(false);
           </div>
         </div>
       </section>
+
+      {/* Courses */}
+      {(courses.loading || courseList.length > 0) && (
+        <section id="courses" className="relative py-24 px-6 scroll-mt-20 overflow-hidden bg-indigo-950">
+          {/* Background glow */}
+          <div className="pointer-events-none absolute -top-40 -left-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-48 -right-32 w-[36rem] h-[36rem] rounded-full bg-amber-500/20 blur-3xl" />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)",
+              backgroundSize: "28px 28px",
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto">
+            <div className="text-center mb-16">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 ring-1 ring-amber-300/30 text-amber-300 text-xs font-bold uppercase tracking-[0.2em]">
+                <Sparkles className="w-3.5 h-3.5" /> Our Courses
+              </span>
+              <h2 className="mt-5 text-3xl sm:text-5xl font-extrabold text-white leading-tight">
+                Learn from{" "}
+                <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 bg-clip-text text-transparent">
+                  dedicated teachers
+                </span>
+              </h2>
+              <p className="text-indigo-100/70 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+                Carefully designed courses in Arabic and Islamic studies — pick the one that fits you and start your journey today.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {courses.loading
+                ? Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="rounded-3xl bg-white/5 ring-1 ring-white/10 overflow-hidden">
+                      <div className="aspect-[16/10] bg-white/10 animate-pulse" />
+                      <div className="p-6 flex flex-col gap-4">
+                        <div className="h-4 w-2/3 rounded bg-white/10 animate-pulse" />
+                        <div className="h-8 w-1/3 rounded bg-white/10 animate-pulse" />
+                      </div>
+                    </div>
+                  ))
+                : courseList.map((course) => <CourseCard key={course._id} course={course} />)}
+            </div>
+
+            {!courses.loading && (
+              <div className="text-center mt-14">
+                <Link
+                  to="/courses"
+                  className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
+                >
+                  Explore All Courses <ChevronRight className="w-4 h-4" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Events */}
       {(events.loading || eventList.length > 0) && (
