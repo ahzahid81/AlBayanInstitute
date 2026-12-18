@@ -169,7 +169,7 @@ export default function CoursesPage() {
           <div className="relative flex flex-col sm:flex-row gap-3">
             <a
               href="tel:+8801733235384"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
+              className="btn-shine inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
             >
               <Phone className="w-4 h-4" /> Call Now
             </a>

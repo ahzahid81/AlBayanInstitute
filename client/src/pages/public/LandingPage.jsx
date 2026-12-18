@@ -7,6 +7,7 @@ import { useLandingData } from "../../services/resources";
 import CourseCard from "../../components/CourseCard";
 import BooksSection from "../../components/BooksSection";
 import DailyReminder from "../../components/DailyReminder";
+import Ornament from "../../components/Ornament";
 
 import {
   Users,
@@ -116,13 +117,14 @@ export default function LandingPage() {
               <span className="relative w-1.5 h-1.5 rounded-full bg-indigo-500" />
             </span>
             Al Bayan Institute
+            <Ornament className="w-3.5 h-3.5 text-amber-500" />
           </p>
           <h2 className="mt-6 text-4xl sm:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.08]">
             Learn <span className="relative whitespace-nowrap text-indigo-600">Arabic Language<svg aria-hidden="true" viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute left-0 -bottom-1.5 w-full h-2.5 text-amber-300/90"><path d="M2 9c60-6 160-8 296-3" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> and Islamic Shariah
           </h2>
           <p className="mt-5 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">Course-based learning in small batches, on campus in Subidbazar, Sylhet and online.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link to="/courses" className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/30 transition active:scale-[0.98]">Courses and admission <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></Link>
+            <Link to="/courses" className="btn-shine group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/30 transition active:scale-[0.98]">Courses and admission <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></Link>
             <Link to="/order" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white ring-1 ring-gray-200 shadow-sm text-gray-800 font-semibold hover:ring-indigo-200 hover:text-indigo-700 hover:bg-indigo-50/50 transition active:scale-[0.98]"><BookOpen className="w-4 h-4" /> Order books</Link>
           </div>
         </div>
@@ -134,6 +136,7 @@ export default function LandingPage() {
           <div>
             <Eyebrow>About Us</Eyebrow>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Arabic and Shariah, taught with care</h2>
+            <span className="mt-4 block w-12 h-1 rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400" aria-hidden="true" />
             <p className="text-gray-600 mt-6 leading-relaxed">
               Al Bayan Institute teaches the Arabic language and Islamic Shariah through structured courses. Each
               course runs in batches with a fixed schedule, so children and adults can learn step by step with a
@@ -162,6 +165,7 @@ export default function LandingPage() {
               className="pointer-events-none absolute inset-0 opacity-[0.06]"
               style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "22px 22px" }}
             />
+            <Ornament className="pointer-events-none absolute -right-10 -bottom-10 w-56 h-56 text-amber-300/10" strokeWidth={0.6} />
             <p className="relative text-6xl font-black text-amber-300/80 leading-none">&ldquo;</p>
             <p className="relative text-2xl md:text-3xl font-bold leading-snug mt-2">
               Understand the Quran in its own language.
@@ -187,7 +191,7 @@ export default function LandingPage() {
               { title: "Islamic Shariah", tagline: "Knowledge that guides daily life.", desc: "Aqidah, fiqh, hadith and seerah taught from the sources, step by step.", icon: Star, color: "from-amber-400 to-amber-600" },
               { title: "Kids Arabic", tagline: "A strong start with Qayedatul Bayan.", desc: "Our own Kids series and Tajweedul Bayan for correct Quran reading.", icon: Sprout, color: "from-purple-500 to-purple-800" },
             ].map(({ title, tagline, desc, icon: Icon, color }, i) => (
-              <div key={title} className="group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+              <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
                 <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
                 <span className="absolute top-6 right-7 text-5xl font-black text-gray-100 select-none transition-colors group-hover:text-indigo-50" aria-hidden="true">0{i + 1}</span>
                 <div className={`relative w-14 h-14 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-5 shadow-lg shadow-gray-900/10 group-hover:scale-105 transition-transform duration-300`}>
@@ -250,7 +254,7 @@ export default function LandingPage() {
               <div className="text-center mt-14">
                 <Link
                   to="/courses"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
+                  className="btn-shine inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
                 >
                   Explore All Courses <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -284,7 +288,7 @@ export default function LandingPage() {
                 <Link
                   key={event._id}
                   to={`/events/${event._id}`}
-                  className="group bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col"
+                  className="card-glow group bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col"
                 >
                   <div className="relative aspect-video bg-gray-100 overflow-hidden">
                     {event.thumbnail ? (
@@ -322,7 +326,7 @@ export default function LandingPage() {
               <div className="text-center mt-10">
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20 active:scale-[0.98] group"
+                  className="btn-shine inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20 active:scale-[0.98] group"
                 >
                   See All Events <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -357,7 +361,7 @@ export default function LandingPage() {
               <div className="text-center mt-10">
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20 active:scale-[0.98] group"
+                  className="btn-shine inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20 active:scale-[0.98] group"
                 >
                   See All Photos <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -381,7 +385,7 @@ export default function LandingPage() {
               { icon: BookOpen, title: "Daily Report", tagline: "Every lesson, captured the same day.", desc: "What was taught in every class, posted by the teacher the same day." },
               { icon: BadgeCheck, title: "Admit Card", tagline: "Ready, even on exam morning.", desc: "Admit cards printed per batch before each exam." },
             ].map(({ icon: Icon, title, tagline, desc }) => (
-              <div key={title} className="group bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+              <div key={title} className="card-glow group bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
                 <div className="w-14 h-14 rounded-xl bg-indigo-50 ring-1 ring-indigo-100 text-indigo-600 flex items-center justify-center mb-5 transition duration-300 group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600 group-hover:shadow-lg group-hover:shadow-indigo-600/25">
                   <Icon className="w-7 h-7" strokeWidth={1.8} />
                 </div>
@@ -405,7 +409,7 @@ export default function LandingPage() {
               { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
               { icon: MapPin, label: "Address", value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
             ].map(({ icon: Icon, label, value, color }) => (
-              <div key={label} className="group flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
+              <div key={label} className="card-glow group flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 ${color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
@@ -437,7 +441,7 @@ export default function LandingPage() {
             </p>
             <div className="mt-6 flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold">
-                <Heart className="w-3.5 h-3.5" /> Arabic and Shariah
+                <Ornament className="w-3.5 h-3.5" /> Arabic and Shariah
               </span>
             </div>
           </div>
@@ -642,7 +646,8 @@ function Reveal({ children, className = "" }) {
 function Eyebrow({ children, className = "" }) {
   return (
     <p className={`inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em] ${className}`}>
-      <span className="w-6 h-px bg-indigo-300" aria-hidden="true" />
+      <span className="w-6 h-px bg-gradient-to-r from-transparent to-indigo-300" aria-hidden="true" />
+      <Ornament className="w-3.5 h-3.5 text-amber-500" />
       {children}
     </p>
   );
@@ -653,9 +658,11 @@ function SectionHeading({ eyebrow, title, text }) {
     <Reveal className="text-center mb-14">
       <Eyebrow className="justify-center">
         {eyebrow}
-        <span className="w-6 h-px bg-indigo-300" aria-hidden="true" />
+        <Ornament className="w-3.5 h-3.5 text-amber-500" />
+        <span className="w-6 h-px bg-gradient-to-l from-transparent to-indigo-300" aria-hidden="true" />
       </Eyebrow>
       <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">{title}</h2>
+      <span className="mx-auto mt-4 block w-12 h-1 rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400" aria-hidden="true" />
       {text && <p className="text-gray-500 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">{text}</p>}
     </Reveal>
   );

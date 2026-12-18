@@ -112,7 +112,7 @@ export default function EventsPage() {
               <article key={event._id} className="flex flex-col">
                 <Link
                   to={`/events/${event._id}`}
-                  className="group bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col flex-1"
+                  className="card-glow group bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col flex-1"
                 >
                 <div className="aspect-video bg-gray-100 overflow-hidden">
                   {event.thumbnail ? (
