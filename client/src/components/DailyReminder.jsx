@@ -147,7 +147,7 @@ export default function DailyReminder() {
       <div className="relative max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 ring-1 ring-amber-300/30 text-amber-300 text-xs font-bold uppercase tracking-[0.2em]">
-            <BookOpen className="w-3.5 h-3.5" /> Daily Reminder
+            <BookOpen className="w-3.5 h-3.5" /> Daily Wisdom
           </span>
           <h2 className="mt-5 text-3xl sm:text-5xl font-extrabold text-white leading-tight">
             Today&rsquo;s{" "}

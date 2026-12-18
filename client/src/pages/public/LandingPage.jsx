@@ -177,8 +177,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <DailyReminder />
-
       {/* Programs */}
       <section id="programs" className="py-20 px-6 scroll-mt-20">
         <div className="max-w-7xl mx-auto">
@@ -333,6 +331,8 @@ export default function LandingPage() {
           </div>
         </section>
       )}
+
+      <DailyReminder />
 
       {/* School Gallery */}
       {(gallery.loading || galleryList.length > 0) && (
@@ -594,10 +594,10 @@ function GalleryCarousel({ photos }) {
 
 const NAV_LINKS = [
   { name: "About", href: "#about" },
-  { name: "Daily Quran", href: "#daily" },
   { name: "What we teach", href: "#programs" },
   { name: "Courses", href: "#courses" },
   { name: "Books", href: "#books" },
+  { name: "Daily Wisdom", href: "#daily" },
   { name: "Gallery", href: "#gallery" },
   { name: "Contact", href: "#contact" },
 ];
