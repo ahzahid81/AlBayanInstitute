@@ -161,21 +161,23 @@ const MainLayout = () => {
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-        <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain" />
-        <div>
-          <h1 className="text-xl font-bold text-gray-900 leading-tight">Al Bayan Institute</h1>
-          <p className="text-xs text-gray-400 font-medium">Institute Management</p>
+      <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
+        <div className="w-11 h-11 rounded-2xl bg-white ring-1 ring-gray-200 shadow-sm flex items-center justify-center flex-shrink-0">
+          <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-[17px] font-bold tracking-tight text-gray-900 leading-tight truncate">Al Bayan Institute</h1>
+          <p className="text-[11px] text-gray-400 font-medium mt-0.5">Institute Management</p>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {filteredGroups.map((group) => (
           <div key={group.label}>
             <button
               onClick={() => toggleGroup(group.label)}
-              className="flex items-center justify-between w-full px-2 py-1.5 text-xs font-semibold uppercase tracking-widest text-gray-400 hover:text-gray-600 transition-colors"
+              className="flex items-center justify-between w-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400 hover:text-gray-600 transition-colors"
             >
               {group.label}
               <ChevronDown
@@ -197,10 +199,10 @@ const MainLayout = () => {
                     key={item.path}
                     to={item.path}
                     onClick={() => setSidebarOpen(false)}
-                    className={`group flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? "bg-gradient-to-r from-indigo-50 to-blue-50 text-indigo-700 shadow-sm border border-indigo-100"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                        ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100"
+                        : "text-gray-600 hover:bg-gray-100/70 hover:text-gray-900"
                     }`}
                   >
                     <Icon
@@ -209,8 +211,8 @@ const MainLayout = () => {
                       }`}
                       strokeWidth={1.8}
                     />
-                    <span>{item.name}</span>
-                    {isActive && <div className="ml-auto w-1.5 h-6 rounded-full bg-indigo-600" />}
+                    <span className="truncate">{item.name}</span>
+                    {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-600" />}
                   </Link>
                 );
               })}
@@ -221,8 +223,8 @@ const MainLayout = () => {
 
       {/* User Profile */}
       <div className="border-t border-gray-100 p-4">
-        <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-gray-50">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm shadow-md flex-shrink-0">
+        <div className="flex items-center gap-3 px-3 py-3 rounded-2xl bg-gray-50 ring-1 ring-gray-200/70">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 ring-2 ring-white flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
             {teacher?.name?.charAt(0)?.toUpperCase() || "T"}
           </div>
           <div className="flex-1 min-w-0">
@@ -256,14 +258,14 @@ const MainLayout = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 z-30 flex-col">
+      <aside className="hidden md:flex fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200/80 z-30 flex-col">
         {sidebarContent}
       </aside>
 
       {/* Main Content Area */}
       <div className="md:ml-64 flex flex-col min-h-screen">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-200">
+        <header className="sticky top-0 z-20 bg-white/75 backdrop-blur-xl border-b border-gray-200/80">
           <div className="flex items-center justify-between px-4 md:px-6 py-3">
             <div className="flex items-center gap-3">
               <button
@@ -284,7 +286,7 @@ const MainLayout = () => {
                     </span>
                   ))}
                 </div>
-                <h1 className="text-lg font-bold text-gray-900 -mt-0.5">{pageTitle()}</h1>
+                <h1 className="text-lg font-bold tracking-tight text-gray-900 -mt-0.5">{pageTitle()}</h1>
               </div>
             </div>
 
@@ -303,7 +305,7 @@ const MainLayout = () => {
               
               {/* Profile */}
               <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-gray-200">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 ring-2 ring-white flex items-center justify-center text-white font-bold text-xs shadow-sm">
                   {teacher?.name?.charAt(0)?.toUpperCase() || "T"}
                 </div>
                 <div className="hidden lg:block">
@@ -331,7 +333,7 @@ const MainLayout = () => {
       {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
+          <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm animate-fade-in" onClick={() => setSidebarOpen(false)} />
           <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-2xl flex flex-col">
             <button
               onClick={() => setSidebarOpen(false)}

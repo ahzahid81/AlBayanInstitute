@@ -56,12 +56,12 @@ export default function LandingPage() {
       />
 
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/75 backdrop-blur-xl border-b border-gray-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain flex-shrink-0" />
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight truncate">Al Bayan Institute</h1>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-gray-900 leading-tight truncate">Al Bayan Institute</h1>
             </div>
           </Link>
           <nav className="hidden md:flex items-center gap-1">
@@ -87,7 +87,7 @@ export default function LandingPage() {
             </Link>
             <Link
               to="/login"
-              className="px-4 sm:px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200 whitespace-nowrap"
+              className="px-4 sm:px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-600/20 whitespace-nowrap"
             >
               Staff Login
             </Link>
@@ -96,18 +96,25 @@ export default function LandingPage() {
       </header>
 
       {/* Motto */}
-      <section className="pt-24 pb-6 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">
+      <section className="relative pt-32 pb-12 px-6 overflow-hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-gradient-to-b from-indigo-50/80 via-white to-white" />
+        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[44rem] h-[28rem] rounded-full bg-indigo-200/30 blur-3xl" />
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] opacity-[0.35] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+          style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgb(184 32 37 / 0.18) 1px, transparent 0)", backgroundSize: "26px 26px" }}
+        />
+        <div className="relative max-w-4xl mx-auto text-center">
+          <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white ring-1 ring-indigo-100 shadow-sm text-xs font-semibold text-indigo-700 uppercase tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
             Al Bayan Institute
           </p>
-          <h2 className="mt-4 text-4xl sm:text-5xl font-bold text-gray-900 leading-tight">
+          <h2 className="mt-6 text-4xl sm:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.08]">
             Learn Arabic Language and Islamic Shariah
           </h2>
-          <p className="mt-4 text-gray-500 max-w-2xl mx-auto">Course-based learning in small batches, on campus in Subidbazar, Sylhet and online.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link to="/courses" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-200">Courses and admission <ChevronRight className="w-4 h-4" /></Link>
-            <Link to="/order" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-indigo-600 text-indigo-700 font-semibold hover:bg-indigo-50"><BookOpen className="w-4 h-4" /> Order books</Link>
+          <p className="mt-5 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">Course-based learning in small batches, on campus in Subidbazar, Sylhet and online.</p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Link to="/courses" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-600/25 transition active:scale-[0.98]">Courses and admission <ChevronRight className="w-4 h-4" /></Link>
+            <Link to="/order" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white ring-1 ring-gray-200 shadow-sm text-gray-800 font-semibold hover:ring-indigo-200 hover:text-indigo-700 hover:bg-indigo-50/50 transition active:scale-[0.98]"><BookOpen className="w-4 h-4" /> Order books</Link>
           </div>
         </div>
       </section>
@@ -117,7 +124,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
           <div>
             <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">About Us</h3>
-            <h2 className="text-3xl font-bold text-gray-900 mt-3">Arabic and Shariah, taught with care</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Arabic and Shariah, taught with care</h2>
             <p className="text-gray-600 mt-6 leading-relaxed">
               Al Bayan Institute teaches the Arabic language and Islamic Shariah through structured courses. Each
               course runs in batches with a fixed schedule, so children and adults can learn step by step with a
@@ -131,7 +138,7 @@ export default function LandingPage() {
                 { icon: Heart, text: "Learning with adab" },
               ].map(({ icon: Icon, text }) => (
                 <div key={text} className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 ring-1 ring-indigo-100 flex items-center justify-center">
                     <Icon className="w-5 h-5 text-indigo-600" strokeWidth={1.8} />
                   </div>
                   <span className="text-sm font-semibold text-gray-700">{text}</span>
@@ -139,7 +146,8 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
-          <div className="bg-gradient-to-br from-indigo-900 to-purple-900 rounded-3xl p-12 text-white">
+          <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-900 to-purple-950 rounded-3xl p-10 sm:p-12 text-white shadow-xl shadow-indigo-900/20 ring-1 ring-white/10">
+            <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-indigo-500/25 blur-3xl" />
             <p className="text-6xl font-black text-indigo-400 leading-none">&ldquo;</p>
             <p className="text-2xl md:text-3xl font-bold leading-snug mt-2">
               Understand the Quran in its own language.
@@ -160,7 +168,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">What we teach</h3>
-            <h2 className="text-3xl font-bold text-gray-900 mt-3">Three paths of learning</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Three paths of learning</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
@@ -168,7 +176,7 @@ export default function LandingPage() {
               { title: "Islamic Shariah", tagline: "Knowledge that guides daily life.", desc: "Aqidah, fiqh, hadith and seerah taught from the sources, step by step.", icon: Star, color: "from-emerald-500 to-teal-500" },
               { title: "Kids Arabic", tagline: "A strong start with Qayedatul Bayan.", desc: "Our own Kids series and Tajweedul Bayan for correct Quran reading.", icon: Sprout, color: "from-pink-500 to-rose-500" },
             ].map(({ title, tagline, desc, icon: Icon, color }) => (
-              <div key={title} className="bg-white rounded-2xl p-8 border border-gray-100 hover:shadow-xl transition-shadow duration-300">
+              <div key={title} className="group bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
                 <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-5`}>
                   <Icon className="w-7 h-7 text-white" />
                 </div>
@@ -247,7 +255,7 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
               <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">What's Happening</h3>
-              <h2 className="text-3xl font-bold text-gray-900 mt-3">Events &amp; Activities</h2>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Events &amp; Activities</h2>
               <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
                 The moments that make our school year memorable — caught on camera, shared with you.
               </p>
@@ -269,7 +277,7 @@ export default function LandingPage() {
                 <Link
                   key={event._id}
                   to={`/events/${event._id}`}
-                  className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col"
+                  className="group bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col"
                 >
                   <div className="aspect-video bg-gray-100 overflow-hidden">
 {event.thumbnail ? (
@@ -306,7 +314,7 @@ export default function LandingPage() {
               <div className="text-center mt-10">
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200"
+                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20 active:scale-[0.98]"
                 >
                   See All Events <ChevronRight className="w-4 h-4" />
                 </Link>
@@ -322,7 +330,7 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
               <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">School Gallery</h3>
-              <h2 className="text-3xl font-bold text-gray-900 mt-3">Our Days, in Pictures</h2>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Our Days, in Pictures</h2>
               <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
                 Assemblies, celebrations and everyday moments — a window into Al Bayan Institute life.
               </p>
@@ -345,7 +353,7 @@ export default function LandingPage() {
               <div className="text-center mt-10">
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200"
+                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20 active:scale-[0.98]"
                 >
                   See All Photos <ChevronRight className="w-4 h-4" />
                 </Link>
@@ -360,7 +368,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">The Al Bayan Institute Way</h3>
-            <h2 className="text-3xl font-bold text-gray-900 mt-3">Your learning, always in view</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Your learning, always in view</h2>
             <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
               Every student gets a personal portal for each course: attendance, class diary, results and fees.
             </p>
@@ -375,8 +383,8 @@ export default function LandingPage() {
               { icon: BookOpen, title: "Daily Report", tagline: "Every lesson, captured the same day.", desc: "What was taught in every class, posted by the teacher the same day." },
               { icon: BadgeCheck, title: "Admit Card", tagline: "Ready, even on exam morning.", desc: "Admit cards printed per batch before each exam." },
             ].map(({ icon: Icon, title, tagline, desc }) => (
-              <div key={title} className="bg-white rounded-2xl p-8 border border-gray-100 hover:shadow-xl transition-shadow duration-300">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-5">
+              <div key={title} className="group bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-5 shadow-lg shadow-indigo-900/10 group-hover:scale-105 transition-transform duration-300">
                   <Icon className="w-7 h-7 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">{title}</h3>
@@ -393,7 +401,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">Contact</h3>
-            <h2 className="text-3xl font-bold text-gray-900 mt-3">Get in Touch</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Get in Touch</h2>
             <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
               We would love to hear from you — for admission, information, or a visit.
             </p>
@@ -404,13 +412,13 @@ export default function LandingPage() {
               { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
               { icon: MapPin, label: "Address", value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
             ].map(({ icon: Icon, label, value, color }) => (
-              <div key={label} className="flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-100">
+              <div key={label} className="flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-md transition-shadow">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{label}</p>
-                  <p className="text-gray-700 font-medium mt-1">{value}</p>
+                  <p className="text-gray-800 font-semibold mt-1 break-words">{value}</p>
                 </div>
               </div>
             ))}
@@ -559,8 +567,8 @@ function GalleryCarousel({ photos }) {
         >
           {photos.map((p) => (
             <div key={p._id} className="flex-shrink-0 px-3" style={{ width: `${100 / visible}%` }}>
-              <div className="aspect-[4/3] bg-gray-100 rounded-2xl border border-gray-100 overflow-hidden">
-                <img src={p.photo} alt={p.altText || "Al Bayan Institute photo"} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+              <div className="group aspect-[4/3] bg-gray-100 rounded-2xl ring-1 ring-gray-200/70 shadow-sm overflow-hidden">
+                <img src={p.photo} alt={p.altText || "Al Bayan Institute photo"} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
             </div>
           ))}
@@ -571,14 +579,14 @@ function GalleryCarousel({ photos }) {
         <>
           <button
             onClick={() => setIndex((i) => (i <= 0 ? maxIndex : i - 1))}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 md:-translate-x-6 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-gray-700 hover:bg-indigo-600 hover:text-white transition-all z-10"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 md:-translate-x-6 w-11 h-11 rounded-full bg-white shadow-lg ring-1 ring-gray-200/70 flex items-center justify-center text-gray-700 hover:bg-indigo-600 hover:text-white transition-all z-10"
             aria-label="Previous"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={() => setIndex((i) => (i >= maxIndex ? 0 : i + 1))}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 md:translate-x-6 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-gray-700 hover:bg-indigo-600 hover:text-white transition-all z-10"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 md:translate-x-6 w-11 h-11 rounded-full bg-white shadow-lg ring-1 ring-gray-200/70 flex items-center justify-center text-gray-700 hover:bg-indigo-600 hover:text-white transition-all z-10"
             aria-label="Next"
           >
             <ChevronRight className="w-5 h-5" />

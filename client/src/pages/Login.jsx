@@ -47,7 +47,7 @@ const Login = () => {
         <div className="bg-white/10 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 md:p-10 shadow-2xl">
           {/* Logo */}
           <div className="text-center mb-8">
-            <img src={logo} alt="Al Bayan Institute" className="w-20 h-20 object-contain mx-auto mb-5" />
+            <div className="w-20 h-20 mx-auto mb-5 rounded-3xl bg-white shadow-lg shadow-black/20 ring-1 ring-white/40 flex items-center justify-center"><img src={logo} alt="Al Bayan Institute" className="w-14 h-14 object-contain" /></div>
             <h1 className="text-3xl font-bold text-white tracking-tight">Al Bayan Institute</h1>
             <p className="text-indigo-200/70 mt-2 text-sm">Institute Management System</p>
           </div>
