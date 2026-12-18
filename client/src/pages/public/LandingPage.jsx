@@ -6,6 +6,7 @@ import SEO from "../../components/SEO";
 import { useLandingData } from "../../services/resources";
 import CourseCard from "../../components/CourseCard";
 import BooksSection from "../../components/BooksSection";
+import DailyReminder from "../../components/DailyReminder";
 
 import {
   Users,
@@ -175,6 +176,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <DailyReminder />
 
       {/* Programs */}
       <section id="programs" className="py-20 px-6 scroll-mt-20">
@@ -591,6 +594,7 @@ function GalleryCarousel({ photos }) {
 
 const NAV_LINKS = [
   { name: "About", href: "#about" },
+  { name: "Daily Quran", href: "#daily" },
   { name: "What we teach", href: "#programs" },
   { name: "Courses", href: "#courses" },
   { name: "Books", href: "#books" },

@@ -76,6 +76,7 @@
 
   /* Typography */
   --font-sans: "Inter", "Hind Siliguri", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-arabic: "Amiri", "Scheherazade New", "Traditional Arabic", serif;
   --font-display: "Plus Jakarta Sans", "Inter", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
 
   /* Softer, layered shadows */
