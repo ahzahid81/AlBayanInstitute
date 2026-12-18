@@ -100,7 +100,7 @@ export default function EventDetails() {
         jsonLd={jsonLd}
       />
 
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100">
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-gray-200/70 shadow-[0_6px_24px_-16px_rgb(28_26_24/0.2)]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0" />
@@ -118,9 +118,9 @@ export default function EventDetails() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"
+          className="group inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Home
+          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" /> Back to Home
         </Link>
 
         {loading ? (
@@ -186,7 +186,8 @@ export default function EventDetails() {
         )}
       </main>
 
-      <footer className="bg-gray-900 text-gray-400 py-8 px-6 mt-auto">
+      <footer className="relative bg-gray-950 text-gray-400 py-8 px-6 mt-auto">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />

@@ -70,12 +70,12 @@ export default function CourseCard({ course, onApply }) {
             ) : <p className="text-sm text-gray-500">Call us for fees</p>}
           </div>
           {onApply ? (
-            <button onClick={() => onApply(course)} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700">
-              Apply <ArrowUpRight className="w-4 h-4" />
+            <button onClick={() => onApply(course)} className="group/btn inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-[0.98]">
+              Apply <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
             </button>
           ) : (
-            <Link to={`/courses?apply=${course._id}`} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700">
-              Apply <ArrowUpRight className="w-4 h-4" />
+            <Link to={`/courses?apply=${course._id}`} className="group/btn inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-[0.98]">
+              Apply <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
             </Link>
           )}
         </div>

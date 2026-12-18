@@ -185,7 +185,8 @@ export default function CoursesPage() {
 
       {applyCourse && <ApplyModal course={applyCourse} courses={courses} onClose={closeApply} />}
 
-      <footer className="bg-gray-900 text-gray-400 py-8 px-6">
+      <footer className="relative bg-gray-950 text-gray-400 py-8 px-6">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />

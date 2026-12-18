@@ -58,7 +58,7 @@ export default function EventsPage() {
         jsonLd={jsonLd}
       />
 
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100">
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-gray-200/70 shadow-[0_6px_24px_-16px_rgb(28_26_24/0.2)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0" />
@@ -76,14 +76,14 @@ export default function EventsPage() {
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"
+          className="group inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Home
+          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" /> Back to Home
         </Link>
 
         <div className="text-center my-10">
-          <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">What's Happening</h3>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mt-3">All Events</h1>
+          <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]">What's Happening</h3>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">All Events</h1>
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             Every celebration, competition and milestone — all in one place.
           </p>
@@ -106,7 +106,7 @@ export default function EventsPage() {
               <article key={event._id} className="flex flex-col">
                 <Link
                   to={`/events/${event._id}`}
-                  className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col flex-1"
+                  className="group bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col flex-1"
                 >
                 <div className="aspect-video bg-gray-100 overflow-hidden">
                   {event.thumbnail ? (
@@ -142,7 +142,8 @@ export default function EventsPage() {
         )}
       </main>
 
-      <footer className="bg-gray-900 text-gray-400 py-8 px-6">
+      <footer className="relative bg-gray-950 text-gray-400 py-8 px-6">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />

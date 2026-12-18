@@ -20,11 +20,12 @@ export default function BooksSection() {
   }, []);
 
   return (
-    <section id="books" className="py-20 px-6 scroll-mt-20 bg-amber-50/60">
-      <div className="max-w-7xl mx-auto">
+    <section id="books" className="relative py-20 px-6 scroll-mt-20 bg-gradient-to-b from-amber-50/80 via-amber-50/50 to-white overflow-hidden">
+      <div className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-amber-200/30 blur-3xl" />
+      <div className="relative max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <h3 className="text-sm font-semibold text-indigo-600 uppercase tracking-wider">Our books</h3>
-          <h2 className="text-3xl font-bold text-gray-900 mt-3">Qayedatul Bayan series</h2>
+          <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]"><span className="w-6 h-px bg-indigo-300" aria-hidden="true" />Our books<span className="w-6 h-px bg-indigo-300" aria-hidden="true" /></h3>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Qayedatul Bayan series</h2>
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             The books we teach with, written for children learning Arabic and correct Quran reading. Order for home or
             for your madrasa, with delivery by courier anywhere in Bangladesh.
@@ -32,10 +33,14 @@ export default function BooksSection() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {books.map((b, i) => (
-            <div key={b.code} className="bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-lg transition">
-              <div className={`aspect-[3/4] bg-gradient-to-br ${COLORS[i % COLORS.length]} flex flex-col items-center justify-center text-white p-4 text-center`}>
-                <BookOpen className="w-10 h-10 opacity-80" />
-                <p className="mt-3 font-bold leading-snug" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>{b.title}</p>
+            <div key={b.code} className="group bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
+              <div className={`relative aspect-[3/4] bg-gradient-to-br ${COLORS[i % COLORS.length]} flex flex-col items-center justify-center text-white p-4 text-center overflow-hidden`}>
+                {/* Book spine and a soft sheen, so the cover reads as a book */}
+                <span className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent" aria-hidden="true" />
+                <span className="absolute inset-y-0 left-3 w-px bg-white/25" aria-hidden="true" />
+                <span className="absolute -inset-y-4 -left-1/2 w-1/3 rotate-12 bg-white/15 blur-md translate-x-0 group-hover:translate-x-[400%] transition-transform duration-1000" aria-hidden="true" />
+                <BookOpen className="w-10 h-10 opacity-80 drop-shadow" />
+                <p className="mt-3 font-bold leading-snug drop-shadow-sm" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>{b.title}</p>
               </div>
               <div className="p-4">
                 <p className="text-sm text-gray-400 line-through">৳{b.full}</p>
@@ -45,8 +50,8 @@ export default function BooksSection() {
           ))}
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link to="/order" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-200"><ShoppingCart className="w-4 h-4" />Order books</Link>
-          <Link to="/track-order" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white border border-gray-200 text-gray-800 font-bold hover:bg-gray-50"><PackageSearch className="w-4 h-4" />Track your order</Link>
+          <Link to="/order" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-600/25 transition active:scale-[0.98]"><ShoppingCart className="w-4 h-4" />Order books</Link>
+          <Link to="/track-order" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white border border-gray-200 text-gray-800 font-bold shadow-sm hover:border-indigo-200 hover:text-indigo-700 transition active:scale-[0.98]"><PackageSearch className="w-4 h-4" />Track your order</Link>
         </div>
         <p className="mt-4 text-center text-sm text-gray-500 flex items-center justify-center gap-2"><Truck className="w-4 h-4" />30% off on 10 or more copies in total.</p>
       </div>

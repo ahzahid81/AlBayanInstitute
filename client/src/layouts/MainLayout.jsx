@@ -201,7 +201,7 @@ const MainLayout = () => {
                     onClick={() => setSidebarOpen(false)}
                     className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100"
+                        ? "bg-gradient-to-r from-indigo-50 to-indigo-50/40 text-indigo-700 ring-1 ring-indigo-100 shadow-xs"
                         : "text-gray-600 hover:bg-gray-100/70 hover:text-gray-900"
                     }`}
                   >
@@ -212,7 +212,7 @@ const MainLayout = () => {
                       strokeWidth={1.8}
                     />
                     <span className="truncate">{item.name}</span>
-                    {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-600" />}
+                    {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-indigo-600" aria-hidden="true" />}
                   </Link>
                 );
               })}
@@ -334,7 +334,7 @@ const MainLayout = () => {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm animate-fade-in" onClick={() => setSidebarOpen(false)} />
-          <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-2xl flex flex-col">
+          <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-2xl flex flex-col animate-drawer-in">
             <button
               onClick={() => setSidebarOpen(false)}
               className="absolute top-4 right-3 z-10 p-2 rounded-xl text-gray-400 hover:bg-gray-100 transition-colors"
