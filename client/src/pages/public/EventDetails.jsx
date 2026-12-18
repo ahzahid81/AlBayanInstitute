@@ -134,7 +134,7 @@ export default function EventDetails() {
             <p className="text-lg font-semibold text-gray-700 mt-4">{error || "Event not found"}</p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200 mt-6"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/25 mt-6"
             >
               Return Home
             </Link>
@@ -142,31 +142,32 @@ export default function EventDetails() {
         ) : (
           <article className="mt-8">
             {event.thumbnail && (
-              <div className="rounded-3xl overflow-hidden border border-gray-100 shadow-lg shadow-gray-200/60">
-                <img src={event.thumbnail} alt={event.title} decoding="async" className="w-full h-64 sm:h-96 object-cover" />
+              <div className="rounded-3xl overflow-hidden ring-1 ring-gray-900/5 shadow-xl shadow-gray-900/10 animate-fade-up">
+                <img src={event.thumbnail} alt={event.title} decoding="async" className="w-full h-64 sm:h-[26rem] object-cover" />
               </div>
             )}
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight mt-8">{event.title}</h1>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight mt-10">{event.title}</h1>
 
             {event.createdAt && (
-              <p className="text-sm text-gray-400 mt-2">
+              <p className="inline-flex items-center gap-2 text-sm text-gray-500 mt-3">
+                <CalendarDays className="w-4 h-4 text-indigo-500" />
                 Published <time dateTime={event.createdAt}>{bdDateLong(event.createdAt)}</time>
               </p>
             )}
 
             {event.description ? (
-              <p className="text-gray-600 leading-relaxed mt-5 whitespace-pre-line">{event.description}</p>
+              <p className="text-gray-600 text-base sm:text-lg leading-relaxed mt-6 pt-6 border-t border-gray-100 whitespace-pre-line">{event.description}</p>
             ) : (
               <p className="text-gray-400 mt-5">No description added for this event.</p>
             )}
 
             {event.morePhotos?.length > 0 && (
               <div className="mt-10">
-                <h2 className="text-xl font-bold text-gray-900">Event Gallery</h2>
+                <h2 className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900"><span className="w-1 h-5 rounded-full bg-indigo-600" aria-hidden="true" />Event Gallery</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-5">
                   {event.morePhotos.map((photo, i) => (
-                    <div key={photo} className="rounded-2xl overflow-hidden border border-gray-100">
+                    <div key={photo} className="rounded-2xl overflow-hidden ring-1 ring-gray-200/70 shadow-sm hover:shadow-lg transition-shadow duration-300">
                       <img src={photo} alt={`${event.title} photo ${i + 1}`} loading="lazy" className="w-full aspect-square object-cover hover:scale-105 transition-transform duration-500" />
                     </div>
                   ))}
@@ -177,7 +178,7 @@ export default function EventDetails() {
             <div className="mt-12 text-center">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200"
+                className="group inline-flex items-center gap-2 px-8 py-3.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/25 active:scale-[0.98]"
               >
                 Back to Home
               </Link>

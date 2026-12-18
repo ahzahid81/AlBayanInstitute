@@ -285,8 +285,8 @@ export default function LandingPage() {
                   to={`/events/${event._id}`}
                   className="group bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col"
                 >
-                  <div className="aspect-video bg-gray-100 overflow-hidden">
-{event.thumbnail ? (
+                  <div className="relative aspect-video bg-gray-100 overflow-hidden">
+                    {event.thumbnail ? (
                       <img
                         src={event.thumbnail}
                         alt={event.title}
@@ -295,8 +295,9 @@ export default function LandingPage() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-100 to-purple-100">
-                        <span className="text-5xl font-bold text-indigo-300">{event.title?.charAt(0)?.toUpperCase() || "?"}</span>
+                      <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-950">
+                        <span className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden="true" />
+                        <span className="relative text-5xl font-black text-amber-300/80">{event.title?.charAt(0)?.toUpperCase() || "?"}</span>
                       </div>
                     )}
                   </div>
@@ -391,8 +392,9 @@ export default function LandingPage() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="py-20 px-6 scroll-mt-20">
-        <div className="max-w-7xl mx-auto">
+      <section id="contact" className="relative py-20 px-6 scroll-mt-20 overflow-hidden">
+        <div className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 w-[48rem] h-80 rounded-full bg-indigo-100/50 blur-3xl" />
+        <div className="relative max-w-7xl mx-auto">
           <SectionHeading eyebrow="Contact" title="Get in Touch" text="We would love to hear from you — for admission, information, or a visit." />
           <Reveal className="grid md:grid-cols-3 gap-8">
             {[

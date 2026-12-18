@@ -57,7 +57,13 @@ export default function AllGallery() {
     : undefined;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="relative min-h-screen bg-gray-50 flex flex-col">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] bg-gradient-to-b from-indigo-50/90 via-gray-50/60 to-transparent" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgb(184 32 37 / 0.18) 1px, transparent 0)", backgroundSize: "26px 26px" }}
+        aria-hidden="true"
+      />
       <SEO
         title="School Gallery"
         description="Every smile, celebration and proud moment — the Al Bayan Institute photo gallery, captured for the Al Bayan Institute family in Sylhet."
@@ -83,7 +89,7 @@ export default function AllGallery() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1">
+      <main className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1">
         <Link
           to="/"
           className="group inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"

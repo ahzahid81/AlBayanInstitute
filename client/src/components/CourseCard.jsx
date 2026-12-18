@@ -16,8 +16,9 @@ export default function CourseCard({ course, onApply }) {
         {course.thumbnail ? (
           <img src={fileUrl(course.thumbnail)} alt={course.name} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-900 to-indigo-950">
-            <span className="text-7xl font-black text-amber-300/80 drop-shadow-lg">{course.name?.charAt(0)?.toUpperCase() || "?"}</span>
+          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-900 to-indigo-950">
+            <span className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden="true" />
+            <span className="relative text-7xl font-black text-amber-300/80 drop-shadow-lg">{course.name?.charAt(0)?.toUpperCase() || "?"}</span>
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
@@ -51,13 +52,13 @@ export default function CourseCard({ course, onApply }) {
         {course.description && <p className="text-sm text-gray-500 line-clamp-3">{course.description}</p>}
 
         {next ? (
-          <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm">
+          <div className="rounded-2xl bg-emerald-50 ring-1 ring-emerald-100 px-4 py-3 text-sm">
             <p className="font-bold text-emerald-800 flex items-center gap-2"><Users className="w-4 h-4" />Admission open · {batches.length} batch{batches.length > 1 ? "es" : ""}</p>
             <p className="text-emerald-700 mt-0.5 flex items-center gap-2"><CalendarDays className="w-4 h-4" />{next.name}{next.startDate ? ` · starts ${new Date(next.startDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}</p>
             {scheduleText(next) && <p className="text-emerald-700/80 text-xs mt-0.5">{scheduleText(next)}</p>}
           </div>
         ) : (
-          <p className="rounded-2xl bg-gray-50 px-4 py-3 text-sm text-gray-500">Next batch coming soon. Apply to be informed.</p>
+          <p className="rounded-2xl bg-gray-50 ring-1 ring-gray-100 px-4 py-3 text-sm text-gray-500">Next batch coming soon. Apply to be informed.</p>
         )}
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-5 border-t border-dashed border-gray-200">

@@ -43,7 +43,13 @@ export default function EventsPage() {
     : undefined;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="relative min-h-screen bg-gray-50 flex flex-col">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] bg-gradient-to-b from-indigo-50/90 via-gray-50/60 to-transparent" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgb(184 32 37 / 0.18) 1px, transparent 0)", backgroundSize: "26px 26px" }}
+        aria-hidden="true"
+      />
       <SEO
         title="School Events & Activities"
         description="Every celebration, competition and milestone at Al Bayan Institute — school events and activities in one place."
@@ -73,7 +79,7 @@ export default function EventsPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1">
+      <main className="relative max-w-7xl mx-auto w-full px-4 sm:px-6 py-10 flex-1">
         <Link
           to="/"
           className="group inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition"
@@ -118,8 +124,9 @@ export default function EventsPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-100 to-purple-100">
-                      <span className="text-5xl font-bold text-indigo-300">{event.title?.charAt(0)?.toUpperCase() || "?"}</span>
+                    <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-950">
+                        <span className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden="true" />
+                      <span className="relative text-5xl font-black text-amber-300/80">{event.title?.charAt(0)?.toUpperCase() || "?"}</span>
                     </div>
                   )}
                 </div>
