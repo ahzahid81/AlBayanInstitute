@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { bdDateTime } from "../../utils/bdTime";
 import { initAudio, playBeep } from "../../utils/sound";
+import { fileUrl } from "../../components/ui";
 
 const STATUS_STYLES = {
   Present: "bg-emerald-100 text-emerald-700",
@@ -660,7 +661,7 @@ export default function ExamAttendance() {
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 flex-shrink-0 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden">
                             {s.photo ? (
-                              <img src={s.photo} alt="" className="w-full h-full object-cover" />
+                              <img src={fileUrl(s.photo)} alt="" className="w-full h-full object-cover" />
                             ) : (
                               s.name?.charAt(0)?.toUpperCase() || "?"
                             )}
