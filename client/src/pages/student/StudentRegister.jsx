@@ -49,7 +49,7 @@ export default function StudentRegister() {
     const error = (message) => setToast({ message, type: "error" });
     if (!form.course) return error("Please choose your course.");
     if (!form.courseStatus) return error("Please say if you study this course now or want to study it.");
-    if (!photo) return error("Please upload your photo.");
+    if (!photo && form.gender !== "Female") return error("Please upload your photo.");
     if (!form.name.trim()) return error("Please write your full name.");
     if (!form.mobile.trim()) return error("Mobile number is required.");
     if (!form.gender) return error("Please choose your gender.");
@@ -59,7 +59,7 @@ export default function StudentRegister() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => { if (k !== "confirm") fd.append(k, v ?? ""); });
-      fd.append("photo", photo);
+      if (photo) fd.append("photo", photo);
       const res = await api.post("/auth/student-register", fd, { headers: { "Content-Type": "multipart/form-data" } });
       setDone(res.data.student);
       window.scrollTo(0, 0);
@@ -154,7 +154,7 @@ export default function StudentRegister() {
                   <button type="button" onClick={() => fileRef.current?.click()} className="w-32 h-32 rounded-2xl border-2 border-dashed border-gray-200 overflow-hidden flex items-center justify-center text-gray-400 hover:border-indigo-300">
                     {preview ? <img src={preview} alt="" className="w-full h-full object-cover" /> : <Camera className="w-8 h-8" />}
                   </button>
-                  <span className="text-xs text-gray-500">Photo <span className="text-red-500">*</span></span>
+                  <span className="text-xs text-gray-500">Photo {form.gender === "Female" ? "(optional)" : <span className="text-red-500">*</span>}</span>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pickPhoto} />
                 </div>
                 <div className="flex-1 grid sm:grid-cols-2 gap-4">

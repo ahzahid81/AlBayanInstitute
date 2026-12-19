@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { UserCheck, Check, X, Phone, Mail, MapPin } from "lucide-react";
+import { UserCheck, Check, X, Phone, Mail, MapPin, Link2, Copy } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Card, Button, Badge, Spinner, Empty, ErrorBox, Tabs, useFetch, fmtDate, fmtDateTime, errMsg, fileUrl } from "../../components/ui";
@@ -30,6 +30,17 @@ export default function SignupRequests() {
   const { data, loading, error, reload } = useFetch(`/students/signups/list?approval=${tab}`, { initial: { students: [], counts: {} } });
   const list = data?.students || [];
   const counts = data?.counts || {};
+  // The sign-up page is not linked anywhere on the website: the admin shares this link in groups.
+  const signupLink = `${window.location.origin}/student-register`;
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(signupLink);
+      setToast({ message: "Sign-up link copied. Paste it in your group.", type: "success" });
+    } catch {
+      window.prompt("Copy this link:", signupLink);
+    }
+  };
 
   const decide = async (s, action) => {
     if (action === "reject" && !window.confirm(`Mark ${s.name} as not a student? They will not be able to sign in.`)) return;
@@ -49,6 +60,17 @@ export default function SignupRequests() {
     <div className="max-w-6xl mx-auto">
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
       <PageHeader icon={UserCheck} title="Student Sign-ups" subtitle="Accounts made on the website. Approve real students so they can sign in. Others stay out of the student list." />
+      <Card className="mb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <Link2 className="w-5 h-5 text-indigo-600 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-gray-900">Student sign-up link</p>
+            <p className="text-xs text-gray-500">Share this in your student groups. It is not shown on the website. New accounts wait here for your approval.</p>
+            <p className="text-sm font-mono text-indigo-700 mt-1 break-all">{signupLink}</p>
+          </div>
+          <Button icon={Copy} onClick={copyLink}>Copy link</Button>
+        </div>
+      </Card>
       <div className="mb-5"><Tabs value={tab} onChange={setTab} tabs={TABS.map((t) => ({ ...t, count: counts[t.value] || 0 }))} /></div>
       <ErrorBox error={error} onRetry={reload} />
       {loading ? <Spinner /> : list.length === 0 ? (

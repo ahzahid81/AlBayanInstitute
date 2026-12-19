@@ -57,7 +57,7 @@ export default function StudentLogin() {
                 <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-300/50" />
                 <input
                   type="text"
-                  placeholder="e.g. RB260001"
+                  placeholder="e.g. AB260001"
                   className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 text-white placeholder:text-emerald-300/30 rounded-xl text-sm outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 transition-all"
                   value={studentId}
                   onChange={(e) => { setStudentId(e.target.value); setError(""); }}
@@ -113,11 +113,6 @@ export default function StudentLogin() {
               )}
             </button>
           </form>
-
-          <p className="text-center text-sm text-emerald-200/70 mt-6">
-            Don&apos;t have an account?{" "}
-            <Link to="/student-register" className="font-semibold text-emerald-300 hover:text-white transition">Create an account</Link>
-          </p>
 
           <div className="text-center mt-8">
             <p className="text-emerald-200/40 text-xs">

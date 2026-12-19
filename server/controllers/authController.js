@@ -110,7 +110,8 @@ const registerStudent = async (req, res) => {
     if (!/^\+?\d{10,15}$/.test(mobile)) return reject(400, "Please give a valid mobile number.");
     if (!gender) return reject(400, "Please choose your gender.");
     if (email && !/^\S+@\S+\.\S+$/.test(email)) return reject(400, "Please give a valid email or leave it empty.");
-    if (!req.file) return reject(400, "Please upload your photo.");
+    // Photo is required for men; women may leave it out.
+    if (!req.file && gender !== "Female") return reject(400, "Please upload your photo.");
     if (!courseStatus) return reject(400, "Please say if you are studying this course now or want to study it.");
     if (!/^[a-f\d]{24}$/i.test(courseId)) return reject(400, "Please choose your course.");
     const course = await Course.findOne({ _id: courseId, isPublic: { $ne: false }, status: { $ne: "Archived" } }).select("name");
@@ -141,7 +142,7 @@ const registerStudent = async (req, res) => {
       mobile,
       gender,
       email,
-      photo: `/uploads/students/${req.file.filename}`,
+      photo: req.file ? `/uploads/students/${req.file.filename}` : "",
       dateOfBirth: dob && !Number.isNaN(dob.getTime()) ? dob : undefined,
       nameBn: optional("nameBn", 100),
       bloodGroup: BLOOD_GROUPS.includes(req.body.bloodGroup) ? req.body.bloodGroup : "",
