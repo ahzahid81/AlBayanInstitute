@@ -95,8 +95,10 @@ const createStudent = wrap(async (req, res) => {
 // =====================================================
 // LIST: filter by course / batch / status / search
 // =====================================================
+// Website sign-ups that an admin has not approved are not students yet.
+const NOT_APPROVED = ["Pending", "Rejected"];
 const buildListFilter = async (q) => {
-  const filter = {};
+  const filter = { approval: { $nin: NOT_APPROVED } };
   if (q.status) filter.status = q.status;
   if (q.gender) filter.gender = q.gender;
   if (q.search) {
@@ -187,7 +189,7 @@ const searchStudents = wrap(async (req, res) => {
   const q = String(req.query.q || req.query.search || "").trim();
   if (!q) return res.json([]);
   const rx = new RegExp(escapeRegex(q), "i");
-  const students = await Student.find({ $or: [{ name: rx }, { studentId: rx }, { mobile: rx }] })
+  const students = await Student.find({ approval: { $nin: NOT_APPROVED }, $or: [{ name: rx }, { studentId: rx }, { mobile: rx }] })
     .select("studentId name mobile photo gender status")
     .limit(20)
     .lean();
@@ -249,7 +251,37 @@ const importStudents = wrap(async (req, res) => {
   res.json({ success: true, message: `${created} students imported.`, created, errors, credentials });
 });
 
+// =====================================================
+// WEBSITE SIGN-UPS (admin approves or rejects)
+// =====================================================
+const getSignups = wrap(async (req, res) => {
+  const approval = ["Pending", "Rejected", "Approved"].includes(req.query.approval) ? req.query.approval : "Pending";
+  const students = await Student.find({ selfRegistered: true, approval })
+    .populate("signupCourse", "name nameBn")
+    .populate("approvalBy", "name")
+    .sort({ createdAt: -1 })
+    .limit(500)
+    .lean();
+  const counts = await Student.aggregate([{ $match: { selfRegistered: true } }, { $group: { _id: "$approval", n: { $sum: 1 } } }]);
+  res.json({ students, counts: Object.fromEntries(counts.map((c) => [c._id, c.n])) });
+});
+
+const setApproval = (approval) => wrap(async (req, res) => {
+  const student = await Student.findOne({ _id: req.params.id, selfRegistered: true });
+  if (!student) return fail(res, 404, "Sign-up not found.");
+  student.approval = approval;
+  student.approvalBy = req.user?._id || null;
+  student.approvalAt = new Date();
+  await student.save();
+  res.json({ success: true, message: approval === "Approved" ? "Student approved." : "Sign-up rejected.", student });
+});
+const approveSignup = setApproval("Approved");
+const rejectSignup = setApproval("Rejected");
+
 module.exports = {
+  getSignups,
+  approveSignup,
+  rejectSignup,
   createStudent,
   getStudents,
   getStudentsManage,

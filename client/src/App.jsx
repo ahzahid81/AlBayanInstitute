@@ -31,6 +31,7 @@ import Admissions from "./pages/academics/Admissions";
 import Students from "./pages/students/Students";
 import StudentForm from "./pages/students/StudentForm";
 import StudentDetails from "./pages/students/StudentDetails";
+import SignupRequests from "./pages/students/SignupRequests";
 import FeeSettings from "./pages/finance/FeeSettings";
 import CollectPayment from "./pages/finance/CollectPayment";
 import PaymentHistory from "./pages/finance/PaymentHistory";
@@ -127,6 +128,7 @@ function App() {
 
           <Route path="/students" element={<Only roles={OFFICE}><Students /></Only>} />
           <Route path="/students/admission" element={<Only roles={OFFICE}><StudentForm /></Only>} />
+          <Route path="/students/signups" element={<Only roles={ADMIN}><SignupRequests /></Only>} />
           <Route path="/students/:id" element={<Only roles={OFFICE}><StudentDetails /></Only>} />
           <Route path="/students/:id/edit" element={<Only roles={OFFICE}><StudentForm /></Only>} />
 

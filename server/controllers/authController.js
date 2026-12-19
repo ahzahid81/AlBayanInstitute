@@ -66,6 +66,8 @@ const loginStudent = async (req, res) => {
     const student = await Student.findOne({ studentId: exact(studentId), status: "Active" }).select("+password");
     const ok = await bcrypt.compare(password, student?.password || DUMMY_HASH);
     if (!student || !ok) return res.status(401).json({ message: "Wrong student ID or password." });
+    if (student.approval === "Pending") return res.status(403).json({ message: "Your account is waiting for admin approval. Please try again after the office approves it." });
+    if (student.approval === "Rejected") return res.status(403).json({ message: "Your account request was not approved. Please contact the office." });
 
     const token = sign({ id: student._id, role: "student" });
     return res.status(200).json({
@@ -118,7 +120,13 @@ const registerStudent = async (req, res) => {
     }
 
     // Same name and mobile already has an account: send them to sign in instead of making a second one.
-    const existing = await Student.findOne({ mobile, name: exact(name) }).select("studentId");
+    const existing = await Student.findOne({ mobile, name: exact(name) }).select("studentId approval");
+    if (existing?.approval === "Pending") {
+      return reject(409, `You already sent an account request (Student ID ${existing.studentId}). Please wait for the office to approve it.`);
+    }
+    if (existing?.approval === "Rejected") {
+      return reject(409, "Your earlier account request was not approved. Please contact the office.");
+    }
     if (existing) {
       return reject(409, "You already have an account with this name and mobile. Please sign in with your Student ID, or contact the office if you forgot it.");
     }
@@ -148,6 +156,7 @@ const registerStudent = async (req, res) => {
       presentAddress: optional("presentAddress", 300),
       permanentAddress: optional("permanentAddress", 300),
       selfRegistered: true,
+      approval: "Pending",
       signupCourse: course._id,
       signupCourseStatus: courseStatus,
       remarks: [
@@ -156,11 +165,11 @@ const registerStudent = async (req, res) => {
       ].filter(Boolean).join("\n"),
     });
 
-    const token = sign({ id: student._id, role: "student" });
+    // No sign-in yet: an admin approves the account first.
     return res.status(201).json({
-      message: "Account created",
-      token,
-      student: { _id: student._id, studentId: student.studentId, name: student.name, mobile: student.mobile, photo: student.photo },
+      message: "Account request sent",
+      pending: true,
+      student: { studentId: student.studentId, name: student.name },
     });
   } catch (error) {
     console.error(error);

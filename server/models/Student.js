@@ -36,6 +36,10 @@ const studentSchema = new mongoose.Schema(
     selfRegistered: { type: Boolean, default: false },
     signupCourse: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },
     signupCourseStatus: { type: String, enum: ["", "Studying", "Want to study"], default: "" },
+    // Website sign-ups wait for an admin. Office-made students are Approved from the start.
+    approval: { type: String, enum: ["Approved", "Pending", "Rejected"], default: "Approved", index: true },
+    approvalBy: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher", default: null },
+    approvalAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

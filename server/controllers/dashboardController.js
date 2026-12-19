@@ -68,7 +68,7 @@ const getSummary = wrap(async (req, res) => {
     activeStudents, teachers, activeCourses, runningBatchesList, upcomingBatches,
     newApplications, openOrders, monthPayments, monthIncome, monthExpense, todayPayments, recentPayments, newThisMonth,
   ] = await Promise.all([
-    Student.countDocuments({ status: "Active" }),
+    Student.countDocuments({ status: "Active", approval: { $nin: ["Pending", "Rejected"] } }),
     Teacher.countDocuments(),
     Course.countDocuments({ status: "Active" }),
     Batch.find({ status: "Running" }).populate("course", "name").lean(),

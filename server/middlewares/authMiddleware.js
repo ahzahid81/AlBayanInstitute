@@ -26,7 +26,7 @@ const loadStaff = async (decoded) => {
 const loadStudent = async (decoded) => {
   if (!decoded || decoded.role !== "student") return null;
   const student = await Student.findById(decoded.id);
-  if (!student || student.status !== "Active" || tokenIsStale(decoded, student.passwordChangedAt)) return null;
+  if (!student || student.status !== "Active" || (student.approval && student.approval !== "Approved") || tokenIsStale(decoded, student.passwordChangedAt)) return null;
   return student;
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Camera, UserPlus, CheckCircle2, Copy, LogIn, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Camera, UserPlus, Clock, Copy, LogIn, Eye, EyeOff } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { Card, Field, Input, Select, Textarea, Button, errMsg } from "../../components/ui";
@@ -61,8 +61,6 @@ export default function StudentRegister() {
       Object.entries(form).forEach(([k, v]) => { if (k !== "confirm") fd.append(k, v ?? ""); });
       fd.append("photo", photo);
       const res = await api.post("/auth/student-register", fd, { headers: { "Content-Type": "multipart/form-data" } });
-      localStorage.setItem("studentToken", res.data.token);
-      localStorage.setItem("student", JSON.stringify(res.data.student));
       setDone(res.data.student);
       window.scrollTo(0, 0);
     } catch (err) {
@@ -98,9 +96,9 @@ export default function StudentRegister() {
             <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{done ? "Account created" : "Create an account"}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{done ? "Request sent" : "Create an account"}</h1>
             <p className="text-sm text-gray-500">
-              {done ? "Welcome to Al Bayan Institute" : "Fill in your details. Your Student ID is given as soon as you finish."}
+              {done ? "Waiting for admin approval" : "Fill in your details. The office will approve your account."}
             </p>
           </div>
         </div>
@@ -109,8 +107,9 @@ export default function StudentRegister() {
           <div className="max-w-xl mx-auto">
             <Card>
               <div className="text-center py-4">
-                <CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto" />
+                <Clock className="w-14 h-14 text-amber-500 mx-auto" />
                 <h2 className="text-2xl font-bold text-gray-900 mt-3">Assalamu alaikum, {done.name}</h2>
+                <p className="text-gray-600 mt-2">Your account request has been sent. You can sign in after the admin approves it.</p>
                 <div className="rounded-xl bg-indigo-50 p-4 mt-6 inline-flex items-center gap-4">
                   <div className="text-left">
                     <p className="text-xs text-indigo-600 font-semibold">Your Student ID</p>
@@ -119,10 +118,10 @@ export default function StudentRegister() {
                   <button type="button" onClick={copyId} className="text-indigo-400 hover:text-indigo-700" title="Copy ID"><Copy className="w-5 h-5" /></button>
                 </div>
                 <p className="text-sm text-gray-500 mt-3">
-                  {copied ? "Copied!" : "Write it down or take a screenshot. You will sign in with this ID and your password."}
+                  {copied ? "Copied!" : "Write it down or take a screenshot. After approval you will sign in with this ID and your password."}
                 </p>
                 <div className="mt-6">
-                  <Button icon={LogIn} onClick={() => { window.location.href = "/student-portal"; }}>Go to my portal</Button>
+                  <Link to="/student-login"><Button icon={LogIn}>Go to Student Login</Button></Link>
                 </div>
               </div>
             </Card>

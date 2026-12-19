@@ -15,5 +15,8 @@ router.post("/create", ...office, uploadImage.single("photo"), c.createStudent);
 router.put("/reset-password/:id", ...office, c.resetPassword);
 router.put("/:id", ...office, uploadImage.single("photo"), c.updateStudent);
 router.delete("/:id", ...admin, c.deleteStudent);
+router.get("/signups/list", ...admin, c.getSignups);
+router.put("/signups/:id/approve", ...admin, c.approveSignup);
+router.put("/signups/:id/reject", ...admin, c.rejectSignup);
 router.get("/:id", ...office, c.getStudent);
 module.exports = router;

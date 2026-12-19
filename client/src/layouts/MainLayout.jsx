@@ -33,6 +33,7 @@ import {
   Package,
   ShoppingCart,
   PenLine,
+  UserCheck,
 } from "lucide-react";
 
 const ALL = ["admin", "teacher", "account-manager"];
@@ -61,6 +62,7 @@ const navGroups = [
     items: [
       { name: "All Students", path: "/students", icon: Users, roles: OFFICE },
       { name: "New Admission", path: "/students/admission", icon: GraduationCap, roles: OFFICE },
+      { name: "Student Sign-ups", path: "/students/signups", icon: UserCheck, roles: ["admin"] },
     ],
   },
   {
