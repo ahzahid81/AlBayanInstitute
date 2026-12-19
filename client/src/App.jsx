@@ -19,11 +19,13 @@ import Login from "./pages/Login";
 import StudentLogin from "./pages/student/StudentLogin";
 import StudentRegister from "./pages/student/StudentRegister";
 import StudentPortal from "./pages/student/StudentPortal";
+import CourseVideoPage from "./pages/student/CourseVideoPage";
 
 // Staff panel
 import DashboardHome from "./pages/DashboardHome";
 import Courses from "./pages/academics/Courses";
 import CourseForm from "./pages/academics/CourseForm";
+import CourseVideos from "./pages/academics/CourseVideos";
 import Batches from "./pages/academics/Batches";
 import BatchForm from "./pages/academics/BatchForm";
 import BatchDetail from "./pages/academics/BatchDetail";
@@ -102,6 +104,7 @@ function App() {
         <Route path="/events/:id" element={<EventDetails />} />
         <Route path="/gallery" element={<AllGallery />} />
         <Route path="/courses" element={<CoursesPage />} />
+        <Route path="/courses/:id/videos" element={<CourseVideoPage />} />
         <Route path="/order" element={<OrderPage />} />
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/login" element={<AuthRedirect><Login /></AuthRedirect>} />
@@ -120,6 +123,7 @@ function App() {
           <Route path="/academics/courses" element={<Only roles={ADMIN}><Courses /></Only>} />
           <Route path="/academics/courses/new" element={<Only roles={ADMIN}><CourseForm /></Only>} />
           <Route path="/academics/courses/:id/edit" element={<Only roles={ADMIN}><CourseForm /></Only>} />
+          <Route path="/academics/courses/:id/videos" element={<Only roles={ADMIN}><CourseVideos /></Only>} />
           <Route path="/academics/batches" element={<Only roles={OFFICE}><Batches /></Only>} />
           <Route path="/academics/batches/new" element={<Only roles={ADMIN}><BatchForm /></Only>} />
           <Route path="/academics/batches/:id" element={<Only roles={OFFICE}><BatchDetail /></Only>} />

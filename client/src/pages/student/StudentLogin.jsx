@@ -20,7 +20,9 @@ export default function StudentLogin() {
       const res = await api.post("/auth/student-login", { studentId, password });
       localStorage.setItem("studentToken", res.data.token);
       localStorage.setItem("student", JSON.stringify(res.data.student));
-      window.location.href = "/student-portal";
+      // ?next=/courses/<id>/videos sends the student back there; only paths on this site.
+      const next = new URLSearchParams(window.location.search).get("next") || "";
+      window.location.href = /^\/(?![/\\])/.test(next) ? next : "/student-portal";
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     } finally {

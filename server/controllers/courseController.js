@@ -1,6 +1,7 @@
 const Course = require("../models/Course");
 const Batch = require("../models/Batch");
 const Enrollment = require("../models/Enrollment");
+const CourseVideo = require("../models/CourseVideo");
 const { wrap, fail } = require("../utils/http");
 
 const imagePath = (filename) => `/uploads/courses/${filename}`;
@@ -73,6 +74,13 @@ const getCourses = wrap(async (req, res) => {
       ...(all ? { activeStudents: countMap[c._id.toString()] || 0 } : {}),
     }));
   }
+  // How many student videos each course has (the card links to them).
+  const videoCounts = await CourseVideo.aggregate([
+    { $match: { course: { $in: courses.map((c) => c._id) }, isPublished: true } },
+    { $group: { _id: "$course", n: { $sum: 1 } } },
+  ]);
+  const videoMap = Object.fromEntries(videoCounts.map((v) => [v._id.toString(), v.n]));
+  courses = courses.map((c) => ({ ...c, videoCount: videoMap[c._id.toString()] || 0 }));
   res.status(200).json(courses);
 });
 
@@ -100,6 +108,7 @@ const deleteCourse = wrap(async (req, res) => {
   if (batches > 0) return fail(res, 400, "This course has batches. Archive it instead of deleting.");
   const course = await Course.findByIdAndDelete(req.params.id);
   if (!course) return fail(res, 404, "Course not found");
+  await CourseVideo.deleteMany({ course: course._id });
   res.status(200).json({ success: true, message: "Course deleted" });
 });
 

@@ -34,6 +34,7 @@ const batchRoutes = require("./routes/batchRoutes");
 const enrollmentRoutes = require("./routes/enrollmentRoutes");
 const admissionRoutes = require("./routes/admissionRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const courseVideoRoutes = require("./routes/courseVideoRoutes");
 
 
 dotenv.config();
@@ -116,6 +117,8 @@ app.use("/api/enrollments", enrollmentRoutes);
 app.use("/api/admissions", admissionRoutes);
 
 app.use("/api/orders", orderRoutes);
+
+app.use("/api/course-videos", courseVideoRoutes);
 
 app.get("/", (req, res) => {
   res.send("API Running");

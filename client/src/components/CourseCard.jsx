@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Clock, ArrowUpRight, BadgeCheck, CalendarDays, Users } from "lucide-react";
+import { Clock, ArrowUpRight, BadgeCheck, CalendarDays, Users, PlayCircle } from "lucide-react";
 import { courseTypeLabel, formatFee, priceSuffix } from "../lib/courseOptions";
 import { fileUrl, scheduleText } from "./ui";
 
@@ -59,6 +59,13 @@ export default function CourseCard({ course, onApply }) {
           </div>
         ) : (
           <p className="rounded-2xl bg-gray-50 ring-1 ring-gray-100 px-4 py-3 text-sm text-gray-500">Next batch coming soon. Apply to be informed.</p>
+        )}
+
+        {course.videoCount > 0 && (
+          <Link to={`/courses/${course._id}/videos`} className="flex items-center justify-between gap-2 rounded-2xl bg-indigo-50 ring-1 ring-indigo-100 px-4 py-3 text-sm font-semibold text-indigo-800 hover:bg-indigo-100 transition">
+            <span className="flex items-center gap-2"><PlayCircle className="w-4 h-4" />{course.videoCount} lesson video{course.videoCount > 1 ? "s" : ""}</span>
+            <span className="text-xs font-medium text-indigo-600">For students</span>
+          </Link>
         )}
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-5 border-t border-dashed border-gray-200">

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BarChart3, BookOpen, LogOut, Clock, Users, MapPin, Receipt, Phone } from "lucide-react";
+import { BarChart3, BookOpen, LogOut, Clock, Users, MapPin, Receipt, Phone, Video } from "lucide-react";
 import studentApi from "../../services/studentApi";
+import VideoLibrary from "../../components/VideoLibrary";
 import { Card, Badge, StatusBadge, Spinner, ErrorBox, Empty, Tabs, Table, fmtDate, money, scheduleText, fileUrl, errMsg } from "../../components/ui";
 
 function usePortal(path, enabled = true) {
@@ -148,10 +149,18 @@ function Diary() {
   );
 }
 
+function Videos() {
+  const { data, loading, error } = usePortal("/student-portal/videos");
+  if (loading) return <Spinner />;
+  if (error) return <ErrorBox error={error} />;
+  if (!data.courses.length) return <Card><Empty icon={Video} title="No videos yet" text="Course videos will appear here when the institute adds them." /></Card>;
+  return <VideoLibrary courses={data.courses} />;
+}
+
 export default function StudentPortal() {
   const navigate = useNavigate();
   const hasSession = Boolean(localStorage.getItem("studentToken") && localStorage.getItem("student"));
-  const [tab, setTab] = useState("home");
+  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get("tab") === "videos" ? "videos" : "home"));
   const dash = usePortal("/student-portal/dashboard", hasSession);
   useEffect(() => { if (!hasSession) navigate("/student-login"); }, [hasSession, navigate]);
   const logout = () => { localStorage.removeItem("studentToken"); localStorage.removeItem("student"); window.location.href = "/"; };
@@ -174,13 +183,14 @@ export default function StudentPortal() {
       </header>
       <main className="max-w-6xl mx-auto px-4 py-6">
         <div className="mb-5 overflow-x-auto"><Tabs value={tab} onChange={setTab} tabs={[
-          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" },
+          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "videos", label: "Videos" },
         ]} /></div>
         {tab === "home" && (dash.loading ? <Spinner /> : dash.error ? <ErrorBox error={dash.error} /> : <Home d={dash.data} />)}
         {tab === "fees" && <Fees />}
         {tab === "attendance" && <Attendance />}
         {tab === "results" && <Results />}
         {tab === "diary" && <Diary />}
+        {tab === "videos" && <Videos />}
       </main>
     </div>
   );

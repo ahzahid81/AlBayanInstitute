@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Pencil, Trash2, Library, Layers, Users, Eye, EyeOff, Clock } from "lucide-react";
+import { Plus, Pencil, Trash2, Library, Layers, Users, Eye, EyeOff, Clock, Video } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Button, Badge, StatusBadge, Spinner, Empty, ErrorBox, useFetch, fileUrl, errMsg, Tabs, money } from "../../components/ui";
@@ -90,6 +90,7 @@ export default function Courses() {
                   <div className="mt-auto pt-4 flex flex-wrap gap-2">
                     <Button size="sm" variant="soft" icon={Layers} onClick={() => navigate(`/academics/batches?course=${c._id}`)}>Batches</Button>
                     <Button size="sm" variant="secondary" icon={Plus} onClick={() => navigate(`/academics/batches/new?course=${c._id}`)}>Batch</Button>
+                    <Button size="sm" variant="secondary" icon={Video} onClick={() => navigate(`/academics/courses/${c._id}/videos`)}>Videos{c.videoCount ? ` (${c.videoCount})` : ""}</Button>
                     <Button size="sm" variant="ghost" icon={Pencil} onClick={() => navigate(`/academics/courses/${c._id}/edit`)}>Edit</Button>
                     <Button size="sm" variant="ghost" icon={c.status === "Archived" ? Eye : EyeOff} onClick={() => toggleArchive(c)}>{c.status === "Archived" ? "Restore" : "Archive"}</Button>
                     {(c.batches || []).length === 0 && <Button size="sm" variant="ghost" icon={Trash2} className="text-red-600" onClick={() => remove(c)} />}
