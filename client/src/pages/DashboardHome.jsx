@@ -55,7 +55,7 @@ export default function DashboardHome() {
 
       {(c.newApplications > 0 || c.openOrders > 0) && (
         <div className="grid sm:grid-cols-2 gap-3">
-          {c.newApplications > 0 && <Link to="/academics/admissions" className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3"><Inbox className="w-5 h-5 text-blue-600" /><span className="text-sm"><b>{c.newApplications}</b> new admission application{c.newApplications > 1 ? "s" : ""} from the website</span></Link>}
+          {c.newApplications > 0 && <Link to="/academics/admissions" className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3"><Inbox className="w-5 h-5 text-blue-600" /><span className="text-sm"><b>{c.newApplications}</b> new enrollment request{c.newApplications > 1 ? "s" : ""} from the website, waiting for approval</span></Link>}
           {c.openOrders > 0 && <Link to="/orders" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3"><Package className="w-5 h-5 text-amber-600" /><span className="text-sm"><b>{c.openOrders}</b> book order{c.openOrders > 1 ? "s" : ""} to process</span></Link>}
         </div>
       )}

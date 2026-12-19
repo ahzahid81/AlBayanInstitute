@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
 
-// An application sent from the public website. Admin turns it into a
-// student + enrollment, or rejects it.
-const STATUSES = ["New", "Contacted", "Admitted", "Rejected"];
+// An enrollment request sent from the public website. The admin approves it,
+// calls the person ("Contacted" = called), then admits them or rejects it.
+const STATUSES = ["New", "Approved", "Contacted", "Admitted", "Rejected"];
 
 const admissionApplicationSchema = new mongoose.Schema(
   {
@@ -18,6 +18,10 @@ const admissionApplicationSchema = new mongoose.Schema(
     status: { type: String, enum: STATUSES, default: "New", index: true },
     adminNote: { type: String, default: "" },
     student: { type: mongoose.Schema.Types.ObjectId, ref: "Student", default: null },
+    // Set when a signed-in student sent the request (no new profile is made for them).
+    existingStudent: { type: mongoose.Schema.Types.ObjectId, ref: "Student", default: null, index: true },
+    approvedAt: { type: Date, default: null },
+    calledAt: { type: Date, default: null },
     handledBy: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher", default: null },
   },
   { timestamps: true }

@@ -42,12 +42,38 @@ function Home({ d }) {
           </Card>
         ))}
       </div>
+      <EnrollRequests />
       {d.recentResults.length > 0 && (
         <Card title="Latest results">
           <ul className="divide-y divide-gray-50">{d.recentResults.map((r) => <li key={r._id} className="flex justify-between py-2 text-sm"><span>{r.exam?.examName}</span><span><b>{r.totalObtained}/{r.totalFullMarks}</b> · GPA {Number(r.gpa || 0).toFixed(2)} <StatusBadge status={r.status} /></span></li>)}</ul>
         </Card>
       )}
     </div>
+  );
+}
+
+const REQUEST_STEP = {
+  New: ["blue", "Waiting for approval"],
+  Approved: ["indigo", "Approved, we will call you"],
+  Contacted: ["amber", "We called you"],
+  Admitted: ["green", "Enrolled"],
+  Rejected: ["red", "Not accepted"],
+};
+
+// The student's own enrollment requests from the website's Enroll form.
+function EnrollRequests() {
+  const { data } = usePortal("/student-portal/enroll-requests");
+  return (
+    <Card title="Enrollment requests" actions={<Link to="/courses" className="text-sm font-semibold text-indigo-600">Enroll in a course</Link>}>
+      {!data?.length ? <p className="text-sm text-gray-500">Want another course? Open Courses and press Enroll. The admin approves the request and calls you.</p> : (
+        <ul className="divide-y divide-gray-50">{data.map((r) => (
+          <li key={r._id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+            <span><b>{r.course?.name || "Course"}</b>{r.batch ? ` · ${r.batch.name}` : ""} <span className="text-xs text-gray-400">· {fmtDate(r.createdAt)}</span></span>
+            <Badge color={(REQUEST_STEP[r.status] || [])[0] || "gray"}>{(REQUEST_STEP[r.status] || [])[1] || r.status}</Badge>
+          </li>
+        ))}</ul>
+      )}
+    </Card>
   );
 }
 

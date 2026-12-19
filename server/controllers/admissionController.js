@@ -4,9 +4,26 @@ const bcrypt = require("bcryptjs");
 const { generatePassword } = require("../utils/password");
 const { generateStudentId, enrollStudent } = require("./studentController");
 const { fail, wrap, pick } = require("../utils/http");
+const { verify, bearer, loadStudent } = require("../middlewares/authMiddleware");
 
-// Public: the website's Apply form.
+// A signed-in student sending the form (optional; visitors need no sign-in).
+const optionalStudent = async (req) => {
+  try {
+    return await loadStudent(verify(bearer(req)));
+  } catch {
+    return null;
+  }
+};
+
+// Public: the website's Enroll form.
 const submitApplication = wrap(async (req, res) => {
+  const me = await optionalStudent(req);
+  if (me) {
+    // Fill from the profile; the student may still give another mobile to call.
+    for (const k of ["name", "email", "gender"]) if (!req.body[k] && me[k]) req.body[k] = me[k];
+    if (!req.body.mobile && me.mobile) req.body.mobile = me.mobile;
+    if (!req.body.address && me.presentAddress) req.body.address = me.presentAddress;
+  }
   const raw = pick(req.body, ["name", "mobile", "email", "gender", "age", "address", "course", "batch", "message"]);
   const LIMIT = { message: 1000, address: 300 };
   const data = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" || typeof v === "number" ? String(v).trim().slice(0, LIMIT[k] || 120) : ""]));
@@ -20,11 +37,17 @@ const submitApplication = wrap(async (req, res) => {
   if (!data.course) data.course = null;
   if (!data.batch) data.batch = null;
   if (!["Male", "Female"].includes(data.gender)) data.gender = "";
-  // Ignore an identical application sent again within a day.
-  const dup = await AdmissionApplication.findOne({ mobile, course: data.course, createdAt: { $gte: new Date(Date.now() - 864e5) } });
-  if (dup) return res.status(200).json({ success: true, message: "We already have your application. We will call you soon." });
+  if (me) data.existingStudent = me._id;
+  // Ignore the same request sent again while it is still open (or within a day).
+  const who = me ? { $or: [{ existingStudent: me._id }, { mobile }] } : { mobile };
+  const dup = await AdmissionApplication.findOne({
+    ...who,
+    course: data.course,
+    $and: [{ $or: [{ status: { $in: ["New", "Approved", "Contacted"] } }, { createdAt: { $gte: new Date(Date.now() - 864e5) } }] }],
+  });
+  if (dup) return res.status(200).json({ success: true, message: "We already have your request. We will call you soon." });
   await AdmissionApplication.create(data);
-  res.status(201).json({ success: true, message: "Application received. We will call you soon." });
+  res.status(201).json({ success: true, message: "Request received. We will call you soon." });
 });
 
 const getApplications = wrap(async (req, res) => {
@@ -35,6 +58,7 @@ const getApplications = wrap(async (req, res) => {
     .populate("course", "name nameBn")
     .populate("batch", "name code")
     .populate("student", "studentId name")
+    .populate("existingStudent", "studentId name photo")
     .sort({ createdAt: -1 })
     .limit(500)
     .lean();
@@ -43,6 +67,10 @@ const getApplications = wrap(async (req, res) => {
 
 const updateApplication = wrap(async (req, res) => {
   const data = pick(req.body, ["status", "adminNote", "course", "batch"]);
+  if (data.status !== undefined && !AdmissionApplication.STATUSES.includes(data.status)) return fail(res, 400, "Unknown status.");
+  if (data.status === "Admitted") return fail(res, 400, "Use Admit to admit a student.");
+  if (data.status === "Approved") data.approvedAt = new Date();
+  if (data.status === "Contacted") data.calledAt = new Date();
   const app = await AdmissionApplication.findByIdAndUpdate(req.params.id, { ...data, handledBy: req.user?._id }, { returnDocument: "after" });
   if (!app) return fail(res, 404, "Application not found.");
   res.json({ success: true, application: app });
@@ -53,6 +81,27 @@ const admitApplication = wrap(async (req, res) => {
   const app = await AdmissionApplication.findById(req.params.id);
   if (!app) return fail(res, 404, "Application not found.");
   if (app.student) return fail(res, 400, "This application is already admitted.");
+
+  // A current student asking for another course: enroll them, no new profile.
+  if (app.existingStudent) {
+    const existing = await Student.findById(app.existingStudent);
+    if (!existing) return fail(res, 404, "This student's profile was not found.");
+    const batchId = req.body.batch || app.batch;
+    if (!batchId) return fail(res, 400, "Please choose a batch for this student.");
+    let enrollment;
+    try {
+      enrollment = await enrollStudent(existing, batchId, { createdBy: req.user?._id });
+    } catch (err) {
+      return fail(res, err.status || 400, err.message);
+    }
+    app.status = "Admitted";
+    app.student = existing._id;
+    app.batch = batchId;
+    app.handledBy = req.user?._id;
+    await app.save();
+    return res.json({ success: true, message: "Student enrolled.", student: existing, enrollment, existing: true });
+  }
+
   const gender = req.body.gender || app.gender;
   if (!["Male", "Female"].includes(gender)) return fail(res, 400, "Please choose gender before admitting.");
   const batch = req.body.batch || app.batch;
@@ -91,4 +140,16 @@ const deleteApplication = wrap(async (req, res) => {
   res.json({ success: true });
 });
 
-module.exports = { submitApplication, getApplications, updateApplication, admitApplication, deleteApplication };
+// Student portal: the student's own enrollment requests.
+const getMyApplications = wrap(async (req, res) => {
+  const list = await AdmissionApplication.find({ existingStudent: req.student._id })
+    .select("course batch status createdAt approvedAt calledAt")
+    .populate("course", "name nameBn")
+    .populate("batch", "name code")
+    .sort({ createdAt: -1 })
+    .limit(20)
+    .lean();
+  res.json(list);
+});
+
+module.exports = { getMyApplications, submitApplication, getApplications, updateApplication, admitApplication, deleteApplication };

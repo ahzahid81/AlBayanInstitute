@@ -134,7 +134,7 @@ export const Badge = ({ color = "gray", children, className = "" }) => (
 
 const STATUS_COLOR = {
   Active: "green", Running: "green", Paid: "green", Delivered: "green", Verified: "green", Admitted: "green", Present: "green", Completed: "blue", Pass: "green",
-  Upcoming: "blue", New: "blue", Confirmed: "indigo", Packed: "purple", Shipped: "indigo", Contacted: "amber", Partial: "amber", Late: "amber", Leave: "amber", Suspended: "amber", Unverified: "amber",
+  Upcoming: "blue", New: "blue", Approved: "indigo", Confirmed: "indigo", Packed: "purple", Shipped: "indigo", Contacted: "amber", Partial: "amber", Late: "amber", Leave: "amber", Suspended: "amber", Unverified: "amber",
   Inactive: "gray", Archived: "gray", Alumni: "purple", Due: "red", Dropped: "red", Cancelled: "red", Rejected: "red", Returned: "red", Absent: "red", Fail: "red", Refunded: "gray", Waived: "gray",
 };
 export const StatusBadge = ({ status }) => <Badge color={STATUS_COLOR[status] || "gray"}>{status}</Badge>;

@@ -4,7 +4,7 @@ import { courseTypeLabel, formatFee, priceSuffix } from "../lib/courseOptions";
 import { fileUrl, scheduleText } from "./ui";
 
 // Course card used on the home page and the /courses page.
-// `onApply` (courses page) opens the admission form; otherwise the button links there.
+// `onApply` (courses page) opens the enrollment form; otherwise the button links there.
 export default function CourseCard({ course, onApply }) {
   const initial = course.instructor?.trim()?.charAt(0)?.toUpperCase() || "?";
   const batches = course.batches || [];
@@ -58,7 +58,7 @@ export default function CourseCard({ course, onApply }) {
             {scheduleText(next) && <p className="text-emerald-700/80 text-xs mt-0.5">{scheduleText(next)}</p>}
           </div>
         ) : (
-          <p className="rounded-2xl bg-gray-50 ring-1 ring-gray-100 px-4 py-3 text-sm text-gray-500">Next batch coming soon. Apply to be informed.</p>
+          <p className="rounded-2xl bg-gray-50 ring-1 ring-gray-100 px-4 py-3 text-sm text-gray-500">Next batch coming soon. Enroll to be informed.</p>
         )}
 
         {course.videoCount > 0 && (
@@ -79,11 +79,11 @@ export default function CourseCard({ course, onApply }) {
           </div>
           {onApply ? (
             <button onClick={() => onApply(course)} className="btn-shine group/btn inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-[0.98]">
-              Apply <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+              Enroll <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
             </button>
           ) : (
             <Link to={`/courses?apply=${course._id}`} className="btn-shine group/btn inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-[0.98]">
-              Apply <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+              Enroll <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
             </Link>
           )}
         </div>
