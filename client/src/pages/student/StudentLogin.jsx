@@ -112,6 +112,11 @@ export default function StudentLogin() {
             </button>
           </form>
 
+          <p className="text-center text-sm text-emerald-200/70 mt-6">
+            Don&apos;t have an account?{" "}
+            <Link to="/student-register" className="font-semibold text-emerald-300 hover:text-white transition">Create an account</Link>
+          </p>
+
           <div className="text-center mt-8">
             <p className="text-emerald-200/40 text-xs">
               &copy; {bdYear()} Al Bayan Institute

@@ -1,8 +1,10 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Teacher = require("../models/Teacher");
+const fs = require("fs");
 const Student = require("../models/Student");
-const { generatePassword, MIN_STAFF_PASSWORD } = require("../utils/password");
+const Course = require("../models/Course");
+const { generatePassword, MIN_STAFF_PASSWORD, MIN_STUDENT_PASSWORD } = require("../utils/password");
 const { escapeRegex } = require("../utils/http");
 
 const ROLES = ["admin", "teacher", "account-manager"];
@@ -77,4 +79,94 @@ const loginStudent = async (req, res) => {
   }
 };
 
-module.exports = { registerTeacher, loginTeacher, loginStudent };
+// POST /api/auth/student-register (public, multipart with a "photo" file)
+// A new student creates their own portal account: the Student ID is made by the system
+// (same AB + year + serial series as office admissions) and the student picks the password.
+const COURSE_STATUSES = ["Studying", "Want to study"];
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const registerStudent = async (req, res) => {
+  // The photo is saved before we check the form; remove it again if the sign-up fails.
+  const dropPhoto = () => {
+    if (req.file?.path) fs.unlink(req.file.path, () => {});
+  };
+  const reject = (status, message) => {
+    dropPhoto();
+    return res.status(status).json({ message });
+  };
+  try {
+    // Loaded here to avoid a require cycle at startup.
+    const { generateStudentId } = require("./studentController");
+    const name = str(req.body.name).slice(0, 100);
+    const mobile = str(req.body.mobile).replace(/[^\d+]/g, "");
+    const gender = ["Male", "Female"].includes(req.body.gender) ? req.body.gender : "";
+    const email = str(req.body.email).toLowerCase().slice(0, 120);
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const courseId = str(req.body.course);
+    const courseStatus = COURSE_STATUSES.includes(req.body.courseStatus) ? req.body.courseStatus : "";
+
+    if (!name) return reject(400, "Please write your full name.");
+    if (!/^\+?\d{10,15}$/.test(mobile)) return reject(400, "Please give a valid mobile number.");
+    if (!gender) return reject(400, "Please choose your gender.");
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) return reject(400, "Please give a valid email or leave it empty.");
+    if (!req.file) return reject(400, "Please upload your photo.");
+    if (!courseStatus) return reject(400, "Please say if you are studying this course now or want to study it.");
+    if (!/^[a-f\d]{24}$/i.test(courseId)) return reject(400, "Please choose your course.");
+    const course = await Course.findOne({ _id: courseId, isPublic: { $ne: false }, status: { $ne: "Archived" } }).select("name");
+    if (!course) return reject(400, "Please choose your course.");
+    if (password.length < MIN_STUDENT_PASSWORD || password.length > 100) {
+      return reject(400, `Password must be at least ${MIN_STUDENT_PASSWORD} characters.`);
+    }
+
+    // Same name and mobile already has an account: send them to sign in instead of making a second one.
+    const existing = await Student.findOne({ mobile, name: exact(name) }).select("studentId");
+    if (existing) {
+      return reject(409, "You already have an account with this name and mobile. Please sign in with your Student ID, or contact the office if you forgot it.");
+    }
+
+    const dob = req.body.dateOfBirth ? new Date(req.body.dateOfBirth) : null;
+    const optional = (key, max = 200) => str(req.body[key]).slice(0, max);
+    const student = await Student.create({
+      studentId: await generateStudentId(),
+      password: await bcrypt.hash(password, 10),
+      passwordChangedAt: new Date(),
+      name,
+      mobile,
+      gender,
+      email,
+      photo: `/uploads/students/${req.file.filename}`,
+      dateOfBirth: dob && !Number.isNaN(dob.getTime()) ? dob : undefined,
+      nameBn: optional("nameBn", 100),
+      bloodGroup: BLOOD_GROUPS.includes(req.body.bloodGroup) ? req.body.bloodGroup : "",
+      occupation: optional("occupation", 100),
+      education: optional("education", 100),
+      fatherName: optional("fatherName", 100),
+      motherName: optional("motherName", 100),
+      guardianName: optional("guardianName", 100),
+      guardianRelation: optional("guardianRelation", 50),
+      guardianMobile: optional("guardianMobile", 20).replace(/[^\d+]/g, ""),
+      emergencyContact: optional("emergencyContact", 50),
+      presentAddress: optional("presentAddress", 300),
+      permanentAddress: optional("permanentAddress", 300),
+      selfRegistered: true,
+      signupCourse: course._id,
+      signupCourseStatus: courseStatus,
+      remarks: [
+        `Self-registered online. ${courseStatus === "Studying" ? "Studying now" : "Wants to study"}: ${course.name}`,
+        optional("remarks", 500),
+      ].filter(Boolean).join("\n"),
+    });
+
+    const token = sign({ id: student._id, role: "student" });
+    return res.status(201).json({
+      message: "Account created",
+      token,
+      student: { _id: student._id, studentId: student.studentId, name: student.name, mobile: student.mobile, photo: student.photo },
+    });
+  } catch (error) {
+    console.error(error);
+    dropPhoto();
+    return res.status(500).json({ message: "Could not create your account right now. Please try again." });
+  }
+};
+
+module.exports = { registerTeacher, loginTeacher, loginStudent, registerStudent };

@@ -32,6 +32,10 @@ const studentSchema = new mongoose.Schema(
     admissionDate: { type: Date, default: Date.now },
     status: { type: String, enum: ["Active", "Inactive", "Alumni"], default: "Active" },
     remarks: { type: String, default: "" },
+    // Filled when a student creates their own account on the website.
+    selfRegistered: { type: Boolean, default: false },
+    signupCourse: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },
+    signupCourseStatus: { type: String, enum: ["", "Studying", "Want to study"], default: "" },
   },
   { timestamps: true }
 );

@@ -17,6 +17,7 @@ import OrderPage from "./pages/public/OrderPage";
 import TrackOrder from "./pages/public/TrackOrder";
 import Login from "./pages/Login";
 import StudentLogin from "./pages/student/StudentLogin";
+import StudentRegister from "./pages/student/StudentRegister";
 import StudentPortal from "./pages/student/StudentPortal";
 
 // Staff panel
@@ -104,6 +105,7 @@ function App() {
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/login" element={<AuthRedirect><Login /></AuthRedirect>} />
         <Route path="/student-login" element={<StudentLogin />} />
+        <Route path="/student-register" element={<StudentRegister />} />
         <Route path="/student-portal" element={<StudentPortal />} />
         <Route path="/payment/receipt/:id" element={<StaffOrStudentRoute><PaymentReceipt /></StaffOrStudentRoute>} />
 
