@@ -6,6 +6,7 @@ const Student = require("../models/Student");
 const Course = require("../models/Course");
 const { generatePassword, MIN_STAFF_PASSWORD, MIN_STUDENT_PASSWORD } = require("../utils/password");
 const { escapeRegex } = require("../utils/http");
+const { removeStoredImage } = require("../utils/imageStore");
 
 const ROLES = ["admin", "teacher", "account-manager"];
 const sign = (payload) => jwt.sign(payload, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "7d" });
@@ -90,6 +91,7 @@ const registerStudent = async (req, res) => {
   // The photo is saved before we check the form; remove it again if the sign-up fails.
   const dropPhoto = () => {
     if (req.file?.path) fs.unlink(req.file.path, () => {});
+    if (req.file?.storedKey) removeStoredImage(req.file).catch(() => {});
   };
   const reject = (status, message) => {
     dropPhoto();

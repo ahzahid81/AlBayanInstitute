@@ -1,32 +1,8 @@
 const multer = require("multer");
-const path = require("path");
-const os = require("os");
-const fs = require("fs");
+const { DatabaseImageStorage } = require("../utils/imageStore");
 
-const uploadDir = process.env.VERCEL
-  ? path.join(os.tmpdir(), "al-bayan-uploads", "students")
-  : path.join(__dirname, "../uploads/students");
-
-// Create upload directory if it doesn't exist
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, uploadDir);
-  },
-
-  filename: function (req, file, cb) {
-    const uniqueName =
-      Date.now() +
-      "-" +
-      Math.round(Math.random() * 1e9) +
-      path.extname(file.originalname).toLowerCase();
-
-    cb(null, uniqueName);
-  },
-});
+// Pictures are saved in the database (Vercel's disk is temporary and loses them).
+const storage = new DatabaseImageStorage("students");
 
 const fileFilter = (req, file, cb) => {
   const allowedTypes = [

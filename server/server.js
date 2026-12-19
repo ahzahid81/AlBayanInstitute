@@ -8,6 +8,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const compression = require("compression");
 const security = require("./middlewares/security");
+const { serveStoredImage } = require("./utils/imageStore");
 
 const connectDB = require("./config/db");
 
@@ -66,6 +67,9 @@ const uploadsDir = process.env.VERCEL
   ? path.join(os.tmpdir(), "al-bayan-uploads")
   : path.join(__dirname, "uploads");
 
+// Uploaded pictures are kept in the database; the disk folder is only a fallback
+// for pictures saved there before.
+app.get("/uploads/:folder/:filename", serveStoredImage);
 app.use(
   "/uploads",
   express.static(uploadsDir)
