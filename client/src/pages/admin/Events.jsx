@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { Plus, Pencil, Trash2, Eye, CalendarDays, Loader2 } from "lucide-react";
+import { fileUrl } from "../../components/ui";
 
 export default function Events() {
   const [events, setEvents] = useState([]);
@@ -68,7 +69,7 @@ export default function Events() {
             <div key={event._id} className="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
               <div className="aspect-video bg-gray-100 relative overflow-hidden">
                 {event.thumbnail ? (
-                  <img src={event.thumbnail} alt={event.title} className="w-full h-full object-cover" />
+                  <img src={fileUrl(event.thumbnail)} alt={event.title} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-100 to-purple-100">
                     <CalendarDays className="w-10 h-10 text-indigo-300" />

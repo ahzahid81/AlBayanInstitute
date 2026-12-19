@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { Plus, Pencil, Trash2, Images, Loader2 } from "lucide-react";
+import { fileUrl } from "../../components/ui";
 
 export default function Gallery() {
   const [photos, setPhotos] = useState([]);
@@ -69,7 +70,7 @@ export default function Gallery() {
           {photos.map((photo) => (
             <div key={photo._id} className="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
               <div className="aspect-square bg-gray-100 overflow-hidden">
-                <img src={photo.photo} alt={photo.altText || "Gallery photo"} className="w-full h-full object-cover" />
+                <img src={fileUrl(photo.photo)} alt={photo.altText || "Gallery photo"} className="w-full h-full object-cover" />
               </div>
               <div className="p-4 flex-1 flex flex-col">
                 <p className="text-sm font-medium text-gray-700 line-clamp-1 flex-1">
