@@ -5,6 +5,7 @@ import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { Card, Field, Input, Select, Textarea, Button, errMsg } from "../../components/ui";
 import { bdYear } from "../../utils/bdTime";
+import Bi from "../../components/Bi";
 const logo = "/AlBayanLogo.png";
 
 // Same sections and fields as the office's New Admission form, filled in by the student.
@@ -38,8 +39,8 @@ export default function StudentRegister() {
   const pickPhoto = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!PHOTO_TYPES.includes(file.type)) return setToast({ message: "Photo must be a JPG, PNG or WEBP picture.", type: "error" });
-    if (file.size > 5 * 1024 * 1024) return setToast({ message: "Photo is too large. Please choose one under 5 MB.", type: "error" });
+    if (!PHOTO_TYPES.includes(file.type)) return setToast({ message: "Photo must be a JPG, PNG or WEBP picture. / ছবি JPG, PNG বা WEBP হতে হবে।", type: "error" });
+    if (file.size > 5 * 1024 * 1024) return setToast({ message: "Photo is too large. Please choose one under 5 MB. / ছবিটি অনেক বড়। ৫ MB-এর কম ছবি দিন।", type: "error" });
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
   };
@@ -47,14 +48,14 @@ export default function StudentRegister() {
   const submit = async (e) => {
     e.preventDefault();
     const error = (message) => setToast({ message, type: "error" });
-    if (!form.course) return error("Please choose your course.");
-    if (!form.courseStatus) return error("Please say if you study this course now or want to study it.");
-    if (!photo && form.gender !== "Female") return error("Please upload your photo.");
-    if (!form.name.trim()) return error("Please write your full name.");
-    if (!form.mobile.trim()) return error("Mobile number is required.");
-    if (!form.gender) return error("Please choose your gender.");
-    if (form.password.length < 6) return error("Password must be at least 6 characters.");
-    if (form.password !== form.confirm) return error("The two passwords do not match.");
+    if (!form.course) return error("Please choose your course. / কোর্স বাছাই করুন।");
+    if (!form.courseStatus) return error("Please say if you study this course now or want to study it. / এখন পড়ছেন নাকি পড়তে চান, তা বাছাই করুন।");
+    if (!photo && form.gender !== "Female") return error("Please upload your photo. / আপনার ছবি দিন।");
+    if (!form.name.trim()) return error("Please write your full name. / আপনার পূর্ণ নাম লিখুন।");
+    if (!form.mobile.trim()) return error("Mobile number is required. / মোবাইল নম্বর দিতে হবে।");
+    if (!form.gender) return error("Please choose your gender. / লিঙ্গ বাছাই করুন।");
+    if (form.password.length < 6) return error("Password must be at least 6 characters. / পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+    if (form.password !== form.confirm) return error("The two passwords do not match. / দুটি পাসওয়ার্ড মেলেনি।");
     setSaving(true);
     try {
       const fd = new FormData();
@@ -86,7 +87,7 @@ export default function StudentRegister() {
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <Link to="/student-login" className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition">
-            <ArrowLeft className="w-4 h-4" /> Back to Student Login
+            <ArrowLeft className="w-4 h-4" /> <Bi en="Back to Student Login" bn="স্টুডেন্ট লগইনে ফিরুন" />
           </Link>
           <Link to="/" className="text-sm text-gray-500 hover:text-gray-800 transition">Website</Link>
         </div>
@@ -96,9 +97,9 @@ export default function StudentRegister() {
             <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{done ? "Request sent" : "Create an account"}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{done ? <Bi en="Request sent" bn="আবেদন পাঠানো হয়েছে" /> : <Bi en="Create an account" bn="অ্যাকাউন্ট খুলুন" />}</h1>
             <p className="text-sm text-gray-500">
-              {done ? "Waiting for admin approval" : "Fill in your details. The office will approve your account."}
+              {done ? "Waiting for admin approval / অ্যাডমিনের অনুমোদনের অপেক্ষায়" : "Fill in your details. The office will approve your account. / আপনার তথ্য দিন। অফিস আপনার অ্যাকাউন্ট অনুমোদন করবে।"}
             </p>
           </div>
         </div>
@@ -110,37 +111,38 @@ export default function StudentRegister() {
                 <Clock className="w-14 h-14 text-amber-500 mx-auto" />
                 <h2 className="text-2xl font-bold text-gray-900 mt-3">Assalamu alaikum, {done.name}</h2>
                 <p className="text-gray-600 mt-2">Your account request has been sent. You can sign in after the admin approves it.</p>
+                <p className="text-gray-600 mt-1">আপনার অ্যাকাউন্টের আবেদন পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে লগইন করতে পারবেন।</p>
                 <div className="rounded-xl bg-indigo-50 p-4 mt-6 inline-flex items-center gap-4">
                   <div className="text-left">
-                    <p className="text-xs text-indigo-600 font-semibold">Your Student ID</p>
+                    <p className="text-xs text-indigo-600 font-semibold"><Bi en="Your Student ID" bn="আপনার স্টুডেন্ট আইডি" /></p>
                     <p className="text-2xl font-bold font-mono">{done.studentId}</p>
                   </div>
                   <button type="button" onClick={copyId} className="text-indigo-400 hover:text-indigo-700" title="Copy ID"><Copy className="w-5 h-5" /></button>
                 </div>
                 <p className="text-sm text-gray-500 mt-3">
-                  {copied ? "Copied!" : "Write it down or take a screenshot. After approval you will sign in with this ID and your password."}
+                  {copied ? "Copied! / কপি হয়েছে!" : "Write it down or take a screenshot. After approval you will sign in with this ID and your password. / এটি লিখে রাখুন বা স্ক্রিনশট নিন। অনুমোদনের পর এই আইডি ও পাসওয়ার্ড দিয়ে লগইন করবেন।"}
                 </p>
                 <div className="mt-6">
-                  <Link to="/student-login"><Button icon={LogIn}>Go to Student Login</Button></Link>
+                  <Link to="/student-login"><Button icon={LogIn}><Bi en="Go to Student Login" bn="স্টুডেন্ট লগইনে যান" /></Button></Link>
                 </div>
               </div>
             </Card>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-5">
-            <Card title="Course">
+            <Card title={<Bi en="Course" bn="কোর্স" />}>
               <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="Course" required>
-                  <Select value={form.course} onChange={set("course")} placeholder={courses.length ? "Choose course" : "Loading courses..."}
-                    options={courses.map((c) => ({ value: c._id, label: c.name }))} />
+                <Field label={<Bi en="Course" bn="কোর্স" />} required>
+                  <Select value={form.course} onChange={set("course")} placeholder={courses.length ? "Choose course / কোর্স বাছাই করুন" : "Loading... / লোড হচ্ছে..."}
+                    options={courses.map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
                 </Field>
                 <div>
-                  <span className="block text-xs font-semibold text-gray-700 mb-1.5">About this course <span className="text-red-500">*</span></span>
+                  <span className="block text-xs font-semibold text-gray-700 mb-1.5"><Bi en="About this course" bn="এই কোর্স সম্পর্কে" /> <span className="text-red-500">*</span></span>
                   <div className="grid grid-cols-2 gap-2">
-                    {[["Studying", "I study it now"], ["Want to study", "I want to study it"]].map(([value, text]) => (
+                    {[["Studying", "I study it now", "এখন পড়ছি"], ["Want to study", "I want to study it", "পড়তে চাই"]].map(([value, text, bn]) => (
                       <button key={value} type="button" onClick={() => setForm((f) => ({ ...f, courseStatus: value }))}
                         className={`py-2.5 px-2 rounded-xl text-sm font-semibold border transition ${form.courseStatus === value ? "bg-indigo-50 border-indigo-400 text-indigo-700" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"}`}>
-                        {text}
+                        {text}<span className="block text-xs font-normal opacity-70">{bn}</span>
                       </button>
                     ))}
                   </div>
@@ -148,49 +150,49 @@ export default function StudentRegister() {
               </div>
             </Card>
 
-            <Card title="Student">
+            <Card title={<Bi en="Student" bn="শিক্ষার্থী" />}>
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="flex flex-col items-center gap-2">
                   <button type="button" onClick={() => fileRef.current?.click()} className="w-32 h-32 rounded-2xl border-2 border-dashed border-gray-200 overflow-hidden flex items-center justify-center text-gray-400 hover:border-indigo-300">
                     {preview ? <img src={preview} alt="" className="w-full h-full object-cover" /> : <Camera className="w-8 h-8" />}
                   </button>
-                  <span className="text-xs text-gray-500">Photo {form.gender === "Female" ? "(optional)" : <span className="text-red-500">*</span>}</span>
+                  <span className="text-xs text-gray-500"><Bi en="Photo" bn="ছবি" /> {form.gender === "Female" ? "(optional / ঐচ্ছিক)" : <span className="text-red-500">*</span>}</span>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pickPhoto} />
                 </div>
                 <div className="flex-1 grid sm:grid-cols-2 gap-4">
-                  <Field label="Full name (English)" required><Input value={form.name} onChange={set("name")} /></Field>
-                  <Field label="Name (Bangla)"><Input value={form.nameBn} onChange={set("nameBn")} /></Field>
-                  <Field label="Mobile" required><Input type="tel" value={form.mobile} onChange={set("mobile")} placeholder="01XXXXXXXXX" /></Field>
-                  <Field label="Gender" required><Select value={form.gender} onChange={set("gender")} placeholder="Choose" options={["Male", "Female"]} /></Field>
-                  <Field label="Email"><Input type="email" value={form.email} onChange={set("email")} /></Field>
-                  <Field label="Date of birth"><Input type="date" value={form.dateOfBirth} onChange={set("dateOfBirth")} /></Field>
-                  <Field label="Occupation"><Input value={form.occupation} onChange={set("occupation")} placeholder="Student, job holder, imam..." /></Field>
-                  <Field label="Education"><Input value={form.education} onChange={set("education")} placeholder="Alim, HSC, Honours..." /></Field>
-                  <Field label="Blood group"><Select value={form.bloodGroup} onChange={set("bloodGroup")} placeholder="—" options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]} /></Field>
+                  <Field label={<Bi en="Full name (English)" bn="পূর্ণ নাম (ইংরেজিতে)" />} required><Input value={form.name} onChange={set("name")} /></Field>
+                  <Field label={<Bi en="Name (Bangla)" bn="নাম (বাংলায়)" />}><Input value={form.nameBn} onChange={set("nameBn")} /></Field>
+                  <Field label={<Bi en="Mobile" bn="মোবাইল" />} required><Input type="tel" value={form.mobile} onChange={set("mobile")} placeholder="01XXXXXXXXX" /></Field>
+                  <Field label={<Bi en="Gender" bn="লিঙ্গ" />} required><Select value={form.gender} onChange={set("gender")} placeholder="Choose / বাছাই করুন" options={[{ value: "Male", label: "Male / পুরুষ" }, { value: "Female", label: "Female / মহিলা" }]} /></Field>
+                  <Field label={<Bi en="Email" bn="ইমেইল" />}><Input type="email" value={form.email} onChange={set("email")} /></Field>
+                  <Field label={<Bi en="Date of birth" bn="জন্ম তারিখ" />}><Input type="date" value={form.dateOfBirth} onChange={set("dateOfBirth")} /></Field>
+                  <Field label={<Bi en="Occupation" bn="পেশা" />}><Input value={form.occupation} onChange={set("occupation")} placeholder="Student, job holder, imam... / ছাত্র, চাকরিজীবী, ইমাম..." /></Field>
+                  <Field label={<Bi en="Education" bn="শিক্ষাগত যোগ্যতা" />}><Input value={form.education} onChange={set("education")} placeholder="Alim, HSC, Honours... / আলিম, এইচএসসি, অনার্স..." /></Field>
+                  <Field label={<Bi en="Blood group" bn="রক্তের গ্রুপ" />}><Select value={form.bloodGroup} onChange={set("bloodGroup")} placeholder="—" options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]} /></Field>
                 </div>
               </div>
             </Card>
 
-            <Card title="Family and address">
+            <Card title={<Bi en="Family and address" bn="পরিবার ও ঠিকানা" />}>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <Field label="Father's name"><Input value={form.fatherName} onChange={set("fatherName")} /></Field>
-                <Field label="Mother's name"><Input value={form.motherName} onChange={set("motherName")} /></Field>
-                <Field label="Guardian's name"><Input value={form.guardianName} onChange={set("guardianName")} /></Field>
-                <Field label="Guardian relation"><Input value={form.guardianRelation} onChange={set("guardianRelation")} /></Field>
-                <Field label="Guardian mobile"><Input type="tel" value={form.guardianMobile} onChange={set("guardianMobile")} /></Field>
-                <Field label="Emergency contact"><Input value={form.emergencyContact} onChange={set("emergencyContact")} /></Field>
-                <Field label="Present address" className="lg:col-span-3 sm:col-span-2"><Input value={form.presentAddress} onChange={set("presentAddress")} /></Field>
-                <Field label="Permanent address" className="lg:col-span-3 sm:col-span-2"><Input value={form.permanentAddress} onChange={set("permanentAddress")} /></Field>
+                <Field label={<Bi en="Father's name" bn="পিতার নাম" />}><Input value={form.fatherName} onChange={set("fatherName")} /></Field>
+                <Field label={<Bi en="Mother's name" bn="মাতার নাম" />}><Input value={form.motherName} onChange={set("motherName")} /></Field>
+                <Field label={<Bi en="Guardian's name" bn="অভিভাবকের নাম" />}><Input value={form.guardianName} onChange={set("guardianName")} /></Field>
+                <Field label={<Bi en="Guardian relation" bn="অভিভাবকের সম্পর্ক" />}><Input value={form.guardianRelation} onChange={set("guardianRelation")} /></Field>
+                <Field label={<Bi en="Guardian mobile" bn="অভিভাবকের মোবাইল" />}><Input type="tel" value={form.guardianMobile} onChange={set("guardianMobile")} /></Field>
+                <Field label={<Bi en="Emergency contact" bn="জরুরি যোগাযোগ" />}><Input value={form.emergencyContact} onChange={set("emergencyContact")} /></Field>
+                <Field label={<Bi en="Present address" bn="বর্তমান ঠিকানা" />} className="lg:col-span-3 sm:col-span-2"><Input value={form.presentAddress} onChange={set("presentAddress")} /></Field>
+                <Field label={<Bi en="Permanent address" bn="স্থায়ী ঠিকানা" />} className="lg:col-span-3 sm:col-span-2"><Input value={form.permanentAddress} onChange={set("permanentAddress")} /></Field>
               </div>
             </Card>
 
-            <Card title="Other">
-              <Field label="Remarks"><Textarea rows={2} value={form.remarks} onChange={set("remarks")} /></Field>
+            <Card title={<Bi en="Other" bn="অন্যান্য" />}>
+              <Field label={<Bi en="Remarks" bn="মন্তব্য" />}><Textarea rows={2} value={form.remarks} onChange={set("remarks")} /></Field>
             </Card>
 
-            <Card title="Account password">
+            <Card title={<Bi en="Account password" bn="অ্যাকাউন্টের পাসওয়ার্ড" />}>
               <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="Password" required hint="At least 6 characters">
+                <Field label={<Bi en="Password" bn="পাসওয়ার্ড" />} required hint="At least 6 characters / কমপক্ষে ৬ অক্ষর">
                   <div className="relative">
                     <Input type={showPassword ? "text" : "password"} value={form.password} onChange={set("password")} autoComplete="new-password" className="pr-10" />
                     <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -198,16 +200,16 @@ export default function StudentRegister() {
                     </button>
                   </div>
                 </Field>
-                <Field label="Confirm password" required>
+                <Field label={<Bi en="Confirm password" bn="পাসওয়ার্ড আবার লিখুন" />} required>
                   <Input type={showPassword ? "text" : "password"} value={form.confirm} onChange={set("confirm")} autoComplete="new-password" />
                 </Field>
               </div>
             </Card>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" icon={UserPlus} loading={saving}>Create account</Button>
-              <Link to="/student-login"><Button type="button" variant="secondary">Cancel</Button></Link>
-              <span className="text-sm text-gray-500">Already have a Student ID? <Link to="/student-login" className="font-semibold text-indigo-600 hover:underline">Sign in</Link></span>
+              <Button type="submit" icon={UserPlus} loading={saving}><Bi en="Create account" bn="অ্যাকাউন্ট খুলুন" /></Button>
+              <Link to="/student-login"><Button type="button" variant="secondary"><Bi en="Cancel" bn="বাতিল" /></Button></Link>
+              <span className="text-sm text-gray-500">Already have a Student ID? / স্টুডেন্ট আইডি আছে? <Link to="/student-login" className="font-semibold text-indigo-600 hover:underline">Sign in / লগইন</Link></span>
             </div>
           </form>
         )}

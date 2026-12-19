@@ -15,6 +15,8 @@ const admissionApplicationSchema = new mongoose.Schema(
     course: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },
     batch: { type: mongoose.Schema.Types.ObjectId, ref: "Batch", default: null },
     message: { type: String, default: "" },
+    quranTilawat: { type: String, default: "" },
+    arabicLevel: { type: String, default: "" },
     status: { type: String, enum: STATUSES, default: "New", index: true },
     adminNote: { type: String, default: "" },
     student: { type: mongoose.Schema.Types.ObjectId, ref: "Student", default: null },

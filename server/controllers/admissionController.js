@@ -24,7 +24,7 @@ const submitApplication = wrap(async (req, res) => {
     if (!req.body.mobile && me.mobile) req.body.mobile = me.mobile;
     if (!req.body.address && me.presentAddress) req.body.address = me.presentAddress;
   }
-  const raw = pick(req.body, ["name", "mobile", "email", "gender", "age", "address", "course", "batch", "message"]);
+  const raw = pick(req.body, ["name", "mobile", "email", "gender", "age", "address", "course", "batch", "message", "quranTilawat", "arabicLevel"]);
   const LIMIT = { message: 1000, address: 300 };
   const data = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" || typeof v === "number" ? String(v).trim().slice(0, LIMIT[k] || 120) : ""]));
   const isId = (v) => /^[a-f\d]{24}$/i.test(v || "");
@@ -37,6 +37,9 @@ const submitApplication = wrap(async (req, res) => {
   if (!data.course) data.course = null;
   if (!data.batch) data.batch = null;
   if (!["Male", "Female"].includes(data.gender)) data.gender = "";
+  const LEVELS = ["Very good", "Good", "Medium"];
+  if (!LEVELS.includes(data.quranTilawat)) data.quranTilawat = "";
+  if (!LEVELS.includes(data.arabicLevel)) data.arabicLevel = "";
   if (me) data.existingStudent = me._id;
   // Ignore the same request sent again while it is still open (or within a day).
   const who = me ? { $or: [{ existingStudent: me._id }, { mobile }] } : { mobile };
@@ -117,7 +120,7 @@ const admitApplication = wrap(async (req, res) => {
     presentAddress: app.address,
     password: await bcrypt.hash(password, 10),
     passwordChangedAt: new Date(),
-    remarks: app.message,
+    remarks: [app.message, app.quranTilawat && `Quran tilawat: ${app.quranTilawat}`, app.arabicLevel && `Arabic: ${app.arabicLevel}`].filter(Boolean).join("\n"),
   });
   let enrollment = null;
   let warning = "";

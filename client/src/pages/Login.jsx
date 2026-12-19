@@ -3,6 +3,7 @@ import api from "../services/api";
 const logo = "/AlBayanLogo.png";
 import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { bdYear } from "../utils/bdTime";
+import Bi from "../components/Bi";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -49,7 +50,7 @@ const Login = () => {
           <div className="text-center mb-8">
             <div className="w-20 h-20 mx-auto mb-5 rounded-3xl bg-white shadow-lg shadow-black/20 ring-1 ring-white/40 flex items-center justify-center"><img src={logo} alt="Al Bayan Institute" className="w-14 h-14 object-contain" /></div>
             <h1 className="text-3xl font-bold text-white tracking-tight">Al Bayan Institute</h1>
-            <p className="text-indigo-200/70 mt-2 text-sm">Institute Management System</p>
+            <p className="text-indigo-200/70 mt-2 text-sm">Institute Management System / প্রতিষ্ঠান ব্যবস্থাপনা</p>
           </div>
 
           {/* Form */}
@@ -57,7 +58,7 @@ const Login = () => {
             {/* Email */}
             <div>
               <label className="block text-xs font-semibold text-indigo-200/80 mb-1.5 uppercase tracking-wider">
-                Email Address
+                <Bi en="Email Address" bn="ইমেইল" />
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-300/50" />
@@ -74,7 +75,7 @@ const Login = () => {
             {/* Password */}
             <div>
               <label className="block text-xs font-semibold text-indigo-200/80 mb-1.5 uppercase tracking-wider">
-                Password
+                <Bi en="Password" bn="পাসওয়ার্ড" />
               </label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-300/50" />
@@ -111,12 +112,12 @@ const Login = () => {
               {loading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Signing in...
+                  Signing in... / লগইন হচ্ছে...
                 </>
               ) : (
                 <>
                   <LogIn className="w-4 h-4" />
-                  Sign In
+                  <Bi en="Sign In" bn="লগইন" />
                 </>
               )}
             </button>

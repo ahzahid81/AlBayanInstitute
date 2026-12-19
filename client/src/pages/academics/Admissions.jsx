@@ -85,6 +85,12 @@ export default function Admissions() {
                     {a.batch && <> · {a.batch.name} ({a.batch.code})</>}
                   </p>
                   <p className="text-sm text-gray-500 mt-1"><a href={`tel:${a.mobile}`} className="inline-flex items-center gap-1 font-bold text-gray-900 text-base hover:text-indigo-700"><Phone className="w-4 h-4" />{a.mobile}</a>{a.email ? ` · ${a.email}` : ""}{a.address ? ` · ${a.address}` : ""}</p>
+                  {(a.quranTilawat || a.arabicLevel) && (
+                    <div className="grid sm:grid-cols-2 gap-2 mt-2 text-sm">
+                      {a.quranTilawat && <p className="bg-emerald-50 text-emerald-900 rounded-xl px-3 py-2"><span className="block text-xs font-semibold text-emerald-700">Quran tilawat</span>{a.quranTilawat}</p>}
+                      {a.arabicLevel && <p className="bg-indigo-50 text-indigo-900 rounded-xl px-3 py-2"><span className="block text-xs font-semibold text-indigo-700">Arabic</span>{a.arabicLevel}</p>}
+                    </div>
+                  )}
                   {a.message && <p className="text-sm text-gray-700 mt-2 bg-gray-50 rounded-xl px-3 py-2">{a.message}</p>}
                   <p className="text-xs text-gray-400 mt-2">Sent {fmtDateTime(a.createdAt)}{a.approvedAt && <> · approved {fmtDateTime(a.approvedAt)}</>}{a.calledAt && <> · called {fmtDateTime(a.calledAt)}</>}{a.student && <> · Student <Link className="text-indigo-600 font-semibold" to={`/students/${a.student._id}`}>{a.student.studentId}</Link></>}</p>
                   <input defaultValue={a.adminNote || ""} onBlur={(e) => e.target.value !== (a.adminNote || "") && update(a, { adminNote: e.target.value })} placeholder="Office note (saved when you leave the box)" className="mt-2 w-full text-sm px-3 py-2 rounded-xl border border-dashed border-gray-200" />
