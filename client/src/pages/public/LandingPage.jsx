@@ -10,6 +10,7 @@ import DailyReminder from "../../components/DailyReminder";
 import Ornament from "../../components/Ornament";
 
 import {
+import { fileUrl } from "../../components/ui";
   Users,
   BookOpen,
   Phone,
@@ -293,7 +294,7 @@ export default function LandingPage() {
                   <div className="relative aspect-video bg-gray-100 overflow-hidden">
                     {event.thumbnail ? (
                       <img
-                        src={event.thumbnail}
+                        src={fileUrl(event.thumbnail)}
                         alt={event.title}
                         loading="lazy"
                         decoding="async"
@@ -566,7 +567,7 @@ function GalleryCarousel({ photos }) {
           {photos.map((p) => (
             <div key={p._id} className="flex-shrink-0 px-3" style={{ width: `${100 / visible}%` }}>
               <div className="group relative aspect-[4/3] bg-gray-100 rounded-2xl ring-1 ring-gray-200/70 shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                <img src={p.photo} alt={p.altText || "Al Bayan Institute photo"} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={fileUrl(p.photo)} alt={p.altText || "Al Bayan Institute photo"} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
             </div>
           ))}

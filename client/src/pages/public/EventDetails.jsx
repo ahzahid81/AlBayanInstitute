@@ -6,6 +6,7 @@ import { ArrowLeft, CalendarDays, Loader2 } from "lucide-react";
 import { bdYear, bdDateLong } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "../../seo/config";
+import { fileUrl } from "../../components/ui";
 
 export default function EventDetails() {
   const { id } = useParams();
@@ -143,7 +144,7 @@ export default function EventDetails() {
           <article className="mt-8">
             {event.thumbnail && (
               <div className="rounded-3xl overflow-hidden ring-1 ring-gray-900/5 shadow-xl shadow-gray-900/10 animate-fade-up">
-                <img src={event.thumbnail} alt={event.title} decoding="async" className="w-full h-64 sm:h-[26rem] object-cover" />
+                <img src={fileUrl(event.thumbnail)} alt={event.title} decoding="async" className="w-full h-64 sm:h-[26rem] object-cover" />
               </div>
             )}
 
@@ -168,7 +169,7 @@ export default function EventDetails() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-5">
                   {event.morePhotos.map((photo, i) => (
                     <div key={photo} className="rounded-2xl overflow-hidden ring-1 ring-gray-200/70 shadow-sm hover:shadow-lg transition-shadow duration-300">
-                      <img src={photo} alt={`${event.title} photo ${i + 1}`} loading="lazy" className="w-full aspect-square object-cover hover:scale-105 transition-transform duration-500" />
+                      <img src={fileUrl(photo)} alt={`${event.title} photo ${i + 1}`} loading="lazy" className="w-full aspect-square object-cover hover:scale-105 transition-transform duration-500" />
                     </div>
                   ))}
                 </div>

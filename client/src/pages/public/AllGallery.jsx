@@ -6,6 +6,7 @@ import { bdYear } from "../../utils/bdTime";
 import { ArrowLeft, ChevronLeft, ChevronRight, Images, Loader2, X } from "lucide-react";
 import SEO from "../../components/SEO";
 import { SITE_URL, absoluteUrl } from "../../seo/config";
+import { fileUrl } from "../../components/ui";
 
 export default function AllGallery() {
   const [photos, setPhotos] = useState([]);
@@ -125,7 +126,7 @@ export default function AllGallery() {
                 className="group relative aspect-square rounded-2xl overflow-hidden border border-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <img
-                  src={p.photo}
+                  src={fileUrl(p.photo)}
                   alt={p.altText || "Al Bayan Institute photo"}
                   loading="lazy"
                   decoding="async"
@@ -167,7 +168,7 @@ export default function AllGallery() {
           </button>
           <figure className="max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>
             <img
-              src={photo.photo}
+              src={fileUrl(photo.photo)}
               alt={photo.altText || "Al Bayan Institute photo"}
               className="w-full max-h-[80vh] object-contain rounded-xl"
             />

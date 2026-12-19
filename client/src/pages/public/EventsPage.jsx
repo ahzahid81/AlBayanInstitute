@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronRight, CalendarDays, Loader2 } from "lucide-react";
 import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
 import { SITE_URL, absoluteUrl } from "../../seo/config";
+import { fileUrl } from "../../components/ui";
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -117,7 +118,7 @@ export default function EventsPage() {
                 <div className="aspect-video bg-gray-100 overflow-hidden">
                   {event.thumbnail ? (
                     <img
-                      src={event.thumbnail}
+                      src={fileUrl(event.thumbnail)}
                       alt={event.title}
                       loading="lazy"
                       decoding="async"
