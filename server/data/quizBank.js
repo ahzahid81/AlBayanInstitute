@@ -165,6 +165,82 @@ const ARABIC = [
   ["What is the plural of 'قَلْبٌ'?", "'قَلْبٌ'-এর বহুবচন কী?", ["قُلُوبٌ", "أَقْلَابٌ", "قَلْبَاتٌ", "قِلَابٌ"], 0],
 ];
 
+const ENGLISH = [
+  // Grammar: tenses and verbs
+  ["She ___ to school every day.", "শূন্যস্থান পূরণ করুন: She ___ to school every day.", ["goes", "go", "going", "gone"], 0],
+  ["They ___ football when it started to rain.", "শূন্যস্থান পূরণ করুন: They ___ football when it started to rain.", ["were playing", "are playing", "have played", "play"], 0],
+  ["I ___ my homework already.", "শূন্যস্থান পূরণ করুন: I ___ my homework already.", ["have finished", "finished have", "am finish", "finishing"], 0],
+  ["By next year, he ___ here for ten years.", "শূন্যস্থান পূরণ করুন: By next year, he ___ here for ten years.", ["will have worked", "will work", "has worked", "worked"], 0],
+  ["If I ___ you, I would study harder.", "শূন্যস্থান পূরণ করুন: If I ___ you, I would study harder.", ["were", "am", "be", "was being"], 0],
+  ["If it rains tomorrow, we ___ at home.", "শূন্যস্থান পূরণ করুন: If it rains tomorrow, we ___ at home.", ["will stay", "would stayed", "stayed", "had stayed"], 0],
+  ["If she had left earlier, she ___ the train.", "শূন্যস্থান পূরণ করুন: If she had left earlier, she ___ the train.", ["would have caught", "will catch", "would catch", "caught"], 0],
+  ["What is the past participle of 'write'?", "'write'-এর past participle কী?", ["written", "wrote", "writed", "writing"], 0],
+  ["What is the past tense of 'teach'?", "'teach'-এর past tense কী?", ["taught", "teached", "teaches", "tought"], 0],
+  ["He has been living in Sylhet ___ 2015.", "শূন্যস্থান পূরণ করুন: He has been living in Sylhet ___ 2015.", ["since", "for", "from", "at"], 0],
+  ["We have known each other ___ ten years.", "শূন্যস্থান পূরণ করুন: We have known each other ___ ten years.", ["for", "since", "during", "by"], 0],
+  ["Which sentence is correct?", "কোন বাক্যটি সঠিক?", ["He doesn't like tea.", "He don't like tea.", "He not like tea.", "He doesn't likes tea."], 0],
+  ["Which sentence is in the passive voice?", "কোন বাক্যটি passive voice-এ?", ["The letter was written by Ali.", "Ali wrote the letter.", "Ali is writing the letter.", "Ali writes letters."], 0],
+  ["Change to passive: 'They are building a mosque.'", "Passive করুন: 'They are building a mosque.'", ["A mosque is being built by them.", "A mosque was built by them.", "A mosque has built by them.", "A mosque is built by them."], 0],
+  ["Change to indirect speech: He said, \"I am tired.\"", "Indirect speech করুন: He said, \"I am tired.\"", ["He said that he was tired.", "He said that I am tired.", "He said that he is being tired.", "He told that I was tired."], 0],
+  ["She asked me, \"Where do you live?\" In indirect speech:", "Indirect speech: She asked me, \"Where do you live?\"", ["She asked me where I lived.", "She asked me where did I live.", "She asked me where do you live.", "She asked where I live me."], 0],
+
+  // Grammar: articles, prepositions, agreement
+  ["___ honest man is respected by all.", "শূন্যস্থান পূরণ করুন: ___ honest man is respected by all.", ["An", "A", "The", "No article"], 0],
+  ["He is ___ university student.", "শূন্যস্থান পূরণ করুন: He is ___ university student.", ["a", "an", "the", "no article"], 0],
+  ["___ Quran is the holy book of Muslims.", "শূন্যস্থান পূরণ করুন: ___ Quran is the holy book of Muslims.", ["The", "A", "An", "No article"], 0],
+  ["The book is ___ the table.", "শূন্যস্থান পূরণ করুন: The book is ___ the table.", ["on", "at", "in", "to"], 0],
+  ["I will meet you ___ Friday.", "শূন্যস্থান পূরণ করুন: I will meet you ___ Friday.", ["on", "in", "at", "by"], 0],
+  ["She was born ___ 2010.", "শূন্যস্থান পূরণ করুন: She was born ___ 2010.", ["in", "on", "at", "since"], 0],
+  ["He is good ___ English.", "শূন্যস্থান পূরণ করুন: He is good ___ English.", ["at", "in", "on", "with"], 0],
+  ["She is afraid ___ dogs.", "শূন্যস্থান পূরণ করুন: She is afraid ___ dogs.", ["of", "from", "with", "by"], 0],
+  ["Neither the teacher nor the students ___ present.", "শূন্যস্থান পূরণ করুন: Neither the teacher nor the students ___ present.", ["were", "was", "is", "has"], 0],
+  ["Each of the boys ___ a book.", "শূন্যস্থান পূরণ করুন: Each of the boys ___ a book.", ["has", "have", "are having", "were"], 0],
+  ["The news ___ good.", "শূন্যস্থান পূরণ করুন: The news ___ good.", ["is", "are", "were", "have been"], 0],
+  ["This is the man ___ helped me.", "শূন্যস্থান পূরণ করুন: This is the man ___ helped me.", ["who", "which", "whom", "whose"], 0],
+  ["That is the boy ___ father is a doctor.", "শূন্যস্থান পূরণ করুন: That is the boy ___ father is a doctor.", ["whose", "who", "whom", "which"], 0],
+  ["He is ___ than his brother.", "শূন্যস্থান পূরণ করুন: He is ___ than his brother.", ["taller", "tallest", "more tall", "tall"], 0],
+  ["This is the ___ book I have ever read.", "শূন্যস্থান পূরণ করুন: This is the ___ book I have ever read.", ["best", "better", "good", "most good"], 0],
+  ["She speaks English very ___.", "শূন্যস্থান পূরণ করুন: She speaks English very ___.", ["well", "good", "best", "nice"], 0],
+  ["You ___ respect your parents. (it is a duty)", "শূন্যস্থান পূরণ করুন: You ___ respect your parents. (এটি কর্তব্য)", ["must", "might", "may", "could"], 0],
+  ["He is used to ___ early.", "শূন্যস্থান পূরণ করুন: He is used to ___ early.", ["getting up", "get up", "got up", "gets up"], 0],
+  ["I look forward to ___ you.", "শূন্যস্থান পূরণ করুন: I look forward to ___ you.", ["meeting", "meet", "met", "be meet"], 0],
+  ["You are coming, ___?", "Tag question: You are coming, ___?", ["aren't you", "are you", "don't you", "isn't it"], 0],
+  ["He can swim, ___?", "Tag question: He can swim, ___?", ["can't he", "can he", "doesn't he", "isn't he"], 0],
+
+  // Parts of speech and sentence
+  ["In 'She runs quickly', the word 'quickly' is a/an:", "'She runs quickly'-এ 'quickly' শব্দটি:", ["Adverb", "Adjective", "Noun", "Verb"], 0],
+  ["In 'Honesty is the best policy', 'Honesty' is a/an:", "'Honesty is the best policy'-এ 'Honesty' শব্দটি:", ["Abstract noun", "Proper noun", "Collective noun", "Adjective"], 0],
+  ["Which word is a collective noun?", "কোনটি collective noun?", ["Team", "Ali", "Happiness", "Book"], 0],
+  ["Which is a conjunction?", "কোনটি conjunction?", ["Because", "Quickly", "Beautiful", "Under"], 0],
+  ["'Alas! He is dead.' The word 'Alas' is a/an:", "'Alas! He is dead.'-এ 'Alas' শব্দটি:", ["Interjection", "Preposition", "Pronoun", "Adverb"], 0],
+  ["A sentence with one main clause and one or more subordinate clauses is:", "একটি প্রধান খণ্ডবাক্য ও এক বা একাধিক অধীন খণ্ডবাক্য থাকলে সেটি:", ["Complex sentence", "Simple sentence", "Compound sentence", "Fragment"], 0],
+  ["Which sentence is correctly punctuated?", "কোন বাক্যে যতিচিহ্ন সঠিক?", ["Where are you going?", "Where are you going.", "where are you going?", "Where, are you going?"], 0],
+
+  // Vocabulary
+  ["What is the synonym of 'happy'?", "'happy'-এর সমার্থক শব্দ কী?", ["Glad", "Sad", "Angry", "Tired"], 0],
+  ["What is the synonym of 'begin'?", "'begin'-এর সমার্থক শব্দ কী?", ["Start", "Finish", "Stop", "Leave"], 0],
+  ["What is the antonym of 'ancient'?", "'ancient'-এর বিপরীত শব্দ কী?", ["Modern", "Old", "Historic", "Aged"], 0],
+  ["What is the antonym of 'generous'?", "'generous'-এর বিপরীত শব্দ কী?", ["Mean", "Kind", "Liberal", "Gentle"], 0],
+  ["What is the antonym of 'humble'?", "'humble'-এর বিপরীত শব্দ কী?", ["Proud", "Modest", "Simple", "Polite"], 0],
+  ["What does 'diligent' mean?", "'diligent' অর্থ কী?", ["Hard-working / পরিশ্রমী", "Lazy / অলস", "Rich / ধনী", "Clever / চালাক"], 0],
+  ["What does 'obedient' mean?", "'obedient' অর্থ কী?", ["Willing to obey / বাধ্য", "Rude / অভদ্র", "Brave / সাহসী", "Weak / দুর্বল"], 0],
+  ["What does 'patience' mean?", "'patience' অর্থ কী?", ["Sabr, staying calm / ধৈর্য", "Anger / রাগ", "Speed / গতি", "Pride / অহংকার"], 0],
+  ["Which word is spelled correctly?", "কোন বানানটি সঠিক?", ["Necessary", "Neccessary", "Necessery", "Nesessary"], 0],
+  ["Which word is spelled correctly?", "কোন বানানটি সঠিক? (২)", ["Knowledge", "Knowlege", "Nowledge", "Knoledge"], 0],
+  ["What is the plural of 'child'?", "'child'-এর বহুবচন কী?", ["Children", "Childs", "Childrens", "Childes"], 0],
+  ["What is the plural of 'knife'?", "'knife'-এর বহুবচন কী?", ["Knives", "Knifes", "Knive", "Knifs"], 0],
+  ["One word for 'a person who teaches':", "'যিনি শিক্ষা দেন' এর এক কথায় ইংরেজি:", ["Teacher", "Student", "Reader", "Writer"], 0],
+  ["One word for 'a place where books are kept for reading':", "'যেখানে পড়ার জন্য বই রাখা হয়' এর এক কথায়:", ["Library", "Bookshop", "Laboratory", "Museum"], 0],
+  ["One word for 'one who knows many languages':", "'যিনি অনেক ভাষা জানেন' এর এক কথায়:", ["Polyglot", "Linguist only", "Translator", "Bilingual"], 0],
+
+  // Idioms and usage
+  ["'A piece of cake' means:", "'A piece of cake' অর্থ:", ["Something very easy / খুব সহজ কাজ", "A dessert / মিষ্টান্ন", "A small share / ছোট অংশ", "A birthday / জন্মদিন"], 0],
+  ["'Break the ice' means:", "'Break the ice' অর্থ:", ["To start a friendly conversation / আলাপ শুরু করা", "To break something / কিছু ভাঙা", "To feel cold / ঠান্ডা লাগা", "To get angry / রাগ করা"], 0],
+  ["'Once in a blue moon' means:", "'Once in a blue moon' অর্থ:", ["Very rarely / খুব কদাচিৎ", "Every night / প্রতি রাতে", "At full moon / পূর্ণিমায়", "Very often / প্রায়ই"], 0],
+  ["'Hit the books' means:", "'Hit the books' অর্থ:", ["To study hard / মন দিয়ে পড়া", "To throw books / বই ছোড়া", "To sell books / বই বিক্রি", "To close books / বই বন্ধ করা"], 0],
+  ["Choose the polite request:", "ভদ্র অনুরোধটি বেছে নিন:", ["Could you please open the window?", "Open the window.", "You open window now.", "Window open, please you."], 0],
+];
+
 const TEMPLATES = {
   ilm: {
     key: "ilm",
@@ -187,6 +263,17 @@ const TEMPLATES = {
     questionsPerAttempt: 30,
     match: /sarf|sorf|saraf|nahu|nahw|arabic|সরফ|সারফ|নাহু|নাহব|আরবি/i,
     questions: ARABIC,
+  },
+  english: {
+    key: "english",
+    label: "English course: grammar, vocabulary, usage (mixed)",
+    title: "English Course Quiz",
+    titleBn: "ইংরেজি কোর্স কুইজ",
+    description: "Grammar, vocabulary, idioms and usage, easy to hard. / গ্রামার, শব্দভাণ্ডার, ইডিয়ম ও ব্যবহার, সহজ থেকে কঠিন।",
+    timeLimit: 30,
+    questionsPerAttempt: 30,
+    match: /english|ইংরেজি|ইংলিশ/i,
+    questions: ENGLISH,
   },
 };
 
@@ -221,4 +308,4 @@ const buildFromTemplate = (key) => {
 
 const templateList = () => Object.values(TEMPLATES).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source }));
 
-module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC };
+module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC, ENGLISH };
