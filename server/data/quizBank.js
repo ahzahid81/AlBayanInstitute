@@ -1,0 +1,224 @@
+// Ready-made quizzes the admin can add to a course with one click
+// (Website Quizzes > Add ready-made quiz). Each student gets 30 questions drawn at random (30 marks).
+// Each question: [English, Bangla,
+// options, index of the right option]. Options are shuffled when the quiz
+// is created, so the right answer is not always in the same place.
+
+const ILM = [
+  // Aqidah
+  ["In the Hadith of Jibril, belief in Qadr (divine decree) is which pillar of Iman?", "হাদীসে জিবরীলে তাকদীরের প্রতি বিশ্বাস ঈমানের কততম রুকন হিসেবে এসেছে?", ["Sixth / ষষ্ঠ", "First / প্রথম", "Third / তৃতীয়", "Fifth / পঞ্চম"], 0],
+  ["Which angel is entrusted with blowing the Trumpet (Sur)?", "শিঙ্গায় (সূর) ফুঁ দেওয়ার দায়িত্বে কোন ফেরেশতা?", ["Israfil / ইসরাফীল", "Mikail / মীকাঈল", "Jibril / জিবরীল", "Malik / মালিক"], 0],
+  ["The Prophet ﷺ called which sin 'the minor shirk' (ash-shirk al-asghar)?", "নবী ﷺ কোন গুনাহকে 'ছোট শিরক' বলেছেন?", ["Riya (showing off) / রিয়া (লোক দেখানো)", "Backbiting / গীবত", "Lying / মিথ্যা বলা", "Envy / হিংসা"], 0],
+  ["What are the names of the two angels who question the dead in the grave?", "কবরে প্রশ্ন করেন যে দুই ফেরেশতা, তাঁদের নাম কী?", ["Munkar and Nakir / মুনকার ও নাকীর", "Harut and Marut / হারূত ও মারূত", "Raqib and Atid / রাকীব ও আতীদ", "Jibril and Mikail / জিবরীল ও মীকাঈল"], 0],
+  ["Which of these is NOT one of the Ulul-Azm (greatest resolve) messengers?", "নিচের কোনজন উলুল আযম রাসূলদের অন্তর্ভুক্ত নন?", ["Yusuf / ইউসুফ (আ.)", "Nuh / নূহ (আ.)", "Ibrahim / ইবরাহীম (আ.)", "Musa / মূসা (আ.)"], 0],
+  ["The Mu'tazilah held a deviant belief about the Quran. What was it?", "মু'তাযিলারা কুরআন সম্পর্কে কোন ভ্রান্ত আকীদা পোষণ করত?", ["That it is created (makhluq) / কুরআন মাখলুক (সৃষ্ট)", "That it is incomplete / কুরআন অসম্পূর্ণ", "That it was revealed all at once / একবারে সম্পূর্ণ নাযিল হয়েছে", "That it has no meaning / এর কোনো অর্থ নেই"], 0],
+  ["Who wrote the famous creed 'Al-Aqidah at-Tahawiyyah'?", "প্রসিদ্ধ গ্রন্থ 'আল-আকীদা আত-তাহাবিয়্যা' কে লিখেছেন?", ["Imam Abu Ja'far at-Tahawi", "Imam Abu Hanifa", "Imam an-Nawawi", "Imam al-Ghazali"], 0],
+  ["Which sign of the Hour is mentioned in the Hadith of Jibril?", "হাদীসে জিবরীলে কিয়ামতের কোন আলামত বর্ণিত হয়েছে?", ["Barefoot shepherds competing in tall buildings / খালি পায়ের রাখালরা উঁচু দালান নিয়ে প্রতিযোগিতা করবে", "The sun rising from the west / পশ্চিম দিক থেকে সূর্যোদয়", "The coming of Dajjal / দাজ্জালের আগমন", "The smoke (Dukhan) / ধোঁয়া (দুখান)"], 0],
+  ["Which book was revealed to Prophet Dawud (AS)?", "দাউদ (আ.)-এর উপর কোন কিতাব নাযিল হয়েছিল?", ["Zabur / যাবূর", "Tawrat / তাওরাত", "Injil / ইঞ্জীল", "Suhuf / সহীফা"], 0],
+  ["In Ahl as-Sunnah belief, a Muslim who commits a major sin (without making it halal) is:", "আহলুস সুন্নাহর আকীদা অনুযায়ী কবীরা গুনাহকারী মুসলিম (হালাল মনে না করলে):", ["A sinful believer, not a kafir / গুনাহগার মুমিন, কাফির নয়", "A kafir / কাফির", "Neither believer nor kafir / না মুমিন, না কাফির", "Forever in Hell / চিরস্থায়ী জাহান্নামী"], 0],
+
+  // Fiqh (Hanafi)
+  ["According to the Hanafi madhhab, how many fard acts are there in wudu?", "হানাফী মাযহাব অনুযায়ী অযুর ফরয কয়টি?", ["4 / ৪টি", "3 / ৩টি", "6 / ৬টি", "7 / ৭টি"], 0],
+  ["According to Imam Abu Hanifa, the Witr prayer is:", "ইমাম আবু হানীফা (রহ.)-এর মতে বিতর নামায:", ["Wajib / ওয়াজিব", "Fard / ফরয", "Sunnah Mu'akkadah only / শুধু সুন্নাতে মুয়াক্কাদা", "Mustahab / মুস্তাহাব"], 0],
+  ["Sajdah as-sahw (prostration of forgetfulness) is done when someone forgets:", "সিজদায়ে সাহু কখন দিতে হয়?", ["A wajib act of salah / নামাযের কোনো ওয়াজিব ভুলে ছুটে গেলে", "A fard act of salah / নামাযের কোনো ফরয ছুটে গেলে", "Any sunnah act / যেকোনো সুন্নাত ছুটে গেলে", "To make wudu / অযু করতে ভুলে গেলে"], 0],
+  ["Which of these breaks tayammum but does NOT break wudu?", "কোনটি তায়াম্মুম ভঙ্গ করে, কিন্তু অযু ভঙ্গ করে না?", ["Becoming able to use water / পানি ব্যবহারের সামর্থ্য পাওয়া", "Sleeping lying down / শুয়ে ঘুমানো", "Bleeding that flows / রক্ত বের হয়ে গড়িয়ে পড়া", "Passing wind / বায়ু বের হওয়া"], 0],
+  ["The nisab of gold for zakat is 20 mithqal, which is about:", "যাকাতের জন্য স্বর্ণের নিসাব ২০ মিসকাল, যা প্রায়:", ["7.5 tola (about 87.5 g) / সাড়ে ৭ তোলা", "52.5 tola / সাড়ে ৫২ তোলা", "5 tola / ৫ তোলা", "10 tola / ১০ তোলা"], 0],
+  ["What is the rate of zakat on gold, silver and cash?", "স্বর্ণ, রূপা ও নগদ অর্থে যাকাতের হার কত?", ["2.5% (one fortieth) / আড়াই শতাংশ (চল্লিশ ভাগের এক ভাগ)", "5%", "10%", "20%"], 0],
+  ["The Prophet ﷺ said 'Hajj is ...'. Which pillar completes this hadith?", "নবী ﷺ বলেছেন, 'হজ্জ হলো ...'। কোন রুকন দিয়ে হাদীসটি পূর্ণ হয়?", ["Arafah / আরাফা", "Tawaf / তাওয়াফ", "Sa'i / সাঈ", "Mina / মিনা"], 0],
+  ["The kaffarah for deliberately breaking a Ramadan fast by intercourse, if one cannot free a slave, is:", "রমযানের রোযা ইচ্ছাকৃত সহবাসের মাধ্যমে ভাঙলে, গোলাম আযাদ করতে না পারলে কাফফারা কী?", ["Fasting 60 days in a row / একটানা ৬০ দিন রোযা", "Fasting 30 days / ৩০ দিন রোযা", "Fasting 1 day only / শুধু ১ দিন কাযা", "Feeding 10 poor people / ১০ জন মিসকীনকে খাওয়ানো"], 0],
+  ["Which is NOT one of the four agreed sources of fiqh (al-adillah al-arba'ah)?", "ফিকহের চার মৌলিক দলীলের মধ্যে কোনটি নয়?", ["Al-Masalih al-Mursalah / মাসালিহে মুরসালা", "Qiyas / কিয়াস", "Ijma / ইজমা", "Sunnah / সুন্নাহ"], 0],
+  ["Who wrote 'Al-Hidayah', the famous book of Hanafi fiqh?", "হানাফী ফিকহের প্রসিদ্ধ কিতাব 'আল-হিদায়া' কে লিখেছেন?", ["Burhanuddin al-Marghinani", "Imam Muhammad ash-Shaybani", "Imam as-Sarakhsi", "Ibn Abidin ash-Shami"], 0],
+  ["Imam Abu Hanifa's two great students, called 'as-Sahibayn', are:", "ইমাম আবু হানীফা (রহ.)-এর যে দুই শাগরিদকে 'সাহিবাইন' বলা হয়:", ["Abu Yusuf and Muhammad ash-Shaybani", "Zufar and al-Hasan ibn Ziyad", "Malik and ash-Shafi'i", "Ahmad and Ishaq"], 0],
+  ["In the Hanafi madhhab, Sadaqat al-Fitr is:", "হানাফী মাযহাবে সাদাকাতুল ফিতর:", ["Wajib / ওয়াজিব", "Fard / ফরয", "Sunnah / সুন্নাত", "Nafl / নফল"], 0],
+  ["In the Hanafi madhhab, the travel distance that makes qasr (shortening salah) allowed is about:", "হানাফী মাযহাবে কতটুকু দূরত্বের সফরে কসর করা যায়?", ["48 miles (about 77 km) / ৪৮ মাইল (প্রায় ৭৭ কিমি)", "10 miles / ১০ মাইল", "24 miles / ২৪ মাইল", "100 miles / ১০০ মাইল"], 0],
+  ["Praying nafl salah between the fard of Fajr and sunrise is, in the Hanafi madhhab:", "হানাফী মাযহাবে ফজরের ফরযের পর থেকে সূর্যোদয় পর্যন্ত নফল নামায পড়া:", ["Makruh / মাকরূহ", "Sunnah / সুন্নাত", "Mustahab / মুস্তাহাব", "Wajib / ওয়াজিব"], 0],
+
+  // Hadith
+  ["Which Companion narrated the hadith 'Actions are only by intentions'?", "'নিশ্চয়ই সকল আমল নিয়তের উপর নির্ভরশীল' হাদীসটি কোন সাহাবী বর্ণনা করেছেন?", ["Umar ibn al-Khattab / উমর ইবনুল খাত্তাব (রা.)", "Abu Hurairah / আবু হুরায়রা (রা.)", "Aishah / আয়েশা (রা.)", "Anas ibn Malik / আনাস ইবনে মালিক (রা.)"], 0],
+  ["Which Companion narrated the most hadith?", "কোন সাহাবী সবচেয়ে বেশি হাদীস বর্ণনা করেছেন?", ["Abu Hurairah / আবু হুরায়রা (রা.)", "Abdullah ibn Umar / আব্দুল্লাহ ইবনে উমর (রা.)", "Ali ibn Abi Talib / আলী (রা.)", "Abu Bakr / আবু বকর (রা.)"], 0],
+  ["Who compiled 'Al-Muwatta'?", "'আল-মুওয়াত্তা' কে সংকলন করেছেন?", ["Imam Malik", "Imam al-Bukhari", "Imam Muslim", "Imam Abu Dawud"], 0],
+  ["Which book is NOT one of the Six Books (Kutub as-Sittah)?", "কোন কিতাবটি সিহাহ সিত্তার অন্তর্ভুক্ত নয়?", ["Musnad Ahmad / মুসনাদে আহমাদ", "Sunan at-Tirmidhi / সুনানে তিরমিযী", "Sunan an-Nasa'i / সুনানে নাসাঈ", "Sunan Abi Dawud / সুনানে আবু দাউদ"], 0],
+  ["A hadith whose chain ends at a Companion (his own words or deeds) is called:", "যে হাদীসের সনদ সাহাবী পর্যন্ত গিয়ে শেষ হয় (সাহাবীর কথা বা কাজ), তাকে বলে:", ["Mawquf / মাওকূফ", "Marfu' / মারফূ", "Maqtu' / মাকতূ", "Mursal / মুরসাল"], 0],
+  ["A hadith in which a Tabi'i narrates directly from the Prophet ﷺ, leaving out the Companion, is called:", "তাবেঈ সাহাবীর নাম বাদ দিয়ে সরাসরি নবী ﷺ থেকে বর্ণনা করলে সেই হাদীসকে বলে:", ["Mursal / মুরসাল", "Mawquf / মাওকূফ", "Mutawatir / মুতাওয়াতির", "Gharib / গরীব"], 0],
+  ["A Hadith Qudsi is:", "হাদীসে কুদসী হলো:", ["Meaning from Allah, words from the Prophet ﷺ / অর্থ আল্লাহর, ভাষা নবী ﷺ-এর", "Part of the Quran / কুরআনের অংশ", "Words of a Companion / সাহাবীর কথা", "A weak hadith / দুর্বল হাদীস"], 0],
+  ["A hadith narrated by so many people in every generation that they could not agree on a lie is called:", "প্রতিটি স্তরে এত বেশি বর্ণনাকারী যে তাদের মিথ্যার উপর একমত হওয়া অসম্ভব, এমন হাদীসকে বলে:", ["Mutawatir / মুতাওয়াতির", "Ahad / আহাদ", "Hasan / হাসান", "Mashhur / মাশহূর"], 0],
+  ["Which dhikr is in the last hadith of Sahih al-Bukhari?", "সহীহ বুখারীর সর্বশেষ হাদীসে কোন যিকিরের কথা এসেছে?", ["SubhanAllahi wa bihamdihi, SubhanAllahil Azim", "La ilaha illallah", "Allahu Akbar", "Astaghfirullah"], 0],
+  ["Complete the hadith: 'None of you truly believes until he loves for his brother ...'", "হাদীসটি পূর্ণ করুন: 'তোমাদের কেউ পূর্ণ মুমিন হবে না, যতক্ষণ না সে তার ভাইয়ের জন্য তা পছন্দ করে ...'", ["What he loves for himself / যা নিজের জন্য পছন্দ করে", "What his parents love / যা তার বাবা-মা পছন্দ করেন", "Paradise only / শুধু জান্নাত", "Wealth / সম্পদ"], 0],
+
+  // Tafsir and Quranic sciences
+  ["Who wrote Tafsir al-Jalalayn?", "তাফসীরে জালালাইন কারা লিখেছেন?", ["Jalaluddin al-Mahalli and Jalaluddin as-Suyuti", "Ibn Kathir and at-Tabari", "Al-Qurtubi and al-Baghawi", "Ar-Razi and az-Zamakhshari"], 0],
+  ["Who wrote the tafsir 'Jami' al-Bayan'?", "'জামিউল বায়ান' তাফসীরটি কে লিখেছেন?", ["Ibn Jarir at-Tabari", "Ibn Kathir", "Al-Qurtubi", "As-Suyuti"], 0],
+  ["Ayat al-Kursi is in Surah al-Baqarah, verse:", "আয়াতুল কুরসী সূরা বাকারার কত নম্বর আয়াত?", ["255", "256", "285", "152"], 0],
+  ["Which surah does NOT begin with Bismillah?", "কোন সূরার শুরুতে বিসমিল্লাহ নেই?", ["At-Tawbah / আত-তাওবা", "Al-Anfal / আল-আনফাল", "Al-Fatihah / আল-ফাতিহা", "An-Naml / আন-নামল"], 0],
+  ["The verse 'Today I have perfected your religion for you' was revealed:", "'আজ আমি তোমাদের জন্য তোমাদের দ্বীনকে পূর্ণ করে দিলাম' আয়াতটি কোথায় নাযিল হয়েছিল?", ["At Arafah, during the Farewell Hajj / বিদায় হজ্জে আরাফার দিনে", "In the Cave of Hira / হেরা গুহায়", "At Badr / বদরে", "On the night of Hijrah / হিজরতের রাতে"], 0],
+  ["The longest verse in the Quran is:", "কুরআনের সবচেয়ে দীর্ঘ আয়াত কোনটি?", ["The verse of debt (al-Baqarah 282) / ঋণের আয়াত (বাকারা ২৮২)", "Ayat al-Kursi (al-Baqarah 255) / আয়াতুল কুরসী", "The last verse of al-Baqarah / বাকারার শেষ আয়াত", "The first verse of an-Nisa / নিসার প্রথম আয়াত"], 0],
+  ["In Quranic sciences, 'naskh' means:", "উলূমুল কুরআনে 'নাসখ' অর্থ:", ["A ruling replaced by a later ruling / পরবর্তী বিধান দ্বারা পূর্বের বিধান রহিত হওয়া", "Writing the Quran / কুরআন লেখা", "Reasons of revelation / নাযিলের প্রেক্ষাপট", "Different recitations / বিভিন্ন কিরাআত"], 0],
+  ["Which surah equals one third of the Quran, according to the hadith?", "হাদীস অনুযায়ী কোন সূরা কুরআনের এক-তৃতীয়াংশের সমান?", ["Al-Ikhlas / আল-ইখলাস", "Al-Fatihah / আল-ফাতিহা", "Yasin / ইয়াসীন", "Al-Mulk / আল-মুলক"], 0],
+  // More Aqidah
+  ["The name of Allah 'Al-Qayyum' means:", "আল্লাহর নাম 'আল-কাইয়ূম'-এর অর্থ:", ["The Self-Subsisting, who sustains all / চিরস্থায়ী, সবকিছুর ধারক", "The Most Forgiving / ক্ষমাশীল", "The Creator / সৃষ্টিকর্তা", "The Judge / বিচারক"], 0],
+  ["The Prophet's ﷺ night journey from Makkah to Bayt al-Maqdis is called:", "মক্কা থেকে বাইতুল মাকদিস পর্যন্ত নবী ﷺ-এর রাত্রিকালীন সফরকে বলে:", ["Isra / ইসরা", "Mi'raj / মি'রাজ", "Hijrah / হিজরত", "Ghazwah / গাযওয়া"], 0],
+  ["The belief that Muhammad ﷺ is the last prophet is called:", "মুহাম্মাদ ﷺ শেষ নবী, এই আকীদাকে বলে:", ["Khatm an-Nubuwwah / খতমে নবুওয়াত", "Ismah / ইসমত", "Shafa'ah / শাফাআত", "Wahy / ওহী"], 0],
+  ["The bridge over Hell that people will cross on the Day of Judgement is:", "কিয়ামতের দিন জাহান্নামের উপর দিয়ে যে পুল পার হতে হবে:", ["As-Sirat / পুলসিরাত", "Al-Mizan / মীযান", "Al-A'raf / আ'রাফ", "Al-Barzakh / বারযাখ"], 0],
+  ["The Prophet's ﷺ pond (Hawd) on the Day of Judgement is called:", "কিয়ামতের দিন নবী ﷺ-এর হাউযের নাম:", ["Al-Kawthar / কাওসার", "Salsabil / সালসাবীল", "Tasnim / তাসনীম", "Zamzam / যমযম"], 0],
+  ["Which book on aqidah is attributed to Imam Abu Hanifa?", "আকীদা বিষয়ে কোন কিতাবটি ইমাম আবু হানীফা (রহ.)-এর দিকে সম্পৃক্ত?", ["Al-Fiqh al-Akbar / আল-ফিকহুল আকবার", "Kitab at-Tawhid / কিতাবুত তাওহীদ", "Al-Ibanah / আল-ইবানা", "Al-Aqidah al-Wasitiyyah / আল-আকীদা আল-ওয়াসিতিয়্যা"], 0],
+
+  // More Fiqh (Hanafi)
+  ["In the Hanafi madhhab, how many extra takbirs are said in the Eid salah (both rak'ahs together)?", "হানাফী মাযহাবে ঈদের নামাযে (দুই রাকাত মিলিয়ে) অতিরিক্ত তাকবীর কয়টি?", ["6 / ৬টি", "12 / ১২টি", "7 / ৭টি", "4 / ৪টি"], 0],
+  ["In the Hanafi madhhab, speaking during salah by mistake:", "হানাফী মাযহাবে নামাযে ভুলবশত কথা বললে:", ["Breaks the salah / নামায ভেঙে যায়", "Is forgiven, no effect / মাফ, কোনো প্রভাব নেই", "Needs only sajdah sahw / শুধু সিজদায়ে সাহু লাগে", "Is makruh only / শুধু মাকরূহ"], 0],
+  ["The nisab of silver for zakat is about:", "যাকাতের জন্য রূপার নিসাব প্রায়:", ["52.5 tola (about 612 g) / সাড়ে ৫২ তোলা", "7.5 tola / সাড়ে ৭ তোলা", "20 tola / ২০ তোলা", "100 tola / ১০০ তোলা"], 0],
+  ["Zakat becomes due on wealth at the nisab after:", "নিসাব পরিমাণ সম্পদে যাকাত ফরয হয়:", ["One lunar year passes (hawl) / এক চান্দ্র বছর পূর্ণ হলে", "One month / এক মাস পর", "Ramadan begins / রমযান এলে", "Immediately / সঙ্গে সঙ্গে"], 0],
+  ["In the Hanafi madhhab, the fard acts of ghusl are:", "হানাফী মাযহাবে গোসলের ফরয:", ["Rinsing the mouth, rinsing the nose, washing the whole body / কুলি, নাকে পানি, সারা শরীর ধোয়া", "Niyyah, wudu, washing the head / নিয়ত, অযু, মাথা ধোয়া", "Washing the body three times / তিনবার শরীর ধোয়া", "Wudu only / শুধু অযু"], 0],
+  ["The waiting period (iddah) of a widow who is not pregnant is:", "গর্ভবতী নন এমন বিধবার ইদ্দত:", ["4 months and 10 days / ৪ মাস ১০ দিন", "3 months / ৩ মাস", "3 menstrual cycles / ৩ হায়েয", "1 year / ১ বছর"], 0],
+  ["A husband's share of inheritance when his wife leaves no children is:", "স্ত্রী নিঃসন্তান অবস্থায় মারা গেলে স্বামীর অংশ:", ["One half / অর্ধেক", "One quarter / এক-চতুর্থাংশ", "One eighth / এক-অষ্টমাংশ", "One third / এক-তৃতীয়াংশ"], 0],
+  ["According to Imam Abu Hanifa, Qurbani (udhiyah) for someone who owns the nisab is:", "ইমাম আবু হানীফা (রহ.)-এর মতে নিসাবের মালিকের উপর কুরবানী:", ["Wajib / ওয়াজিব", "Sunnah / সুন্নাত", "Mustahab / মুস্তাহাব", "Fard / ফরয"], 0],
+
+  // More Hadith
+  ["Who compiled 'Riyad as-Salihin'?", "'রিয়াদুস সালিহীন' কে সংকলন করেছেন?", ["Imam an-Nawawi", "Imam al-Bukhari", "Ibn Hajar al-Asqalani", "Imam at-Tirmidhi"], 0],
+  ["A hadith with one narrator missing in the middle of its chain is called:", "সনদের মাঝখান থেকে একজন বর্ণনাকারী বাদ পড়লে সেই হাদীসকে বলে:", ["Munqati' / মুনকাতি", "Mu'dal / মু'দাল", "Mawquf / মাওকূফ", "Musnad / মুসনাদ"], 0],
+  ["Complete the hadith: 'The best of you are those who learn the Quran and ...'", "হাদীসটি পূর্ণ করুন: 'তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং ...'", ["Teach it / অন্যকে শেখায়", "Memorise it / মুখস্থ করে", "Recite it at night / রাতে তিলাওয়াত করে", "Write it / লেখে"], 0],
+  ["About how many hadiths are in 'Al-Arba'in an-Nawawiyyah'?", "'আল-আরবাঈন আন-নাবাবিয়্যা'-তে প্রায় কয়টি হাদীস আছে?", ["42 / ৪২টি", "40 exactly / ঠিক ৪০টি", "100 / ১০০টি", "30 / ৩০টি"], 0],
+  ["Which famous scholar is called 'Amir al-Mu'minin fil-Hadith' (leader of the believers in hadith)?", "কোন প্রসিদ্ধ আলেমকে 'আমীরুল মুমিনীন ফিল হাদীস' বলা হয়?", ["Imam al-Bukhari", "Imam Abu Hanifa", "Imam at-Tabari", "Imam al-Ghazali"], 0],
+
+  // More Tafsir
+  ["Which surah has 'Bismillahir-Rahmanir-Rahim' twice (once inside the surah)?", "কোন সূরায় 'বিসমিল্লাহির রাহমানির রাহীম' দুইবার আছে (একবার সূরার ভেতরে)?", ["An-Naml / আন-নামল", "Al-Baqarah / আল-বাকারা", "Al-Fatihah / আল-ফাতিহা", "Maryam / মারইয়াম"], 0],
+  ["The Quran was revealed over about how many years?", "কুরআন প্রায় কত বছরে নাযিল হয়েছে?", ["23 years / ২৩ বছর", "10 years / ১০ বছর", "40 years / ৪০ বছর", "13 years / ১৩ বছর"], 0],
+  ["Standard copies of the Quran were written and sent to the main cities in the caliphate of:", "কার খিলাফতকালে কুরআনের প্রমিত কপি লিখে প্রধান শহরগুলোতে পাঠানো হয়?", ["Uthman / উসমান (রা.)", "Abu Bakr / আবু বকর (রা.)", "Umar / উমর (রা.)", "Ali / আলী (রা.)"], 0],
+  ["Surah al-Fatihah is also called:", "সূরা ফাতিহার আরেক নাম:", ["As-Sab' al-Mathani / আস-সাবউল মাসানী", "Qalb al-Quran / কালবুল কুরআন", "Arus al-Quran / আরূসুল কুরআন", "Al-Mumtahanah / আল-মুমতাহিনা"], 0],
+  ["Who wrote the tafsir 'Ma'ariful Quran'?", "'মাআরিফুল কুরআন' তাফসীর কে লিখেছেন?", ["Mufti Muhammad Shafi' / মুফতী মুহাম্মাদ শফী (রহ.)", "Ibn Kathir / ইবনে কাসীর", "Maulana Ashraf Ali Thanwi / আশরাফ আলী থানভী", "Imam al-Qurtubi / ইমাম কুরতুবী"], 0],
+];
+
+const ARABIC = [
+  // Sarf
+  ["Which letters are used as the scale (mizan) in Sarf?", "সরফে মীযান (ওজন) হিসেবে কোন অক্ষরগুলো ব্যবহার হয়?", ["ف ع ل", "ك ت ب", "ن ص ر", "ض ر ب"], 0],
+  ["'كَاتِبٌ' is what kind of word?", "'كَاتِبٌ' কোন ধরনের শব্দ?", ["Ism Fa'il / ইসমে ফায়েল", "Ism Maf'ul / ইসমে মাফউল", "Masdar / মাসদার", "Fi'l Madi / ফে'লে মাযী"], 0],
+  ["'مَكْتُوبٌ' is what kind of word?", "'مَكْتُوبٌ' কোন ধরনের শব্দ?", ["Ism Maf'ul / ইসমে মাফউল", "Ism Fa'il / ইসমে ফায়েল", "Ism Zarf / ইসমে যরফ", "Ism Tafdil / ইসমে তাফযীল"], 0],
+  ["'مَسْجِدٌ' (place of prostration) is what kind of word?", "'مَسْجِدٌ' (সিজদার স্থান) কোন ধরনের শব্দ?", ["Ism Zarf (noun of place) / ইসমে যরফ", "Ism Alah (tool) / ইসমে আলা", "Ism Fa'il / ইসমে ফায়েল", "Masdar / মাসদার"], 0],
+  ["What is the masdar of 'أَكْرَمَ'?", "'أَكْرَمَ'-এর মাসদার কী?", ["إِكْرَامٌ", "تَكْرِيمٌ", "كَرَامَةٌ", "اِسْتِكْرَامٌ"], 0],
+  ["'اِسْتَغْفَرَ' belongs to which bab?", "'اِسْتَغْفَرَ' কোন বাবের?", ["Istif'al / ইসতিফআল", "If'al / ইফআল", "Ifti'al / ইফতিআল", "Tafa''ul / তাফাউল"], 0],
+  ["'تَعَلَّمَ' belongs to which bab?", "'تَعَلَّمَ' কোন বাবের?", ["Tafa''ul (تَفَعُّل) / তাফাউল", "Taf'il (تَفْعِيل) / তাফঈল", "Mufa'alah / মুফাআলা", "Infi'al / ইনফিআল"], 0],
+  ["A verb whose first root letter is weak, like 'وَعَدَ', is called:", "যে ফে'লের প্রথম মূল অক্ষর হরফে ইল্লত, যেমন 'وَعَدَ', তাকে বলে:", ["Mithal / মিসাল", "Ajwaf / আজওয়াফ", "Naqis / নাকিস", "Mahmuz / মাহমূয"], 0],
+  ["A verb whose middle root letter is weak, like 'قَالَ', is called:", "যে ফে'লের মাঝের মূল অক্ষর হরফে ইল্লত, যেমন 'قَالَ', তাকে বলে:", ["Ajwaf / আজওয়াফ", "Mithal / মিসাল", "Naqis / নাকিস", "Mudha'af / মুযাআফ"], 0],
+  ["'دَعَا' is which type of verb?", "'دَعَا' কোন প্রকারের ফে'ল?", ["Naqis / নাকিস", "Ajwaf / আজওয়াফ", "Mithal / মিসাল", "Sahih Salim / সহীহ সালিম"], 0],
+  ["'مَدَّ' (root م د د) is which type of verb?", "'مَدَّ' (মূল م د د) কোন প্রকারের ফে'ল?", ["Mudha'af / মুযাআফ", "Mahmuz / মাহমূয", "Naqis / নাকিস", "Ajwaf / আজওয়াফ"], 0],
+  ["What is the amr (command) of 'كَتَبَ – يَكْتُبُ'?", "'كَتَبَ – يَكْتُبُ'-এর আমর (আদেশ) কী?", ["اُكْتُبْ", "اِكْتِبْ", "كَتِّبْ", "يَكْتُبْ"], 0],
+  ["What is the mudari' of 'نَصَرَ'?", "'نَصَرَ'-এর মুযারে কী?", ["يَنْصُرُ", "يَنْصِرُ", "يَنْصَرُ", "يُنَاصِرُ"], 0],
+  ["How many forms (sigha) are there in the conjugation of the past tense (madi)?", "ফে'লে মাযীর গরদানে কয়টি সীগা?", ["14 / ১৪টি", "12 / ১২টি", "9 / ৯টি", "6 / ৬টি"], 0],
+  ["What is the dual (nominative) of 'كِتَابٌ'?", "'كِتَابٌ'-এর দ্বিবচন (রফা অবস্থায়) কী?", ["كِتَابَانِ", "كُتُبٌ", "كِتَابُونَ", "كِتَابَاتٌ"], 0],
+
+  // Nahu
+  ["The fa'il (doer of the verb) is always:", "ফায়েল সবসময়:", ["Marfu' / মারফূ", "Mansub / মানসূব", "Majrur / মাজরূর", "Majzum / মাজযূম"], 0],
+  ["The maf'ul bihi (object) is:", "মাফউল বিহী হয়:", ["Mansub / মানসূব", "Marfu' / মারফূ", "Majrur / মাজরূর", "Mabni / মাবনী"], 0],
+  ["A noun after a harf jarr is:", "হরফে জারের পরের ইসম হয়:", ["Majrur / মাজরূর", "Marfu' / মারফূ", "Mansub / মানসূব", "Majzum / মাজযূম"], 0],
+  ["In 'اَلْحَمْدُ لِلّٰهِ', the word 'اَلْحَمْدُ' is:", "'اَلْحَمْدُ لِلّٰهِ'-এ 'اَلْحَمْدُ' শব্দটি:", ["Mubtada / মুবতাদা", "Khabar / খবর", "Fa'il / ফায়েল", "Maf'ul / মাফউল"], 0],
+  ["'إِنَّ' and its sisters make their ism (subject):", "'إِنَّ' ও তার সহোদররা তাদের ইসমকে করে:", ["Mansub / মানসূব", "Marfu' / মারফূ", "Majrur / মাজরূর", "Majzum / মাজযূম"], 0],
+  ["'كَانَ' and its sisters make their khabar:", "'كَانَ' ও তার সহোদররা তাদের খবরকে করে:", ["Mansub / মানসূব", "Marfu' / মারফূ", "Majrur / মাজরূর", "Unchanged / অপরিবর্তিত"], 0],
+  ["Which of these is NOT a harf jarr?", "নিচের কোনটি হরফে জার নয়?", ["لَنْ", "مِنْ", "إِلَى", "فِي"], 0],
+  ["'لَمْ' makes the mudari' verb:", "'لَمْ' ফে'লে মুযারেকে করে:", ["Majzum / মাজযূম", "Mansub / মানসূব", "Marfu' / মারফূ", "Majrur / মাজরূর"], 0],
+  ["'لَنْ' makes the mudari' verb:", "'لَنْ' ফে'লে মুযারেকে করে:", ["Mansub / মানসূব", "Majzum / মাজযূম", "Marfu' / মারফূ", "Mabni / মাবনী"], 0],
+  ["The mudaf ilayh is always:", "মুযাফ ইলাইহি সবসময়:", ["Majrur / মাজরূর", "Marfu' / মারফূ", "Mansub / মানসূব", "Like the mudaf / মুযাফের মতো"], 0],
+  ["In 'جَاءَ زَيْدٌ رَاكِبًا', the word 'رَاكِبًا' is:", "'جَاءَ زَيْدٌ رَاكِبًا'-এ 'رَاكِبًا' শব্দটি:", ["Hal / হাল", "Tamyiz / তাময়ীয", "Maf'ul bihi / মাফউল বিহী", "Na't / না'ত"], 0],
+  ["In 'اِشْتَرَيْتُ عِشْرِينَ كِتَابًا', the word 'كِتَابًا' is:", "'اِشْتَرَيْتُ عِشْرِينَ كِتَابًا'-এ 'كِتَابًا' শব্দটি:", ["Tamyiz / তাময়ীয", "Hal / হাল", "Maf'ul fihi / মাফউল ফীহ", "Mustathna / মুসতাসনা"], 0],
+  ["A diptote (ghayr munsarif) without 'al' and not mudaf, in the jarr case, takes:", "গায়রে মুনসারিফ শব্দ (আলিফ-লাম ও ইযাফত ছাড়া) জার অবস্থায় পায়:", ["Fathah instead of kasrah / কাসরার বদলে ফাতহা", "Kasrah with tanwin / তানবীনসহ কাসরা", "Dammah / দাম্মা", "Sukun / সুকূন"], 0],
+  ["The sound masculine plural (jam' mudhakkar salim) in the raf' case ends in:", "জমা মুযাক্কার সালিম রফা অবস্থায় শেষ হয়:", ["ـُونَ (waw)", "ـِينَ (ya)", "ـَانِ (alif)", "ـَاتٌ"], 0],
+  ["The na't (adjective) follows its noun in:", "না'ত (সিফাত) তার মাউসূফের অনুসরণ করে:", ["I'rab, gender, number and definiteness / ই'রাব, লিঙ্গ, বচন ও নির্দিষ্টতায়", "Only i'rab / শুধু ই'রাবে", "Only gender / শুধু লিঙ্গে", "Nothing / কোনোটিতেই নয়"], 0],
+
+  // Word meanings and rules
+  ["'قَلَمٌ' means:", "'قَلَمٌ' অর্থ:", ["Pen / কলম", "Book / বই", "Door / দরজা", "House / ঘর"], 0],
+  ["What is the plural of 'بَابٌ'?", "'بَابٌ'-এর বহুবচন কী?", ["أَبْوَابٌ", "بُيُوتٌ", "بَابَاتٌ", "بُوبٌ"], 0],
+  ["What is the plural of 'مَسْجِدٌ'?", "'مَسْجِدٌ'-এর বহুবচন কী?", ["مَسَاجِدُ", "مَسْجِدَاتٌ", "سُجُودٌ", "مَسَاجِيدُ"], 0],
+  ["'عِلْمٌ' means:", "'عِلْمٌ' অর্থ:", ["Knowledge / জ্ঞান", "World / দুনিয়া", "Flag / পতাকা", "Teacher / শিক্ষক"], 0],
+  ["'صَبْرٌ' means:", "'صَبْرٌ' অর্থ:", ["Patience / ধৈর্য", "Thanks / কৃতজ্ঞতা", "Morning / সকাল", "Prayer / দোয়া"], 0],
+  ["What is the opposite of 'كَبِيرٌ'?", "'كَبِيرٌ'-এর বিপরীত শব্দ কী?", ["صَغِيرٌ", "قَصِيرٌ", "قَلِيلٌ", "جَدِيدٌ"], 0],
+  ["What is the feminine of 'مُسْلِمٌ'?", "'مُسْلِمٌ'-এর স্ত্রীলিঙ্গ কী?", ["مُسْلِمَةٌ", "مُسْلِمَاتٌ", "مُسْلِمُونَ", "سَلْمَى"], 0],
+  ["In 'الشَّمْسُ', the lam of 'al' is not pronounced because 'ش' is:", "'الشَّمْسُ'-এ 'আল'-এর লাম উচ্চারিত হয় না, কারণ 'ش' হলো:", ["A sun letter (harf shamsi) / হরফে শামসী", "A moon letter (harf qamari) / হরফে কামারী", "A weak letter / হরফে ইল্লত", "A throat letter / হলকী হরফ"], 0],
+  ["'يَوْمٌ' means:", "'يَوْمٌ' অর্থ:", ["Day / দিন", "Night / রাত", "Week / সপ্তাহ", "Sea / সমুদ্র"], 0],
+  ["'رَحْمَةٌ' means:", "'رَحْمَةٌ' অর্থ:", ["Mercy / রহমত, দয়া", "Journey / সফর", "Comfort / আরাম", "Wind / বাতাস"], 0],
+  // More Sarf
+  ["What is the masdar of 'عَلَّمَ'?", "'عَلَّمَ'-এর মাসদার কী?", ["تَعْلِيمٌ", "تَعَلُّمٌ", "إِعْلَامٌ", "عِلْمٌ"], 0],
+  ["What is the masdar of 'قَاتَلَ' on its bab's pattern (مُفَاعَلَة)?", "'قَاتَلَ'-এর বাবের ওজনে (مُفَاعَلَة) মাসদার কী?", ["مُقَاتَلَةٌ", "تَقْتِيلٌ", "اِقْتِتَالٌ", "قَتْلٌ"], 0],
+  ["'اِنْكَسَرَ' belongs to which bab?", "'اِنْكَسَرَ' কোন বাবের?", ["Infi'al / ইনফিআল", "Ifti'al / ইফতিআল", "If'al / ইফআল", "Istif'al / ইসতিফআল"], 0],
+  ["'اِجْتَمَعَ' belongs to which bab?", "'اِجْتَمَعَ' কোন বাবের?", ["Ifti'al / ইফতিআল", "Infi'al / ইনফিআল", "Tafa''ul / তাফাউল", "Taf'il / তাফঈল"], 0],
+  ["What is the ism tafdil (comparative) from 'كَبِيرٌ'?", "'كَبِيرٌ' থেকে ইসমে তাফযীল কী?", ["أَكْبَرُ", "كِبَارٌ", "مُكَبَّرٌ", "كُبْرَى"], 0],
+  ["'مِفْتَاحٌ' (key) is what kind of word?", "'مِفْتَاحٌ' (চাবি) কোন ধরনের শব্দ?", ["Ism Alah (tool) / ইসমে আলা", "Ism Zarf / ইসমে যরফ", "Ism Fa'il / ইসমে ফায়েল", "Masdar / মাসদার"], 0],
+  ["What is the passive (majhul) past of 'نَصَرَ'?", "'نَصَرَ'-এর মাজহূল (কর্মবাচ্য) মাযী কী?", ["نُصِرَ", "يُنْصَرُ", "اُنْصُرْ", "نَاصَرَ"], 0],
+  ["What is the passive (majhul) mudari' of 'يَكْتُبُ'?", "'يَكْتُبُ'-এর মাজহূল মুযারে কী?", ["يُكْتَبُ", "كُتِبَ", "يُكَتِّبُ", "يَكْتَتِبُ"], 0],
+  ["What is the nahy (prohibition) of 'تَذْهَبُ'?", "'تَذْهَبُ'-এর নাহী (নিষেধ) কী?", ["لَا تَذْهَبْ", "لَمْ تَذْهَبْ", "لَنْ تَذْهَبَ", "مَا ذَهَبْتَ"], 0],
+  ["What are the root letters of 'اِسْتَخْرَجَ'?", "'اِسْتَخْرَجَ'-এর মূল অক্ষর কী?", ["خ ر ج", "س ت خ", "س خ ر", "ت خ ر"], 0],
+  ["What is the mudari' of 'ضَرَبَ'?", "'ضَرَبَ'-এর মুযারে কী?", ["يَضْرِبُ", "يَضْرُبُ", "يَضْرَبُ", "يُضَارِبُ"], 0],
+  ["What is the mudari' of 'فَتَحَ'?", "'فَتَحَ'-এর মুযারে কী?", ["يَفْتَحُ", "يَفْتُحُ", "يَفْتِحُ", "يُفَتِّحُ"], 0],
+
+  // More Nahu
+  ["The khabar of a mubtada is:", "মুবতাদার খবর হয়:", ["Marfu' / মারফূ", "Mansub / মানসূব", "Majrur / মাজরূর", "Majzum / মাজযূম"], 0],
+  ["In 'كَانَ الْجَوُّ جَمِيلًا', the word 'الْجَوُّ' is:", "'كَانَ الْجَوُّ جَمِيلًا'-এ 'الْجَوُّ' শব্দটি:", ["Ism of kana / কানার ইসম", "Khabar of kana / কানার খবর", "Fa'il / ফায়েল", "Maf'ul bihi / মাফউল বিহী"], 0],
+  ["The particle 'هَلْ' is used for:", "'هَلْ' অব্যয়টি ব্যবহৃত হয়:", ["Asking a question / প্রশ্ন করতে", "Negation / না-বোধক অর্থে", "Command / আদেশে", "Swearing an oath / কসম করতে"], 0],
+  ["One of the five nouns, 'أَبُوكَ', in the nasb case becomes:", "আসমায়ে খামসার 'أَبُوكَ' নসব অবস্থায় হয়:", ["أَبَاكَ", "أَبِيكَ", "أَبُوكَ", "أَبَكَ"], 0],
+  ["The sound feminine plural (jam' mu'annath salim) in the nasb case takes:", "জমা মুআন্নাস সালিম নসব অবস্থায় পায়:", ["Kasrah / কাসরা", "Fathah / ফাতহা", "Alif / আলিফ", "Ya / ইয়া"], 0],
+  ["In 'ضَرَبَ مُوسَى عِيسَى' (i'rab not visible, no other clue), who is the fa'il?", "'ضَرَبَ مُوسَى عِيسَى'-এ (ই'রাব দৃশ্যমান নয়, অন্য কোনো আলামত নেই) ফায়েল কে?", ["مُوسَى (the first noun) / প্রথম শব্দ", "عِيسَى (the second noun) / দ্বিতীয় শব্দ", "Either one / যেকোনোটি", "Neither / কোনোটিই নয়"], 0],
+  ["In 'لَا رَيْبَ فِيهِ', the 'لَا' is:", "'لَا رَيْبَ فِيهِ'-এ 'لَا' হলো:", ["Lā that negates the whole kind (nafiya lil-jins) / লা নাফিয়া লিল জিনস", "Lā of prohibition (nahiya) / লা নাহিয়া", "Extra lā (za'idah) / অতিরিক্ত লা", "Lā like laysa / লাইসার মতো লা"], 0],
+  ["A single proper-noun munada, like 'يَا زَيْدُ', is:", "একক নামবাচক মুনাদা, যেমন 'يَا زَيْدُ', হয়:", ["Mabni on dammah / দাম্মার উপর মাবনী", "Mansub / মানসূব", "Majrur / মাজরূর", "Mabni on fathah / ফাতহার উপর মাবনী"], 0],
+
+  // More words
+  ["'بَحْرٌ' means:", "'بَحْرٌ' অর্থ:", ["Sea / সমুদ্র", "River / নদী", "Rain / বৃষ্টি", "Land / স্থল"], 0],
+  ["What is the plural of 'رَجُلٌ'?", "'رَجُلٌ'-এর বহুবচন কী?", ["رِجَالٌ", "رَجُلُونَ", "أَرْجُلٌ", "رَجُلَاتٌ"], 0],
+  ["What is the opposite of 'قَرِيبٌ'?", "'قَرِيبٌ'-এর বিপরীত শব্দ কী?", ["بَعِيدٌ", "كَثِيرٌ", "صَغِيرٌ", "قَدِيمٌ"], 0],
+  ["'شَجَرَةٌ' means:", "'شَجَرَةٌ' অর্থ:", ["Tree / গাছ", "Fruit / ফল", "Flower / ফুল", "Leaf / পাতা"], 0],
+  ["What is the plural of 'قَلْبٌ'?", "'قَلْبٌ'-এর বহুবচন কী?", ["قُلُوبٌ", "أَقْلَابٌ", "قَلْبَاتٌ", "قِلَابٌ"], 0],
+];
+
+const TEMPLATES = {
+  ilm: {
+    key: "ilm",
+    label: "Ilm course: Fiqh, Aqidah, Hadith, Tafsir (hard)",
+    title: "Ilm Course Quiz",
+    titleBn: "ইলম কোর্স কুইজ",
+    description: "A hard quiz on Aqidah, Fiqh (Hanafi), Hadith and Tafsir. / আকীদা, ফিকহ (হানাফী), হাদীস ও তাফসীর বিষয়ে কঠিন কুইজ।",
+    timeLimit: 30,
+    questionsPerAttempt: 30,
+    match: /\bilm\b|ইলম/i,
+    questions: ILM,
+  },
+  arabic: {
+    key: "arabic",
+    label: "Arabic course: Sarf, Nahu, word meanings, rules (mixed)",
+    title: "Arabic Course Quiz",
+    titleBn: "আরবি কোর্স কুইজ",
+    description: "Sarf, Nahu, Arabic word meanings and rules, easy to hard. / সরফ, নাহু, আরবি শব্দার্থ ও নিয়ম, সহজ থেকে কঠিন।",
+    timeLimit: 30,
+    questionsPerAttempt: 30,
+    match: /sarf|sorf|saraf|nahu|nahw|arabic|সরফ|সারফ|নাহু|নাহব|আরবি/i,
+    questions: ARABIC,
+  },
+};
+
+const shuffle = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// Quiz fields for a template, with each question's options shuffled.
+const buildFromTemplate = (key) => {
+  const t = TEMPLATES[key];
+  if (!t) return null;
+  return {
+    title: t.title,
+    titleBn: t.titleBn,
+    description: t.description,
+    timeLimit: t.timeLimit,
+    questionsPerAttempt: t.questionsPerAttempt,
+    passMark: 25,
+    allowRetake: false,
+    isPublished: false,
+    questions: t.questions.map(([text, textBn, options, correct]) => {
+      const order = shuffle(options.map((_, i) => i));
+      return { text, textBn, options: order.map((i) => options[i]), correct: order.indexOf(correct), marks: 1 };
+    }),
+  };
+};
+
+const templateList = () => Object.values(TEMPLATES).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source }));
+
+module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC };

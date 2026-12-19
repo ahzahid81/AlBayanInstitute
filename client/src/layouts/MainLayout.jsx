@@ -34,6 +34,7 @@ import {
   ShoppingCart,
   PenLine,
   UserCheck,
+  ClipboardCheck,
 } from "lucide-react";
 
 const ALL = ["admin", "teacher", "account-manager"];
@@ -83,6 +84,7 @@ const navGroups = [
       { name: "Results", path: "/exams/results", icon: BarChart3, roles: ALL },
       { name: "Admit Cards", path: "/exams/admit-cards", icon: IdCard, roles: OFFICE },
       { name: "Exam Attendance", path: "/exam/attendance", icon: ScanLine, roles: ALL },
+      { name: "Website Quizzes", path: "/admin/quizzes", icon: ClipboardCheck, roles: ["admin"] },
     ],
   },
   {

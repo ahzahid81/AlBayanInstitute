@@ -1,0 +1,371 @@
+const mongoose = require("mongoose");
+const Quiz = require("../models/Quiz");
+const QuizAttempt = require("../models/QuizAttempt");
+const Counter = require("../models/Counter");
+const Course = require("../models/Course");
+const Enrollment = require("../models/Enrollment");
+const { buildFromTemplate, templateList } = require("../data/quizBank");
+const { wrap, fail } = require("../utils/http");
+
+const GRACE_MS = 2 * 60 * 1000; // a slow connection may submit a little after the timer ends
+
+const totalOf = (questions = []) => questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0);
+// How many questions one attempt has (a random draw when the bank is bigger).
+const perAttempt = (q) => {
+  const n = (q.questions || []).length;
+  return q.questionsPerAttempt > 0 ? Math.min(q.questionsPerAttempt, n) : n;
+};
+// Marks of one attempt. With a random draw, assume the average mark per question.
+const attemptMarks = (q) => {
+  const n = (q.questions || []).length;
+  if (!n) return 0;
+  const k = perAttempt(q);
+  return k === n ? totalOf(q.questions) : Math.round((totalOf(q.questions) / n) * k * 100) / 100;
+};
+const shuffled = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+// The attempt's own questions, in its order (old attempts without a draw get all).
+const attemptQuestions = (quiz, attempt) => {
+  if (!attempt.questionIds?.length) return quiz.questions;
+  const byId = new Map(quiz.questions.map((q) => [String(q._id), q]));
+  return attempt.questionIds.map((id) => byId.get(String(id))).filter(Boolean);
+};
+const bool = (v) => v === true || v === "true";
+
+// What anyone may see about a quiz (no questions).
+const summary = (q) => ({
+  _id: q._id,
+  course: q.course && q.course._id ? { _id: q.course._id, name: q.course.name, nameBn: q.course.nameBn } : null,
+  title: q.title,
+  titleBn: q.titleBn,
+  description: q.description,
+  passMark: q.passMark,
+  timeLimit: q.timeLimit,
+  allowRetake: q.allowRetake,
+  questionCount: perAttempt(q),
+  bankSize: (q.questions || []).length,
+  totalMarks: attemptMarks(q),
+});
+
+// Questions for a student: never the right answers.
+const studentQuestions = (list) => (list || []).map((x) => ({ _id: x._id, text: x.text, textBn: x.textBn, options: x.options, marks: x.marks }));
+
+const deadlineOf = (quiz, attempt) => (quiz.timeLimit > 0 ? new Date(new Date(attempt.startedAt).getTime() + quiz.timeLimit * 60000) : null);
+
+const readQuiz = (body = {}) => {
+  const data = {};
+  data.course = body.course && mongoose.isValidObjectId(body.course) ? body.course : null;
+  const title = String(body.title ?? "").trim();
+  if (!title) return { error: "Give the quiz a title" };
+  data.title = title.slice(0, 200);
+  data.titleBn = String(body.titleBn ?? "").trim().slice(0, 200);
+  data.description = String(body.description ?? "").trim().slice(0, 3000);
+  const passMark = body.passMark === undefined || String(body.passMark).trim() === "" ? 25 : Number(body.passMark);
+  if (!Number.isFinite(passMark) || passMark < 0) return { error: "Enter a valid pass mark" };
+  data.passMark = passMark;
+  const timeLimit = body.timeLimit === undefined || String(body.timeLimit).trim() === "" ? 0 : Number(body.timeLimit);
+  if (!Number.isFinite(timeLimit) || timeLimit < 0 || timeLimit > 600) return { error: "Time limit must be 0 to 600 minutes" };
+  data.timeLimit = Math.round(timeLimit);
+  const per = body.questionsPerAttempt === undefined || String(body.questionsPerAttempt).trim() === "" ? 0 : Number(body.questionsPerAttempt);
+  if (!Number.isInteger(per) || per < 0) return { error: "Questions per student must be a whole number (0 = all)" };
+  data.questionsPerAttempt = per;
+  data.allowRetake = bool(body.allowRetake);
+  data.isPublished = bool(body.isPublished);
+
+  const list = Array.isArray(body.questions) ? body.questions : [];
+  if (list.length > 300) return { error: "A quiz can have at most 300 questions" };
+  data.questions = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const q = list[i] || {};
+    const n = i + 1;
+    const text = String(q.text ?? "").trim();
+    if (!text) return { error: `Question ${n}: write the question` };
+    const options = (Array.isArray(q.options) ? q.options : []).map((o) => String(o ?? "").trim().slice(0, 500));
+    if (options.length < 2 || options.some((o) => !o)) return { error: `Question ${n}: fill in at least two options (no empty ones)` };
+    if (options.length > 8) return { error: `Question ${n}: at most 8 options` };
+    const correct = Number(q.correct);
+    if (!Number.isInteger(correct) || correct < 0 || correct >= options.length) return { error: `Question ${n}: choose the right answer` };
+    const marks = q.marks === undefined || String(q.marks).trim() === "" ? 1 : Number(q.marks);
+    if (!Number.isFinite(marks) || marks < 0) return { error: `Question ${n}: enter valid marks` };
+    const item = { text: text.slice(0, 2000), textBn: String(q.textBn ?? "").trim().slice(0, 2000), options, correct, marks };
+    if (q._id && mongoose.isValidObjectId(q._id)) item._id = q._id;
+    data.questions.push(item);
+  }
+  if (data.isPublished && !data.questions.length) return { error: "Add at least one question before publishing" };
+  return { data };
+};
+
+/* ---------------- ADMIN ---------------- */
+
+const listQuizzes = wrap(async (req, res) => {
+  const quizzes = await Quiz.find().populate("course", "name nameBn").sort({ createdAt: -1 }).lean();
+  const stats = await QuizAttempt.aggregate([
+    { $match: { status: "Submitted" } },
+    { $group: { _id: "$quiz", attempts: { $sum: 1 }, passed: { $sum: { $cond: ["$passed", 1, 0] } } } },
+  ]);
+  const map = Object.fromEntries(stats.map((s) => [s._id.toString(), s]));
+  res.json(quizzes.map((q) => ({
+    ...summary(q),
+    isPublished: q.isPublished,
+    createdAt: q.createdAt,
+    attempts: map[q._id.toString()]?.attempts || 0,
+    passed: map[q._id.toString()]?.passed || 0,
+  })));
+});
+
+const getQuiz = wrap(async (req, res) => {
+  const quiz = await Quiz.findById(req.params.id).lean();
+  if (!quiz) return fail(res, 404, "Quiz not found");
+  res.json({ ...quiz, totalMarks: attemptMarks(quiz) });
+});
+
+const createQuiz = wrap(async (req, res) => {
+  const { data, error } = readQuiz(req.body);
+  if (error) return fail(res, 400, error);
+  const quiz = await Quiz.create({ ...data, createdBy: req.user?._id || null });
+  res.status(201).json({ success: true, quiz });
+});
+
+const updateQuiz = wrap(async (req, res) => {
+  const quiz = await Quiz.findById(req.params.id);
+  if (!quiz) return fail(res, 404, "Quiz not found");
+  const { data, error } = readQuiz(req.body);
+  if (error) return fail(res, 400, error);
+  Object.assign(quiz, data);
+  await quiz.save();
+  res.json({ success: true, quiz });
+});
+
+// Ready-made quizzes (server/data/quizBank.js).
+const listTemplates = wrap(async (req, res) => res.json(templateList()));
+
+// Adds a ready-made quiz to a course (hidden until the admin publishes it).
+const createFromTemplate = wrap(async (req, res) => {
+  const data = buildFromTemplate(req.body.template);
+  if (!data) return fail(res, 400, "Choose a ready-made quiz");
+  let course = null;
+  if (req.body.course) {
+    if (!mongoose.isValidObjectId(req.body.course)) return fail(res, 400, "Choose a course");
+    course = await Course.findById(req.body.course).select("name nameBn").lean();
+    if (!course) return fail(res, 404, "Course not found");
+  }
+  if (course) {
+    data.title = `${course.name} Quiz`;
+    if (course.nameBn) data.titleBn = `${course.nameBn} কুইজ`;
+  }
+  const quiz = await Quiz.create({ ...data, course: course?._id || null, createdBy: req.user?._id || null });
+  res.status(201).json({ success: true, quiz });
+});
+
+// Quick show/hide from the list.
+const setPublished = wrap(async (req, res) => {
+  const quiz = await Quiz.findById(req.params.id);
+  if (!quiz) return fail(res, 404, "Quiz not found");
+  const on = bool(req.body.isPublished);
+  if (on && !quiz.questions.length) return fail(res, 400, "Add at least one question before publishing");
+  quiz.isPublished = on;
+  await quiz.save();
+  res.json({ success: true, isPublished: quiz.isPublished });
+});
+
+const deleteQuiz = wrap(async (req, res) => {
+  const issued = await QuizAttempt.countDocuments({ quiz: req.params.id, passed: true });
+  if (issued > 0) return fail(res, 400, "Certificates were given for this quiz. Hide it instead of deleting, so the certificates stay valid.");
+  const quiz = await Quiz.findByIdAndDelete(req.params.id);
+  if (!quiz) return fail(res, 404, "Quiz not found");
+  await QuizAttempt.deleteMany({ quiz: quiz._id });
+  res.json({ success: true, message: "Quiz deleted" });
+});
+
+// Results of one quiz: every submitted attempt, newest first.
+const listAttempts = wrap(async (req, res) => {
+  const quiz = await Quiz.findById(req.params.id).populate("course", "name nameBn").lean();
+  if (!quiz) return fail(res, 404, "Quiz not found");
+  const attempts = await QuizAttempt.find({ quiz: quiz._id, status: "Submitted" })
+    .select("student studentName studentNameBn studentCode score totalMarks passMark passed certificateNo startedAt submittedAt")
+    .sort({ submittedAt: -1 })
+    .lean();
+  res.json({ quiz: summary(quiz), attempts });
+});
+
+/* ---------------- PUBLIC ---------------- */
+
+const publicQuizzes = wrap(async (req, res) => {
+  const quizzes = await Quiz.find({ isPublished: true }).populate("course", "name nameBn order").sort({ createdAt: -1 }).lean();
+  res.json(quizzes.map(summary));
+});
+
+// Anyone can check a certificate number (the QR code on the certificate opens this).
+const verifyCertificate = wrap(async (req, res) => {
+  const no = String(req.params.no || "").trim().toUpperCase();
+  if (!/^[A-Z0-9-]{4,30}$/.test(no)) return fail(res, 404, "Certificate not found");
+  const a = await QuizAttempt.findOne({ certificateNo: no, passed: true })
+    .select("certificateNo studentName studentNameBn studentCode quizTitle quizTitleBn courseName courseNameBn score totalMarks submittedAt")
+    .lean();
+  if (!a) return fail(res, 404, "Certificate not found");
+  res.json({ success: true, certificate: a });
+});
+
+/* ---------------- STUDENT ---------------- */
+
+// Closes an attempt whose time ran out long ago (no marks).
+const expireIfLate = async (quiz, attempt) => {
+  const deadline = deadlineOf(quiz, attempt);
+  if (!deadline || Date.now() <= deadline.getTime() + GRACE_MS) return false;
+  attempt.status = "Submitted";
+  attempt.score = 0;
+  attempt.totalMarks = totalOf(attemptQuestions(quiz, attempt));
+  attempt.passMark = quiz.passMark;
+  attempt.passed = false;
+  attempt.submittedAt = deadline;
+  await attempt.save();
+  return true;
+};
+
+const myStatus = (attempts) => {
+  const done = attempts.filter((a) => a.status === "Submitted");
+  const passed = done.find((a) => a.passed);
+  const best = done.reduce((m, a) => (m === null || a.score > m ? a.score : m), null);
+  return {
+    attempts: done.length,
+    bestScore: best,
+    passed: Boolean(passed),
+    certificateId: passed?._id || null,
+    certificateNo: passed?.certificateNo || null,
+    inProgress: attempts.some((a) => a.status === "InProgress"),
+  };
+};
+
+const studentQuizList = wrap(async (req, res) => {
+  const quizzes = await Quiz.find({ isPublished: true }).populate("course", "name nameBn order").sort({ createdAt: -1 }).lean();
+  const attempts = await QuizAttempt.find({ student: req.student._id, quiz: { $in: quizzes.map((q) => q._id) } })
+    .select("quiz status score passed certificateNo").lean();
+  const courses = await enrolledCourses(req.student);
+  res.json(quizzes.map((q) => ({ ...summary(q), my: { ...myStatus(attempts.filter((a) => a.quiz.toString() === q._id.toString())), enrolled: mayTake(q, courses) } })));
+});
+
+// User's rule: only students the office enrolled can take a quiz. A course
+// quiz needs an enrollment in that course; a general quiz needs any enrollment.
+const ENROLLED = ["Active", "Completed"];
+const enrolledCourses = async (student) => {
+  const list = await Enrollment.find({ student: student._id, status: { $in: ENROLLED } }).select("course").lean();
+  return new Set(list.map((e) => String(e.course)));
+};
+const quizCourseId = (quiz) => (quiz.course ? String(quiz.course._id || quiz.course) : null);
+const mayTake = (quiz, courses) => (quizCourseId(quiz) ? courses.has(quizCourseId(quiz)) : courses.size > 0);
+const NOT_ENROLLED = "Only students enrolled in this course by the office can take this quiz.";
+
+const loadPublished = async (id) => (mongoose.isValidObjectId(id) ? Quiz.findOne({ _id: id, isPublished: true }).populate("course", "name nameBn") : null);
+
+// The quiz page: details, the student's results, and the questions if an attempt is running.
+const studentQuiz = wrap(async (req, res) => {
+  const quiz = await loadPublished(req.params.id);
+  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  const running = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
+  if (running) await expireIfLate(quiz, running);
+  const attempts = await QuizAttempt.find({ quiz: quiz._id, student: req.student._id })
+    .select("status score totalMarks passed certificateNo startedAt submittedAt").sort({ createdAt: -1 }).lean();
+  const live = attempts.find((a) => a.status === "InProgress");
+  const enrolled = mayTake(quiz, await enrolledCourses(req.student));
+  res.json({
+    quiz: summary(quiz),
+    my: { ...myStatus(attempts), enrolled },
+    lastResult: attempts.find((a) => a.status === "Submitted") || null,
+    attempt: live && enrolled ? { _id: live._id, startedAt: live.startedAt, deadline: deadlineOf(quiz, live), questions: studentQuestions(attemptQuestions(quiz, live)) } : null,
+    serverTime: new Date(),
+  });
+});
+
+const startQuiz = wrap(async (req, res) => {
+  const quiz = await loadPublished(req.params.id);
+  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  if (!quiz.questions.length) return fail(res, 400, "This quiz has no questions yet.");
+  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED);
+  let attempt = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
+  if (attempt && (await expireIfLate(quiz, attempt))) attempt = null;
+  if (!attempt) {
+    const done = await QuizAttempt.find({ quiz: quiz._id, student: req.student._id, status: "Submitted" }).select("passed").lean();
+    if (done.some((a) => a.passed)) return fail(res, 400, "You have already passed this quiz. See your certificate.");
+    if (done.length && !quiz.allowRetake) return fail(res, 400, "You have already taken this quiz. It can be taken only once.");
+    const drawn = shuffled(quiz.questions).slice(0, perAttempt(quiz)).map((q) => q._id);
+    attempt = await QuizAttempt.create({ quiz: quiz._id, student: req.student._id, questionIds: drawn, startedAt: new Date() });
+  }
+  res.json({
+    success: true,
+    attempt: { _id: attempt._id, startedAt: attempt.startedAt, deadline: deadlineOf(quiz, attempt), questions: studentQuestions(attemptQuestions(quiz, attempt)) },
+    serverTime: new Date(),
+  });
+});
+
+const nextCertificateNo = async () => {
+  const yy = String(new Date().getFullYear()).slice(-2);
+  const counter = await Counter.findOneAndUpdate({ key: `ABQ-${yy}` }, { $inc: { value: 1 } }, { returnDocument: "after", upsert: true });
+  return `ABQ${yy}${String(counter.value).padStart(4, "0")}`;
+};
+
+const submitQuiz = wrap(async (req, res) => {
+  const quiz = await loadPublished(req.params.id);
+  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  const attempt = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
+  if (!attempt) return fail(res, 400, "Press Start to begin the quiz.");
+  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED);
+  if (await expireIfLate(quiz, attempt)) return fail(res, 400, "The time for this quiz is over.");
+
+  // Answers come as { questionId: optionIndex } so a later edit of the quiz cannot shift them.
+  const given = req.body && typeof req.body.answers === "object" && req.body.answers ? req.body.answers : {};
+  let score = 0;
+  const asked = attemptQuestions(quiz, attempt);
+  const answers = asked.map((q) => {
+    const raw = given[q._id.toString()];
+    const pick = raw === undefined || raw === null || raw === "" ? -1 : Number(raw);
+    const choice = Number.isInteger(pick) && pick >= 0 && pick < q.options.length ? pick : -1;
+    if (choice === q.correct) score += Number(q.marks) || 0;
+    return choice;
+  });
+
+  const student = req.student;
+  Object.assign(attempt, {
+    status: "Submitted",
+    answers,
+    score,
+    totalMarks: totalOf(asked),
+    passMark: quiz.passMark,
+    passed: score >= quiz.passMark,
+    quizTitle: quiz.title,
+    quizTitleBn: quiz.titleBn,
+    courseName: quiz.course?.name || "",
+    courseNameBn: quiz.course?.nameBn || "",
+    studentName: student.name,
+    studentNameBn: student.nameBn || "",
+    studentCode: student.studentId,
+    submittedAt: new Date(),
+  });
+  if (attempt.passed) attempt.certificateNo = await nextCertificateNo();
+  await attempt.save();
+  res.json({
+    success: true,
+    result: { _id: attempt._id, score, totalMarks: attempt.totalMarks, passMark: attempt.passMark, passed: attempt.passed, certificateNo: attempt.certificateNo || null },
+  });
+});
+
+// The student's own certificate.
+const studentCertificate = wrap(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 404, "Certificate not found");
+  const a = await QuizAttempt.findOne({ _id: req.params.id, student: req.student._id, passed: true })
+    .select("certificateNo studentName studentNameBn studentCode quizTitle quizTitleBn courseName courseNameBn score totalMarks passMark startedAt submittedAt")
+    .lean();
+  if (!a) return fail(res, 404, "Certificate not found");
+  res.json({ success: true, certificate: a });
+});
+
+module.exports = {
+  listQuizzes, getQuiz, createQuiz, listTemplates, createFromTemplate, updateQuiz, setPublished, deleteQuiz, listAttempts,
+  publicQuizzes, verifyCertificate,
+  studentQuizList, studentQuiz, startQuiz, submitQuiz, studentCertificate,
+};

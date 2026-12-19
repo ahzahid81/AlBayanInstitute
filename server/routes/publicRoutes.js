@@ -9,6 +9,7 @@ const Settings = require("../models/Settings");
 const { getOpenBatches } = require("../controllers/batchController");
 const { submitApplication } = require("../controllers/admissionController");
 const { createOrder, trackOrder, getCatalog } = require("../controllers/orderController");
+const { publicQuizzes, verifyCertificate } = require("../controllers/quizController");
 
 // Real institute counts for the website.
 router.get("/counts", async (req, res) => {
@@ -44,5 +45,7 @@ router.post("/apply", submitApplication);
 router.get("/orders/catalog", getCatalog);
 router.post("/orders", createOrder);
 router.get("/orders/track", trackOrder);
+router.get("/quizzes", publicQuizzes);
+router.get("/certificates/:no", verifyCertificate);
 
 module.exports = router;

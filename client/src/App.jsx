@@ -20,6 +20,10 @@ import StudentLogin from "./pages/student/StudentLogin";
 import StudentRegister from "./pages/student/StudentRegister";
 import StudentPortal from "./pages/student/StudentPortal";
 import CourseVideoPage from "./pages/student/CourseVideoPage";
+import QuizList from "./pages/quiz/QuizList";
+import QuizTake from "./pages/quiz/QuizTake";
+import CertificatePage from "./pages/quiz/CertificatePage";
+import CertificateVerify from "./pages/quiz/CertificateVerify";
 
 // Staff panel
 import DashboardHome from "./pages/DashboardHome";
@@ -61,6 +65,9 @@ import EventForm from "./pages/admin/EventForm";
 import Gallery from "./pages/admin/Gallery";
 import GalleryForm from "./pages/admin/GalleryForm";
 import SystemSettings from "./pages/settings/SystemSettings";
+import Quizzes from "./pages/admin/Quizzes";
+import QuizForm from "./pages/admin/QuizForm";
+import QuizResults from "./pages/admin/QuizResults";
 
 const ADMIN = ["admin"];
 const OFFICE = ["admin", "account-manager"];
@@ -105,6 +112,10 @@ function App() {
         <Route path="/gallery" element={<AllGallery />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id/videos" element={<CourseVideoPage />} />
+        <Route path="/quiz" element={<QuizList />} />
+        <Route path="/quiz/:id" element={<QuizTake />} />
+        <Route path="/certificate/verify/:no" element={<CertificateVerify />} />
+        <Route path="/certificate/:id" element={<CertificatePage />} />
         <Route path="/order" element={<OrderPage />} />
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/login" element={<AuthRedirect><Login /></AuthRedirect>} />
@@ -167,6 +178,10 @@ function App() {
           <Route path="/admin/gallery" element={<Only roles={ADMIN}><Gallery /></Only>} />
           <Route path="/admin/gallery/new" element={<Only roles={ADMIN}><GalleryForm /></Only>} />
           <Route path="/admin/gallery/:id/edit" element={<Only roles={ADMIN}><GalleryForm /></Only>} />
+          <Route path="/admin/quizzes" element={<Only roles={ADMIN}><Quizzes /></Only>} />
+          <Route path="/admin/quizzes/new" element={<Only roles={ADMIN}><QuizForm /></Only>} />
+          <Route path="/admin/quizzes/:id/edit" element={<Only roles={ADMIN}><QuizForm /></Only>} />
+          <Route path="/admin/quizzes/:id/results" element={<Only roles={ADMIN}><QuizResults /></Only>} />
           <Route path="/admin/settings" element={<Only roles={ADMIN}><SystemSettings /></Only>} />
 
           {Object.entries(REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
