@@ -20,6 +20,8 @@ export default function Quizzes() {
   const readyTemplate = ready && (templates.data || []).find((x) => x.key === ready.template);
   const lessonVideos = useFetch(readyTemplate?.lesson && ready?.course ? `/course-videos?course=${ready.course}` : null, { initial: [], deps: [readyTemplate?.lesson, ready?.course] });
   const videoChoices = readyTemplate?.lesson && ready?.course ? lessonVideos.data || [] : [];
+  // The video the quiz goes under: the one picked, or else the video with the lesson's number.
+  const chosenVideo = ready?.video || videoChoices[(readyTemplate?.lesson || 1) - 1]?._id || "";
 
   // Guess the course for a ready-made quiz from the course names.
   const openReady = (key) => {
@@ -33,7 +35,7 @@ export default function Quizzes() {
   const addReady = async () => {
     setAdding(true);
     try {
-      const r = await api.post("/quizzes/from-template", { ...ready, video: ready.video || undefined });
+      const r = await api.post("/quizzes/from-template", { ...ready, video: chosenVideo || undefined });
       setReady(null);
       navigate(`/admin/quizzes/${r.data.quiz._id}/edit`);
     } catch (e) {
@@ -130,8 +132,12 @@ export default function Quizzes() {
             {readyTemplate?.lesson ? (
               <>
                 {ready.course && (
-                  <Field label="Lesson video" hint={`Students see the quiz under this video. If you leave it, lesson ${readyTemplate.lesson} (video number ${readyTemplate.lesson} of the course) is used.`}>
-                    <Select value={ready.video} onChange={(e) => setReady((r) => ({ ...r, video: e.target.value }))} placeholder={`Video ${readyTemplate.lesson} of the course`} options={videoChoices.map((v, i) => ({ value: v._id, label: `Lesson ${i + 1}: ${v.title}` }))} />
+                  <Field label="Video" hint="Students see the quiz under this video. Videos are numbered in the order of the course's Videos page.">
+                    {videoChoices.length ? (
+                      <Select value={chosenVideo} onChange={(e) => setReady((r) => ({ ...r, video: e.target.value }))} options={videoChoices.map((v, i) => ({ value: v._id, label: `Video ${i + 1}: ${v.title}` }))} />
+                    ) : (
+                      <p className="text-sm text-gray-500">{lessonVideos.loading ? "Loading videos…" : "This course has no videos yet."}</p>
+                    )}
                   </Field>
                 )}
                 <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 10 of the {readyTemplate.questionCount} questions, picked at random and in random order, has {readyTemplate.timeLimit || 10} minutes, and can take it only once. It gives no certificate. Check the questions, then publish it to show it under the video.</p>

@@ -80,12 +80,12 @@ export default function QuizForm() {
             <Select value={form.course || ""} onChange={(e) => setForm((f) => ({ ...f, course: e.target.value, video: "" }))} placeholder="No course (general quiz)" options={(courses.data || []).map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
           </Field>
           {form.course && (
-            <Field label="Lesson video" className="sm:col-span-2" hint="Choose a video to make this a lesson quiz: enrolled students see it under that video once published. It uses the lesson format: 10 random MCQs, 1 minute each, 1 point each, one try, no certificate.">
+            <Field label="Video" className="sm:col-span-2" hint="Choose a video to make this a lesson quiz: enrolled students see it under that video once published. It uses the lesson format: 10 random MCQs, 1 minute each, 1 point each, one try, no certificate.">
               <Select value={form.video || ""} onChange={(e) => {
                 const video = e.target.value;
                 // A video quiz uses the lesson quiz format: 10 random MCQs, 1 minute each, one try, 1 point each.
                 setForm((f) => ({ ...f, video, ...(video && !f.video ? { timeLimit: 10, questionsPerAttempt: 10, allowRetake: false, passMark: 0 } : {}) }));
-              }} placeholder="No video (website quiz)" options={(videos.data || []).map((v, i) => ({ value: v._id, label: `Lesson ${i + 1}: ${v.title}` }))} />
+              }} placeholder="No video (website quiz)" options={(videos.data || []).map((v, i) => ({ value: v._id, label: `Video ${i + 1}: ${v.title}` }))} />
             </Field>
           )}
           <Field label="Title (English)" required><Input value={form.title} onChange={set("title")} placeholder="Ramadan Quiz 2027" /></Field>
