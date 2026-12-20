@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Package, ArrowLeft, BadgeCheck, Undo2, Save, Tag, ClipboardList, FileText, Phone, MessageCircle, Trash2 } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { Card, Button, Field, Input, Select, Textarea, Spinner, ErrorBox, Badge, StatusBadge, Modal, useFetch, money, fmtDateTime, errMsg, currentUser } from "../../components/ui";
+import { Card, Button, Field, Input, Select, Textarea, Spinner, ErrorBox, Badge, StatusBadge, Modal, useFetch, money, fmtDateTime, errMsg, currentUser, statusLabel } from "../../components/ui";
 import { ORDER_STATUSES, COURIERS, codOf, PAY_COLOR } from "./orderUtils";
 
 export default function OrderDetail() {
@@ -121,7 +121,7 @@ export default function OrderDetail() {
               {[...(o.history || [])].reverse().map((h, i) => (
                 <li key={i} className="flex gap-3">
                   <span className="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 flex-shrink-0" />
-                  <div><p className="text-sm font-semibold">{h.status}</p><p className="text-xs text-gray-500">{fmtDateTime(h.at)}{h.by?.name ? ` · ${h.by.name}` : ""}</p>{h.note && <p className="text-xs text-gray-600">{h.note}</p>}</div>
+                  <div><p className="text-sm font-semibold">{statusLabel(h.status)}</p><p className="text-xs text-gray-500">{fmtDateTime(h.at)}{h.by?.name ? ` · ${h.by.name}` : ""}</p>{h.note && <p className="text-xs text-gray-600">{h.note}</p>}</div>
                 </li>
               ))}
             </ol>

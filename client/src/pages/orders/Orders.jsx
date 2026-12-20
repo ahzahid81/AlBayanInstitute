@@ -128,7 +128,7 @@ export default function Orders() {
         {bulk && <div className="space-y-3">
           <Field label="New status"><Select value={bulk.status} onChange={(e) => setBulk((b) => ({ ...b, status: e.target.value }))} options={ORDER_STATUSES.filter((s) => !["Cancelled", "Returned"].includes(s))} /></Field>
           <Field label="Courier (optional)"><Select value={bulk.courier} onChange={(e) => setBulk((b) => ({ ...b, courier: e.target.value }))} placeholder="Keep as is" options={COURIERS} /></Field>
-          <p className="text-xs text-gray-500">To cancel an order, open it. Cancelling a paid order also reverses its income.</p>
+          <p className="text-xs text-gray-500">To cancel an order, open it. Canceling a paid order also reverses its income.</p>
         </div>}
       </Modal>
     </div>

@@ -4,7 +4,7 @@ import { FileText, Plus, Pencil, Trash2, ListChecks, PenLine, BarChart3, IdCard,
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { invalidate } from "../../services/resources";
-import { PageHeader, Card, Button, Badge, Modal, Field, Input, Select, Spinner, Empty, ErrorBox, useFetch, fmtDate, errMsg, toInputDate, MONTHS, currentUser, cx } from "../../components/ui";
+import { PageHeader, Card, Button, Badge, Modal, Field, Input, Select, Spinner, Empty, ErrorBox, useFetch, fmtDate, errMsg, toInputDate, MONTHS, currentUser, cx, statusLabel } from "../../components/ui";
 
 const EMPTY = { examName: "", course: "", batches: [], academicSession: String(new Date().getFullYear()), startDate: "", endDate: "", attendanceDays: 1, resultPublishDate: "", requiredFees: [], isActive: true, remarks: "" };
 
@@ -105,7 +105,7 @@ export default function Exams() {
                 <div className="flex flex-wrap gap-2">
                   {(courseObj.batches || []).map((b) => (
                     <button type="button" key={b._id} onClick={() => setEdit((x) => ({ ...x, batches: x.batches.includes(b._id) ? x.batches.filter((y) => y !== b._id) : [...x.batches, b._id] }))}
-                      className={cx("px-3 py-1.5 rounded-xl text-sm border", edit.batches.includes(b._id) ? "bg-indigo-600 text-white border-indigo-600" : "bg-white border-gray-200")}>{b.name} <span className="opacity-60">{b.status}</span></button>
+                      className={cx("px-3 py-1.5 rounded-xl text-sm border", edit.batches.includes(b._id) ? "bg-indigo-600 text-white border-indigo-600" : "bg-white border-gray-200")}>{b.name} <span className="opacity-60">{statusLabel(b.status)}</span></button>
                   ))}
                 </div>
               </Field>

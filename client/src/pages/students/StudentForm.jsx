@@ -134,7 +134,7 @@ export default function StudentForm() {
                 <Field label="Email"><Input type="email" value={form.email} onChange={set("email")} /></Field>
                 <Field label="Date of birth"><Input type="date" value={form.dateOfBirth} onChange={set("dateOfBirth")} /></Field>
                 <Field label="Occupation"><Input value={form.occupation} onChange={set("occupation")} placeholder="Student, job holder, imam..." /></Field>
-                <Field label="Education"><Input value={form.education} onChange={set("education")} placeholder="Alim, HSC, Honours..." /></Field>
+                <Field label="Education"><Input value={form.education} onChange={set("education")} placeholder="Alim, HSC, Honors..." /></Field>
                 <Field label="Blood group"><Select value={form.bloodGroup} onChange={set("bloodGroup")} placeholder="—" options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]} /></Field>
                 <Field label="Admission date"><Input type="date" value={form.admissionDate} onChange={set("admissionDate")} /></Field>
               </div>

@@ -83,7 +83,7 @@ const updateBatch = wrap(async (req, res) => {
 
 const deleteBatch = wrap(async (req, res) => {
   const n = await Enrollment.countDocuments({ batch: req.params.id });
-  if (n > 0) return fail(res, 400, `This batch has ${n} enrollment(s). Mark it Completed or Cancelled instead.`);
+  if (n > 0) return fail(res, 400, `This batch has ${n} enrollment(s). Mark it Completed or Canceled instead.`);
   const batch = await Batch.findByIdAndDelete(req.params.id);
   if (!batch) return fail(res, 404, "Batch not found.");
   res.json({ success: true, message: "Batch deleted." });

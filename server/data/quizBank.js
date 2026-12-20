@@ -58,8 +58,8 @@ const ILM = [
   ["The name of Allah 'Al-Qayyum' means:", "আল্লাহর নাম 'আল-কাইয়ূম'-এর অর্থ:", ["The Self-Subsisting, who sustains all / চিরস্থায়ী, সবকিছুর ধারক", "The Most Forgiving / ক্ষমাশীল", "The Creator / সৃষ্টিকর্তা", "The Judge / বিচারক"], 0],
   ["The Prophet's ﷺ night journey from Makkah to Bayt al-Maqdis is called:", "মক্কা থেকে বাইতুল মাকদিস পর্যন্ত নবী ﷺ-এর রাত্রিকালীন সফরকে বলে:", ["Isra / ইসরা", "Mi'raj / মি'রাজ", "Hijrah / হিজরত", "Ghazwah / গাযওয়া"], 0],
   ["The belief that Muhammad ﷺ is the last prophet is called:", "মুহাম্মাদ ﷺ শেষ নবী, এই আকীদাকে বলে:", ["Khatm an-Nubuwwah / খতমে নবুওয়াত", "Ismah / ইসমত", "Shafa'ah / শাফাআত", "Wahy / ওহী"], 0],
-  ["The bridge over Hell that people will cross on the Day of Judgement is:", "কিয়ামতের দিন জাহান্নামের উপর দিয়ে যে পুল পার হতে হবে:", ["As-Sirat / পুলসিরাত", "Al-Mizan / মীযান", "Al-A'raf / আ'রাফ", "Al-Barzakh / বারযাখ"], 0],
-  ["The Prophet's ﷺ pond (Hawd) on the Day of Judgement is called:", "কিয়ামতের দিন নবী ﷺ-এর হাউযের নাম:", ["Al-Kawthar / কাওসার", "Salsabil / সালসাবীল", "Tasnim / তাসনীম", "Zamzam / যমযম"], 0],
+  ["The bridge over Hell that people will cross on the Day of Judgment is:", "কিয়ামতের দিন জাহান্নামের উপর দিয়ে যে পুল পার হতে হবে:", ["As-Sirat / পুলসিরাত", "Al-Mizan / মীযান", "Al-A'raf / আ'রাফ", "Al-Barzakh / বারযাখ"], 0],
+  ["The Prophet's ﷺ pond (Hawd) on the Day of Judgment is called:", "কিয়ামতের দিন নবী ﷺ-এর হাউযের নাম:", ["Al-Kawthar / কাওসার", "Salsabil / সালসাবীল", "Tasnim / তাসনীম", "Zamzam / যমযম"], 0],
   ["Which book on aqidah is attributed to Imam Abu Hanifa?", "আকীদা বিষয়ে কোন কিতাবটি ইমাম আবু হানীফা (রহ.)-এর দিকে সম্পৃক্ত?", ["Al-Fiqh al-Akbar / আল-ফিকহুল আকবার", "Kitab at-Tawhid / কিতাবুত তাওহীদ", "Al-Ibanah / আল-ইবানা", "Al-Aqidah al-Wasitiyyah / আল-আকীদা আল-ওয়াসিতিয়্যা"], 0],
 
   // More Fiqh (Hanafi)
@@ -75,7 +75,7 @@ const ILM = [
   // More Hadith
   ["Who compiled 'Riyad as-Salihin'?", "'রিয়াদুস সালিহীন' কে সংকলন করেছেন?", ["Imam an-Nawawi", "Imam al-Bukhari", "Ibn Hajar al-Asqalani", "Imam at-Tirmidhi"], 0],
   ["A hadith with one narrator missing in the middle of its chain is called:", "সনদের মাঝখান থেকে একজন বর্ণনাকারী বাদ পড়লে সেই হাদীসকে বলে:", ["Munqati' / মুনকাতি", "Mu'dal / মু'দাল", "Mawquf / মাওকূফ", "Musnad / মুসনাদ"], 0],
-  ["Complete the hadith: 'The best of you are those who learn the Quran and ...'", "হাদীসটি পূর্ণ করুন: 'তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং ...'", ["Teach it / অন্যকে শেখায়", "Memorise it / মুখস্থ করে", "Recite it at night / রাতে তিলাওয়াত করে", "Write it / লেখে"], 0],
+  ["Complete the hadith: 'The best of you are those who learn the Quran and ...'", "হাদীসটি পূর্ণ করুন: 'তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং ...'", ["Teach it / অন্যকে শেখায়", "Memorize it / মুখস্থ করে", "Recite it at night / রাতে তিলাওয়াত করে", "Write it / লেখে"], 0],
   ["About how many hadiths are in 'Al-Arba'in an-Nawawiyyah'?", "'আল-আরবাঈন আন-নাবাবিয়্যা'-তে প্রায় কয়টি হাদীস আছে?", ["42 / ৪২টি", "40 exactly / ঠিক ৪০টি", "100 / ১০০টি", "30 / ৩০টি"], 0],
   ["Which famous scholar is called 'Amir al-Mu'minin fil-Hadith' (leader of the believers in hadith)?", "কোন প্রসিদ্ধ আলেমকে 'আমীরুল মুমিনীন ফিল হাদীস' বলা হয়?", ["Imam al-Bukhari", "Imam Abu Hanifa", "Imam at-Tabari", "Imam al-Ghazali"], 0],
 

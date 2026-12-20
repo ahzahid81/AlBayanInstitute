@@ -179,7 +179,7 @@ const refundOrder = wrap(async (req, res) => {
   if (order.paymentStatus === "Verified") order.paymentStatus = "Refunded";
   applyStatus(order, req.body.status === "Returned" ? "Returned" : "Cancelled", req.body.note || "Refunded", req.user?._id);
   await order.save();
-  res.json({ success: true, message: "Order cancelled and income reversed.", order });
+  res.json({ success: true, message: "Order canceled and income reversed.", order });
 });
 
 const deleteOrder = wrap(async (req, res) => {

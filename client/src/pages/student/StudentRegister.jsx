@@ -167,7 +167,7 @@ export default function StudentRegister() {
                   <Field label={<Bi en="Email" bn="ইমেইল" />}><Input type="email" value={form.email} onChange={set("email")} /></Field>
                   <Field label={<Bi en="Date of birth" bn="জন্ম তারিখ" />}><Input type="date" value={form.dateOfBirth} onChange={set("dateOfBirth")} /></Field>
                   <Field label={<Bi en="Occupation" bn="পেশা" />}><Input value={form.occupation} onChange={set("occupation")} placeholder="Student, job holder, imam... / ছাত্র, চাকরিজীবী, ইমাম..." /></Field>
-                  <Field label={<Bi en="Education" bn="শিক্ষাগত যোগ্যতা" />}><Input value={form.education} onChange={set("education")} placeholder="Alim, HSC, Honours... / আলিম, এইচএসসি, অনার্স..." /></Field>
+                  <Field label={<Bi en="Education" bn="শিক্ষাগত যোগ্যতা" />}><Input value={form.education} onChange={set("education")} placeholder="Alim, HSC, Honors... / আলিম, এইচএসসি, অনার্স..." /></Field>
                   <Field label={<Bi en="Blood group" bn="রক্তের গ্রুপ" />}><Select value={form.bloodGroup} onChange={set("bloodGroup")} placeholder="—" options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]} /></Field>
                 </div>
               </div>

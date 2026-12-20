@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Package, Search, CheckCircle2, Circle, Truck, XCircle, Phone } from "lucide-react";
 import api from "../../services/api";
 import SEO from "../../components/SEO";
+import { statusLabel } from "../../components/ui";
 
 const STEPS = [
   { key: "New", bn: "অর্ডার গ্রহণ", en: "Order received" },
@@ -85,7 +86,7 @@ export default function TrackOrder() {
             </div>
 
             {stopped ? (
-              <div className="mt-6 flex items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-red-800"><XCircle className="w-6 h-6" /><b>{order.status === "Cancelled" ? (en ? "This order was cancelled." : "অর্ডারটি বাতিল হয়েছে।") : (en ? "This order was returned." : "অর্ডারটি ফেরত এসেছে।")}</b></div>
+              <div className="mt-6 flex items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-red-800"><XCircle className="w-6 h-6" /><b>{order.status === "Cancelled" ? (en ? "This order was canceled." : "অর্ডারটি বাতিল হয়েছে।") : (en ? "This order was returned." : "অর্ডারটি ফেরত এসেছে।")}</b></div>
             ) : (
               <ol className="mt-6 grid grid-cols-5 gap-1">
                 {STEPS.map((s, i) => {
@@ -112,7 +113,7 @@ export default function TrackOrder() {
             {order.history?.length > 0 && (
               <div className="mt-6">
                 <p className="font-bold mb-2">{en ? "Updates" : "আপডেট"}</p>
-                <ul className="space-y-2 text-sm">{[...order.history].reverse().map((h, i) => <li key={i} className="flex gap-3"><span className="text-gray-400 whitespace-nowrap">{fmt(h.at || h.date)}</span><span><b>{h.status}</b>{h.note ? ` · ${h.note}` : ""}</span></li>)}</ul>
+                <ul className="space-y-2 text-sm">{[...order.history].reverse().map((h, i) => <li key={i} className="flex gap-3"><span className="text-gray-400 whitespace-nowrap">{fmt(h.at || h.date)}</span><span><b>{statusLabel(h.status)}</b>{h.note ? ` · ${h.note}` : ""}</span></li>)}</ul>
               </div>
             )}
           </section>

@@ -161,7 +161,7 @@ export default function CoursesPage() {
         <div className="mt-20 relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-800 to-indigo-950 px-8 py-12 sm:px-14 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl shadow-indigo-950/30">
           <div className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-amber-400/20 blur-3xl" />
           <div className="relative text-center md:text-left">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Ready to enrol?</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Ready to enroll?</h2>
             <p className="text-indigo-100/80 mt-2 text-sm sm:text-base">
               Contact us for admission, class times or any question about a course.
             </p>

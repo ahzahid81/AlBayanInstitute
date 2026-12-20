@@ -23,7 +23,7 @@ export default function PaymentHistory() {
   const cancel = async (p) => {
     const reason = window.prompt(`Cancel receipt ${p.receiptNo}? The fees become due again. Reason:`);
     if (reason === null) return;
-    try { await api.patch(`/payments/${p._id}/cancel`, { reason }); setToast({ message: "Receipt cancelled", type: "success" }); reload(); } catch (e) { setToast({ message: errMsg(e), type: "error" }); }
+    try { await api.patch(`/payments/${p._id}/cancel`, { reason }); setToast({ message: "Receipt canceled", type: "success" }); reload(); } catch (e) { setToast({ message: errMsg(e), type: "error" }); }
   };
 
   const exportCsv = () => {
@@ -45,7 +45,7 @@ export default function PaymentHistory() {
         <div className="grid lg:grid-cols-4 gap-3">
           <div className="lg:col-span-2"><CourseBatchFilter course={f.course} batch={f.batch} courses={courses} batches={batches} onChange={set} /></div>
           <Select value={f.paymentMethod} onChange={(e) => set({ paymentMethod: e.target.value })} placeholder="Any method" options={settings.data?.paymentMethods || []} />
-          <Select value={f.status} onChange={(e) => set({ status: e.target.value })} placeholder="Valid receipts" options={[{ value: "Cancelled", label: "Cancelled receipts" }]} />
+          <Select value={f.status} onChange={(e) => set({ status: e.target.value })} placeholder="Valid receipts" options={[{ value: "Cancelled", label: "Canceled receipts" }]} />
           <Input type="date" value={f.from} onChange={(e) => set({ from: e.target.value })} />
           <Input type="date" value={f.to} onChange={(e) => set({ to: e.target.value })} />
           <div className="relative lg:col-span-2">

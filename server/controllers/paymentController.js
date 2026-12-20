@@ -239,7 +239,7 @@ const getAllPayments = wrap(async (req, res) => {
 const updatePayment = wrap(async (req, res) => {
   const payment = await Payment.findById(req.params.paymentId);
   if (!payment) return fail(res, 404, "Receipt not found.");
-  if (payment.isVoided) return fail(res, 400, "Cannot edit a cancelled receipt.");
+  if (payment.isVoided) return fail(res, 400, "Cannot edit a canceled receipt.");
   ["paymentMethod", "senderNumber", "transactionId", "bankName", "bankBranch", "chequeNo", "referenceNo", "manualReceiptNo", "remarks", "receivedBy", "receiveDate"]
     .forEach((k) => { if (req.body[k] !== undefined) payment[k] = req.body[k]; });
   await payment.save();
@@ -249,7 +249,7 @@ const updatePayment = wrap(async (req, res) => {
 const cancelPayment = wrap(async (req, res) => {
   const payment = await Payment.findById(req.params.paymentId);
   if (!payment) return fail(res, 404, "Receipt not found.");
-  if (payment.isVoided) return fail(res, 400, "Receipt already cancelled.");
+  if (payment.isVoided) return fail(res, 400, "Receipt already canceled.");
   const reason = req.body.reason || "";
   const actorId = req.user?._id || payment.receivedBy || (await Teacher.findOne({ role: "admin" }).select("_id").lean())?._id;
 
@@ -272,7 +272,7 @@ const cancelPayment = wrap(async (req, res) => {
       }
     }
   });
-  res.json({ success: true, message: "Receipt cancelled successfully." });
+  res.json({ success: true, message: "Receipt canceled successfully." });
 });
 
 // =====================================================

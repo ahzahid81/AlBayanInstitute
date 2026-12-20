@@ -14,7 +14,7 @@ function ReceiptCopy({ data, copy }) {
   const { payment: p, items, student, institute } = data;
   return (
     <div className="receipt-copy bg-white border border-gray-300 rounded-xl p-6 text-[13px] text-gray-800 relative overflow-hidden">
-      {p.isVoided && <div className="absolute inset-0 flex items-center justify-center pointer-events-none"><span className="text-6xl font-black text-red-500/20 -rotate-12">CANCELLED</span></div>}
+      {p.isVoided && <div className="absolute inset-0 flex items-center justify-center pointer-events-none"><span className="text-6xl font-black text-red-500/20 -rotate-12">CANCELED</span></div>}
       <div className="flex items-start justify-between gap-4 border-b-2 border-indigo-700 pb-3">
         <div className="flex items-center gap-3">
           <img src="/AlBayanLogo.png" alt="" className="w-14 h-14 object-contain" />

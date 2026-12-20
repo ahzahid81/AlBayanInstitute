@@ -114,7 +114,7 @@ export function Select({ options = [], placeholder, className = "", ...p }) {
   return (
     <select {...p} className={cx(INPUT, "pr-8", className)}>
       {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {options.map((o) => (typeof o === "string" ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>))}
+      {options.map((o) => (typeof o === "string" ? <option key={o} value={o}>{statusLabel(o)}</option> : <option key={o.value} value={o.value}>{o.label}</option>))}
     </select>
   );
 }
@@ -137,7 +137,9 @@ const STATUS_COLOR = {
   Upcoming: "blue", New: "blue", Approved: "indigo", Confirmed: "indigo", Packed: "purple", Shipped: "indigo", Contacted: "amber", Partial: "amber", Late: "amber", Leave: "amber", Suspended: "amber", Unverified: "amber",
   Inactive: "gray", Archived: "gray", Alumni: "purple", Due: "red", Dropped: "red", Cancelled: "red", Rejected: "red", Returned: "red", Absent: "red", Fail: "red", Refunded: "gray", Waived: "gray",
 };
-export const StatusBadge = ({ status }) => <Badge color={STATUS_COLOR[status] || "gray"}>{status}</Badge>;
+// Display-only American spelling for stored status values (the stored value stays "Cancelled").
+export const statusLabel = (s) => (s === "Cancelled" ? "Canceled" : s);
+export const StatusBadge = ({ status }) => <Badge color={STATUS_COLOR[status] || "gray"}>{statusLabel(status)}</Badge>;
 
 export function Spinner({ label = "Loading..." }) {
   return (

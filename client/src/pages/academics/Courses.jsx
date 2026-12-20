@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, Library, Layers, Users, Eye, EyeOff, Clock, Video } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { PageHeader, Button, Badge, StatusBadge, Spinner, Empty, ErrorBox, useFetch, fileUrl, errMsg, Tabs, money } from "../../components/ui";
+import { PageHeader, Button, Badge, StatusBadge, statusLabel, Spinner, Empty, ErrorBox, useFetch, fileUrl, errMsg, Tabs, money } from "../../components/ui";
 import { priceSuffix } from "../../lib/courseOptions";
 
 export default function Courses() {
@@ -82,7 +82,7 @@ export default function Courses() {
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {running.slice(0, 4).map((b) => (
                         <Link key={b._id} to={`/academics/batches/${b._id}`} className="text-xs px-2 py-1 rounded-lg bg-gray-50 border border-gray-200 hover:border-indigo-300">
-                          {b.name} <span className="text-gray-400">· {b.status}</span>
+                          {b.name} <span className="text-gray-400">· {statusLabel(b.status)}</span>
                         </Link>
                       ))}
                     </div>
