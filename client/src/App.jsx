@@ -64,6 +64,7 @@ import SystemSettings from "./pages/settings/SystemSettings";
 import Quizzes from "./pages/admin/Quizzes";
 import QuizForm from "./pages/admin/QuizForm";
 import QuizResults from "./pages/admin/QuizResults";
+import QuizPoints from "./pages/admin/QuizPoints";
 
 const ADMIN = ["admin"];
 const OFFICE = ["admin", "account-manager"];
@@ -174,6 +175,7 @@ function App() {
           <Route path="/admin/quizzes/new" element={<Only roles={ADMIN}><QuizForm /></Only>} />
           <Route path="/admin/quizzes/:id/edit" element={<Only roles={ADMIN}><QuizForm /></Only>} />
           <Route path="/admin/quizzes/:id/results" element={<Only roles={ADMIN}><QuizResults /></Only>} />
+          <Route path="/admin/quiz-points" element={<Only roles={ADMIN}><QuizPoints /></Only>} />
           <Route path="/admin/settings" element={<Only roles={ADMIN}><SystemSettings /></Only>} />
 
           {Object.entries(REDIRECTS).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}

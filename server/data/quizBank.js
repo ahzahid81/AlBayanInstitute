@@ -254,6 +254,16 @@ const ILM_LESSON_1 = [
   ["The hadith «لا ضرر ولا ضرار» is the basis of which principle?", "«لا ضرر ولا ضرار» হাদিসটি কোন মূলনীতির ভিত্তি?", ["Removing harm / ক্ষতি দূরীকরণের মূলনীতি", "Intention / নিয়তের মূলনীতি", "Avoiding doubtful matters / সন্দেহযুক্ত বিষয় পরিহারের মূলনীতি", "Sincere advice (nasihah) / নসিহতের মূলনীতি"], 0],
   ["What does «الدين النصيحة» mean?", "«الدين النصيحة» এর অর্থ কী?", ["The religion is sincerity and sincere advice / দ্বীন হলো কল্যাণকামিতা ও আন্তরিক উপদেশ", "The religion is only worship / দ্বীন হলো শুধু ইবাদত", "The religion is gaining knowledge / দ্বীন হলো জ্ঞান অর্জন", "The religion is easy / দ্বীন হলো সহজ"], 0],
   ["Who wrote 'Jami' al-Ulum wal-Hikam', a famous commentary on this book?", "এই গ্রন্থের প্রসিদ্ধ ব্যাখ্যাগ্রন্থ 'জামিউল উলূম ওয়াল হিকাম' কে লিখেছেন?", ["Hafiz Ibn Rajab al-Hanbali / হাফিজ ইবনু রজব আল-হাম্বলী (রহ.)", "Imam Ibn Daqiq al-Eid / ইমাম ইবনু দাকীকুল ঈদ (রহ.)", "Shaykh Salih Al ash-Shaykh / শায়খ সালিহ আল-শাইখ", "Imam an-Nawawi himself / ইমাম নববী (রহ.) নিজে"], 0],
+  ["What does «لِيُبَلِّغِ الشَّاهِدُ مِنْكُمُ الْغَائِبَ» mean?", "«لِيُبَلِّغِ الشَّاهِدُ مِنْكُمُ الْغَائِبَ» এর অর্থ কী?", ["Those of you present should convey it to those absent / তোমাদের মধ্যে যারা উপস্থিত, তারা যেন অনুপস্থিতদের কাছে পৌঁছে দেয়", "Those present should keep it to themselves / উপস্থিতরা যেন নিজেদের মধ্যেই রাখে", "Those absent should come and listen / অনুপস্থিতরা যেন এসে শোনে", "Only scholars should convey it / শুধু আলেমরাই যেন পৌঁছে দেন"], 0],
+  ["In «نَضَّرَ اللَّهُ امْرَأً ...», for whom does the Prophet ﷺ pray?", "«نَضَّرَ اللَّهُ امْرَأً ...» হাদিসে রাসূলুল্লাহ ﷺ কার জন্য দোয়া করেছেন?", ["One who hears his words, preserves them and passes them on as he heard them / যে তাঁর কথা শুনে সংরক্ষণ করে এবং যেভাবে শুনেছে সেভাবে অন্যের কাছে পৌঁছে দেয়", "One who writes many books / যে অনেক গ্রন্থ লেখে", "One who travels for trade / যে ব্যবসার জন্য সফর করে", "One who fasts often / যে বেশি বেশি রোজা রাখে"], 0],
+  ["Which hadith does the lesson give as an example of Jawami' al-Kalim?", "জাওয়ামিউল কালিমের উদাহরণ হিসেবে পাঠে কোন হাদিসটি উল্লেখ করা হয়েছে?", ["«إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ» (Actions are by intentions / সকল কাজ নিয়তের ওপর নির্ভরশীল)", "«الطُّهُورُ شَطْرُ الْإِيمَانِ» (Purity is half of faith / পবিত্রতা ঈমানের অর্ধেক)", "«الْحَيَاءُ مِنَ الْإِيمَانِ» (Modesty is part of faith / লজ্জা ঈমানের অংশ)", "«الْمُسْلِمُ أَخُو الْمُسْلِمِ» (A Muslim is a Muslim's brother / মুসলিম মুসলিমের ভাই)"], 0],
+  ["What does «إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ» mean?", "«إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ» এর অর্থ কী?", ["Surely all actions depend on intentions / নিশ্চয়ই সকল কাজ নিয়তের ওপর নির্ভরশীল", "Actions are judged by their results / কাজের বিচার হয় ফলাফল দিয়ে", "Intention is not needed for worship / ইবাদতে নিয়তের প্রয়োজন নেই", "Only big deeds count / শুধু বড় কাজই গণ্য হয়"], 0],
+  ["The famous hadith of Jibril (AS) covers the basics of what?", "জিবরাইল (আ.)-এর বিখ্যাত হাদিসে কোন মৌলিক বিষয়গুলো আলোচিত হয়েছে?", ["Islam, Iman and Ihsan / ইসলাম, ঈমান ও ইহসান", "Salah, zakat and trade / সালাত, যাকাত ও ব্যবসা", "History of the prophets / নবীদের ইতিহাস", "Rules of Arabic grammar / আরবি ব্যাকরণের নিয়ম"], 0],
+  ["According to «فمن اتقى الشبهات فقد استبرأ لدينه وعرضه», what does one who avoids doubtful matters protect?", "«فمن اتقى الشبهات فقد استبرأ لدينه وعرضه» অনুযায়ী সন্দেহযুক্ত বিষয় থেকে বেঁচে থাকা ব্যক্তি কী নিরাপদ রাখে?", ["His religion and his honor / নিজের দ্বীন ও সম্মান", "His wealth and his house / নিজের সম্পদ ও ঘর", "His health only / শুধু নিজের স্বাস্থ্য", "His family's lineage / পরিবারের বংশ"], 0],
+  ["Which of these is NOT one of the topics the book covers?", "নিচের কোনটি গ্রন্থে আলোচিত বিষয়গুলোর মধ্যে নেই?", ["Rules of Arabic grammar / আরবি ব্যাকরণের নিয়ম", "Aqidah and tawhid / আকিদা ও তাওহিদ", "Halal and haram / হালাল ও হারাম", "Mutual rights of Muslims / মুসলমানদের পারস্পরিক অধিকার"], 0],
+  ["Why is the book especially useful for new students?", "গ্রন্থটি নতুন শিক্ষার্থীদের জন্য বিশেষভাবে উপযোগী কেন?", ["Its hadiths are short yet rich in meaning, so easy to memorize and understand / এর হাদিসগুলো সংক্ষিপ্ত অথচ অর্থে সমৃদ্ধ, তাই মুখস্থ ও অনুধাবন সহজ", "It has no Arabic text / এতে কোনো আরবি পাঠ নেই", "It is only about stories / এতে শুধু গল্প আছে", "It was written for children only / এটি শুধু শিশুদের জন্য লেখা"], 0],
+  ["What was another of Imam an-Nawawi's aims in writing the book?", "গ্রন্থটি রচনায় ইমাম নববী (রহ.)-এর আরেকটি উদ্দেশ্য কী ছিল?", ["To follow the earlier hadith scholars who compiled forty hadiths / পূর্ববর্তী হাদিসবিশারদ আলেমদের অনুসরণ করা, যাঁরা চল্লিশ হাদিস সংকলন করেছেন", "To start a new madhhab / একটি নতুন মাজহাব শুরু করা", "To answer a ruler's question / একজন শাসকের প্রশ্নের উত্তর দেওয়া", "To write a book of poetry / একটি কাব্যগ্রন্থ লেখা"], 0],
+  ["Which of these is a benefit a student gains from studying the book?", "এই গ্রন্থ অধ্যয়নের মাধ্যমে একজন শিক্ষার্থী নিচের কোন উপকারটি লাভ করে?", ["Bringing knowledge and action together / ইলম ও আমলের মধ্যে সমন্বয় সাধন", "Learning to write poetry / কবিতা লেখা শেখা", "Mastering mathematics / গণিতে দক্ষতা অর্জন", "Learning world history / বিশ্বের ইতিহাস জানা"], 0],
 ];
 
 const ILM_LESSON_2 = [
@@ -267,7 +277,47 @@ const ILM_LESSON_2 = [
   ["How do those who make ta'wil explain (استوى على العرش)?", "তাওয়ীলকারীরা (استوى على العرش) এর অর্থ কী বলেন?", ["He established control over the Throne (استولى) / আরশের উপর কর্তৃত্ব প্রতিষ্ঠা করেছেন (استولى)", "He created the Throne / আরশ সৃষ্টি করেছেন", "He came down from the Throne / আরশ থেকে নেমে এসেছেন", "He is beneath the Throne / আরশের নিচে আছেন"], 0],
   ["Which verse does the Shaykh mention, hoping it applies to Imam an-Nawawi's mistakes?", "ইমাম নববী (রহ.)-এর ভুলগুলোর ব্যাপারে শায়খ কোন আয়াতটি উল্লেখ করে আশা প্রকাশ করেছেন?", ["إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ (Good deeds remove bad deeds / নিশ্চয়ই সৎকর্মসমূহ অসৎকর্মগুলোকে দূর করে দেয়, সূরা হূদ ১১:১১৪)", "إِنَّ مَعَ الْعُسْرِ يُسْرًا (With hardship comes ease / নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে)", "وَقُل رَّبِّ زِدْنِي عِلْمًا (My Lord, increase me in knowledge / হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন)", "إِنَّمَا يَخْشَى اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ (Only the knowledgeable truly fear Allah / আল্লাহর বান্দাদের মধ্যে আলেমরাই তাঁকে ভয় করে)"], 0],
   ["How is Al-Arba'in an-Nawawiyyah different from 'Umdat al-Ahkam?", "উমদাতুল আহকাম থেকে আল-আরবাঈন আন-নববিয়্যাহ কীভাবে আলাদা?", ["'Umdat al-Ahkam is mainly fiqh chapters; the Arba'in covers many topics and chapters / উমদাতুল আহকাম মূলত ফিকহের অধ্যায়ের হাদিস, আর আরবাঈন বিভিন্ন বিষয় ও অধ্যায়ের হাদিস নিয়ে সংকলিত", "The Arba'in has only fiqh hadiths / আরবাঈনে শুধু ফিকহের হাদিস আছে", "The two books are exactly the same / দুটি গ্রন্থ হুবহু একই", "'Umdat al-Ahkam has no hadiths / উমদাতুল আহকামে কোনো হাদিস নেই"], 0],
+  ["How does the Shaykh describe Imam an-Nawawi as a scholar?", "শায়খ ইমাম নববী (রহ.)-কে আলেম হিসেবে কীভাবে বর্ণনা করেছেন?", ["A mujtahid, who is sometimes right and sometimes wrong / একজন মুজতাহিদ, যিনি কখনো সঠিক করেন, কখনো ভুল", "A narrator with no knowledge of fiqh / ফিকহের জ্ঞানহীন একজন বর্ণনাকারী", "A poet / একজন কবি", "A ruler / একজন শাসক"], 0],
+  ["Did those who made ta'wil deny the word 'istiwa' itself?", "তাওয়ীলকারীরা কি মূল শব্দ 'ইস্তিওয়া' অস্বীকার করেন?", ["No, they did not deny the word itself / না, তারা মূল শব্দটি অস্বীকার করেন না", "Yes, they denied it completely / হ্যাঁ, তারা সম্পূর্ণ অস্বীকার করেন", "They removed it from the Quran / তারা এটি কুরআন থেকে বাদ দেন", "They never discussed it / তারা কখনো এ নিয়ে আলোচনা করেননি"], 0],
+  ["If someone's ta'wil has an acceptable basis in the Arabic language, what is the ruling?", "কারও তাওয়ীলের যদি আরবি ভাষায় গ্রহণযোগ্য ভিত্তি থাকে, তাহলে তার বিধান কী?", ["He does not become a kafir / সে কাফির হবে না", "He becomes a kafir / সে কাফির হবে", "He must leave Islam's scholars / তাকে আলেমদের থেকে দূরে থাকতে হবে", "His prayer is not valid / তার নামাজ শুদ্ধ নয়"], 0],
+  ["What does the Shaykh testify about Imam an-Nawawi?", "শায়খ ইমাম নববী (রহ.) সম্পর্কে কী সাক্ষ্য দিয়েছেন?", ["He was a good, righteous man and a mujtahid / তিনি একজন সৎ ও নেককার ব্যক্তি এবং একজন মুজতাহিদ ছিলেন", "He was a weak narrator / তিনি একজন দুর্বল বর্ণনাকারী ছিলেন", "He never made a mistake / তিনি কখনো ভুল করেননি", "He wrote only one book / তিনি মাত্র একটি গ্রন্থ লিখেছেন"], 0],
+  ["How does the Shaykh weigh Imam an-Nawawi's mistakes?", "শায়খ ইমাম নববী (রহ.)-এর ভুলগুলোকে কীভাবে মূল্যায়ন করেছেন?", ["They are small next to his countless virtues and services / তাঁর অসংখ্য মর্যাদা, গুণাবলি ও উপকারিতার তুলনায় এগুলো নগণ্য", "They cancel all his work / এগুলো তাঁর সব কাজ নষ্ট করে দেয়", "His books should not be read / তাঁর গ্রন্থ পড়া উচিত নয়", "They were deliberate / এগুলো ইচ্ছাকৃত ছিল"], 0],
+  ["According to the Shaykh, which is among Imam an-Nawawi's best books?", "শায়খের মতে, ইমাম নববী (রহ.)-এর সর্বোত্তম গ্রন্থগুলোর অন্যতম কোনটি?", ["Al-Arba'in an-Nawawiyyah / আল-আরবাঈন আন-নববিয়্যাহ", "'Umdat al-Ahkam / উমদাতুল আহকাম", "Jami' al-Ulum wal-Hikam / জামিউল উলূম ওয়াল হিকাম", "Al-Aqidah at-Tahawiyyah / আল-আকীদা আত-তাহাবিয়্যা"], 0],
+  ["What should a student of knowledge do with these forty hadiths?", "একজন তালিবুল ইলমের এই চল্লিশটি হাদিসের ব্যাপারে কী করা উচিত?", ["Memorize them / মুখস্থ করা", "Read them only once / মাত্র একবার পড়া", "Leave them for scholars / আলেমদের জন্য রেখে দেওয়া", "Read only their translation / শুধু অনুবাদ পড়া"], 0],
+  ["From which work of the Shaykh is the first part of the biography summarized?", "জীবনীর প্রথম অংশটি শায়খের কোন গ্রন্থ থেকে সংক্ষেপ করা হয়েছে?", ["Majmu' Fatawa wa Rasa'il / মাজমূউ ফাতাওয়া ওয়া রাসায়িল", "Riyad as-Salihin / রিয়াদুস সালিহীন", "Sahih al-Bukhari / সহীহ বুখারী", "Tahdhib al-Asma' wal-Lughat / তাহযীবুল আসমা ওয়াল লুগাত"], 0],
+  ["In which fields did Imam an-Nawawi write books?", "ইমাম নববী (রহ.) কোন কোন শাস্ত্রে গ্রন্থ রচনা করেছেন?", ["Hadith, the sciences of hadith, and language / হাদিস, হাদিসের বিভিন্ন শাস্ত্র ও ভাষাবিজ্ঞান", "Medicine only / শুধু চিকিৎসাশাস্ত্র", "Astronomy only / শুধু জ্যোতির্বিদ্যা", "He wrote no books / তিনি কোনো গ্রন্থ লেখেননি"], 0],
+  ["Among Shafi'i scholars, Imam an-Nawawi was one of the most devoted to what?", "শাফেয়ি আলেমদের মধ্যে ইমাম নববী (রহ.) কোন কাজের প্রতি অত্যন্ত আগ্রহী ছিলেন?", ["Writing books / রচনাকর্ম (গ্রন্থ রচনা)", "Trade / ব্যবসা", "Politics / রাজনীতি", "Travel for sightseeing / ভ্রমণ"], 0],
 ];
+
+// Lesson 3: Hadith 1, «إنما الأعمال بالنيات», from the lesson notes "প্রথম হাদিস".
+const ILM_LESSON_3 = [
+  ["Who narrated the hadith «إنما الأعمال بالنيات» from the Prophet ﷺ?", "«إنما الأعمال بالنيات» হাদিসটি রাসূলুল্লাহ ﷺ থেকে কে বর্ণনা করেছেন?", ["Amir al-Mu'minin Abu Hafs Umar ibn al-Khattab (RA) / আমিরুল মুমিনীন আবু হাফস উমর ইবনুল খাত্তাব (রা.)", "Abu Hurairah (RA) / আবু হুরায়রা (রা.)", "Aisha (RA) / আয়েশা (রা.)", "Abdullah ibn Abbas (RA) / আবদুল্লাহ ইবনু আব্বাস (রা.)"], 0],
+  ["Who appointed Umar (RA) as the next caliph?", "উমর (রা.)-কে পরবর্তী খলিফা হিসেবে কে মনোনীত করেছিলেন?", ["Abu Bakr as-Siddiq (RA) / আবু বকর সিদ্দীক (রা.)", "Uthman (RA) / উসমান (রা.)", "Ali (RA) / আলী (রা.)", "The people of Makkah / মক্কার লোকেরা"], 0],
+  ["What does Umar's word «سَمِعْتُ» (I heard) show?", "উমর (রা.)-এর «سَمِعْتُ» (আমি শুনেছি) কথাটি কী প্রমাণ করে?", ["He heard it directly from the Prophet ﷺ, with no one in between / তিনি কোনো মধ্যস্থতাকারী ছাড়া সরাসরি রাসূলুল্লাহ ﷺ থেকে শুনেছেন", "He read it in a book / তিনি এটি একটি বইয়ে পড়েছেন", "He heard it from another companion / তিনি অন্য একজন সাহাবি থেকে শুনেছেন", "He heard it in a dream / তিনি স্বপ্নে শুনেছেন"], 0],
+  ["Among the companions, who narrated this hadith from the Prophet ﷺ?", "সাহাবিদের মধ্যে কে এই হাদিসটি রাসূলুল্লাহ ﷺ থেকে বর্ণনা করেছেন?", ["Only Umar (RA) / কেবল উমর (রা.)", "Many companions / অনেক সাহাবি", "Only the four caliphs / শুধু চার খলিফা", "Only the Prophet's wives / শুধু রাসূলুল্লাহ ﷺ-এর স্ত্রীগণ"], 0],
+  ["What does the word «إِنَّمَا» do in «إنما الأعمال بالنيات»?", "«إنما الأعمال بالنيات» বাক্যে «إِنَّمَا» শব্দটি কী বোঝায়?", ["Restriction (hasr) / হাসর বা সীমাবদ্ধতা", "A question / প্রশ্ন", "A command / আদেশ", "Doubt / সন্দেহ"], 0],
+  ["What does «الأعمال» (deeds) include in this hadith?", "এই হাদিসে «الأعمال» (আমল) বলতে কী বোঝায়?", ["Deeds of the heart, the tongue and the limbs / অন্তরের আমল, মুখের আমল ও অঙ্গপ্রত্যঙ্গের আমল সবই", "Only salah / শুধু সালাত", "Only deeds of the limbs / শুধু অঙ্গপ্রত্যঙ্গের আমল", "Only worldly work / শুধু দুনিয়াবি কাজ"], 0],
+  ["Which of these is a deed of the heart (أعمال القلوب)?", "নিচের কোনটি অন্তরের আমল (أعمال القلوب)?", ["Ikhlas (sincerity) / ইখলাস", "Salah / সালাত", "Charity (sadaqah) / সদকা", "Reciting the Quran / কুরআন তিলাওয়াত"], 0],
+  ["What is the literal meaning of niyyah (النية)?", "নিয়ত (النية)-এর আভিধানিক অর্থ কী?", ["Aim or intention (القصد) / উদ্দেশ্য (قصد)", "Speech / কথা", "Action / কাজ", "Knowledge / জ্ঞান"], 0],
+  ["Where is the place of the niyyah?", "নিয়তের স্থান কোথায়?", ["The heart / অন্তর", "The tongue / মুখ (জিহ্বা)", "The hands / হাত", "The mind only when speaking / শুধু কথা বলার সময় মস্তিষ্ক"], 0],
+  ["Do «إنما الأعمال بالنيات» and «وإنما لكل امرئ ما نوى» mean the same? What is the correct view?", "«إنما الأعمال بالنيات» এবং «وإنما لكل امرئ ما نوى» বাক্য দুটির অর্থ কি এক? সঠিক মত কোনটি?", ["Different: the first is about the deed, the second about whom it is done for / আলাদা: প্রথমটি আমল সম্পর্কে, দ্বিতীয়টি কার উদ্দেশ্যে আমল করা হয়েছে সে সম্পর্কে", "Exactly the same; the second only repeats the first / হুবহু এক; দ্বিতীয়টি শুধু প্রথমটির পুনরাবৃত্তি", "The second cancels the first / দ্বিতীয়টি প্রথমটিকে রহিত করেছে", "Neither is about intention / কোনোটিই নিয়ত সম্পর্কে নয়"], 0],
+  ["What are the two main purposes of the niyyah?", "নিয়তের দুটি প্রধান উদ্দেশ্য কী?", ["To separate habit from worship, and one worship from another / অভ্যাস ও ইবাদতের মধ্যে পার্থক্য করা, এবং এক ইবাদত থেকে অন্য ইবাদত পৃথক করা", "To make worship longer and louder / ইবাদত দীর্ঘ ও উচ্চস্বরে করা", "To show people our worship / মানুষকে আমাদের ইবাদত দেখানো", "To replace the actions of worship / ইবাদতের কাজের বদলে শুধু নিয়ত করা"], 0],
+  ["A person in janabah dives into the sea only to cool down, then prays. Is his ghusl of janabah done?", "জানাবাত অবস্থায় কেউ শুধু ঠান্ডা হওয়ার জন্য সমুদ্রে ডুব দিল, তারপর সালাত আদায় করল। তার জানাবাতের গোসল কি আদায় হলো?", ["No, because he did not intend the ghusl / না, কারণ সে গোসলের নিয়ত করেনি", "Yes, water touched his whole body / হ্যাঁ, পুরো শরীরে পানি পৌঁছেছে", "Yes, if the sea was cold / হ্যাঁ, যদি সমুদ্র ঠান্ডা হয়", "Yes, but only for Fajr / হ্যাঁ, তবে শুধু ফজরের জন্য"], 0],
+  ["What does the lesson say about saying the niyyah out loud?", "নিয়ত মুখে উচ্চারণ করা সম্পর্কে পাঠে কী বলা হয়েছে?", ["There is no proof of it from the Prophet ﷺ or his companions, so it is a bid'ah / রাসূলুল্লাহ ﷺ বা সাহাবিদের থেকে এর কোনো প্রমাণ নেই, তাই এটি বিদআত", "It is fard for every prayer / প্রত্যেক নামাজে এটি ফরজ", "It is the place of the niyyah / এটিই নিয়তের স্থান", "Prayer is invalid without it / এটি ছাড়া নামাজ বাতিল"], 0],
+  ["Is the talbiyah of Hajj and Umrah («لبيك اللهم عمرة») saying the niyyah aloud?", "হজ ও উমরার তালবিয়া («لبيك اللهم عمرة») কি নিয়ত মুখে উচ্চারণের অন্তর্ভুক্ত?", ["No, it is a rite (shi'ar) of Hajj and Umrah / না, এটি হজ ও উমরার শিআর (ধর্মীয় নিদর্শন)", "Yes, it is uttering the niyyah / হ্যাঁ, এটি নিয়ত উচ্চারণ", "It is a bid'ah / এটি বিদআত", "It is only for Umrah, not Hajj / এটি শুধু উমরার জন্য, হজের জন্য নয়"], 0],
+  ["What is hijrah in the Shariah?", "শরিয়তের পরিভাষায় হিজরত কী?", ["Moving from a land of kufr to a land of Islam / কুফরের দেশ থেকে ইসলামের দেশে স্থানান্তরিত হওয়া", "Travelling for trade / ব্যবসার জন্য সফর", "Visiting relatives / আত্মীয়দের সাথে দেখা করা", "Going on a holiday / ছুটিতে বেড়াতে যাওয়া"], 0],
+  ["After the Prophet ﷺ passed away, which hijrah is still possible?", "রাসূলুল্লাহ ﷺ-এর ইন্তেকালের পর কোন হিজরত এখনও সম্ভব?", ["Hijrah to his Sunnah and Shariah / তাঁর সুন্নাহ ও শরিয়তের দিকে হিজরত", "Hijrah to his person, to be in his company / তাঁর সান্নিধ্য লাভের জন্য তাঁর ব্যক্তিসত্তার দিকে হিজরত", "No hijrah of any kind / কোনো ধরনের হিজরতই সম্ভব নয়", "Only hijrah for trade / শুধু ব্যবসার জন্য হিজরত"], 0],
+  ["Why is Sahih al-Bukhari considered more authentic than Sahih Muslim?", "সহিহ বুখারিকে সহিহ মুসলিমের চেয়ে বেশি বিশুদ্ধ মনে করা হয় কেন?", ["Bukhari required proof that each narrator met the one he narrated from / বুখারি শর্ত রেখেছেন যে বর্ণনাকারী যার থেকে বর্ণনা করছেন তাঁর সাথে সাক্ষাৎ প্রমাণিত হতে হবে", "Bukhari's book is longer / বুখারির গ্রন্থ বেশি বড়", "Bukhari lived later than Muslim / বুখারি মুসলিমের পরে জীবিত ছিলেন", "Muslim did not use chains of narration / মুসলিম সনদ ব্যবহার করেননি"], 0],
+  ["The scholars said Islam turns on two hadiths. One is «إنما الأعمال بالنيات». What is the other?", "আলেমরা বলেছেন, ইসলামের মূল ভিত্তি দুটি হাদিসের উপর। একটি «إنما الأعمال بالنيات»। অন্যটি কোনটি?", ["«مَنْ عَمِلَ عَمَلًا لَيْسَ عَلَيْهِ أَمْرُنَا فَهُوَ رَدٌّ» (A deed not according to our way is rejected / যে আমলের উপর আমাদের নির্দেশ নেই তা প্রত্যাখ্যাত)", "«الدين النصيحة» (The religion is sincere advice / দ্বীন হলো কল্যাণকামিতা)", "«لا ضرر ولا ضرار» (No harm and no harming / ক্ষতি করা ও ক্ষতিগ্রস্ত হওয়া যাবে না)", "«الطهور شطر الإيمان» (Purity is half of faith / পবিত্রতা ঈমানের অর্ধেক)"], 0],
+  ["Which two things are needed for a deed to be accepted?", "আমল কবুল হওয়ার জন্য কোন দুটি বিষয় জরুরি?", ["Ikhlas (for Allah alone) and following the Sunnah of the Prophet ﷺ / ইখলাস (শুধু আল্লাহর জন্য) এবং রাসূলুল্লাহ ﷺ-এর সুন্নাহর অনুসরণ", "Doing it in front of people and doing it often / মানুষের সামনে করা এবং বেশি বেশি করা", "A good intention only / শুধু ভালো নিয়ত", "Following any scholar's opinion / যেকোনো আলেমের মত অনুসরণ"], 0],
+  ["Why did the Prophet ﷺ say «إِلَى مَا هَاجَرَ إِلَيْهِ» instead of naming the world or the woman again?", "রাসূলুল্লাহ ﷺ দুনিয়া বা নারীর কথা আবার না বলে «إِلَى مَا هَاجَرَ إِلَيْهِ» বললেন কেন?", ["To show that such an aim is too low to be named again / এমন উদ্দেশ্য এতই তুচ্ছ যে তা আবার নাম ধরে উল্লেখ করার মতো নয়, তা বোঝাতে", "Because he forgot the words / কারণ তিনি শব্দগুলো ভুলে গিয়েছিলেন", "To praise that aim / ওই উদ্দেশ্যের প্রশংসা করতে", "Because it was a secret / কারণ এটি গোপন বিষয় ছিল"], 0],
+];
+
+// The format of every video (lesson) quiz: each student gets 10 MCQs picked at
+// random from the bank, 1 minute per question (10 minutes), 1 point each, one
+// try, no certificate. A new video quiz: write a bank of about 20 questions and
+// add a template below with `lesson` and `...LESSON_FORMAT`.
+const LESSON_FORMAT = { timeLimit: 10, questionsPerAttempt: 10 };
 
 const TEMPLATES = {
   ilm: {
@@ -308,10 +358,9 @@ const TEMPLATES = {
     label: "Ilm course, lesson 1 video: importance of Al-Arba'in an-Nawawi",
     title: "Lesson 1 Quiz: Importance of Al-Arba'in an-Nawawi",
     titleBn: "পাঠ ১ কুইজ: আরবাঈন আন-নববী গ্রন্থের গুরুত্ব",
-    description: "10 questions on the first lesson. / প্রথম পাঠের উপর ১০টি প্রশ্ন।",
+    description: "10 random questions on the first lesson. / প্রথম পাঠের উপর ১০টি র‍্যান্ডম প্রশ্ন।",
     lesson: 1,
-    timeLimit: 0,
-    questionsPerAttempt: 0,
+    ...LESSON_FORMAT,
     match: /\bilm\b|ইলম/i,
     questions: ILM_LESSON_1,
   },
@@ -320,12 +369,22 @@ const TEMPLATES = {
     label: "Ilm course, lesson 2 video: life of Imam an-Nawawi",
     title: "Lesson 2 Quiz: Life of Imam an-Nawawi",
     titleBn: "পাঠ ২ কুইজ: ইমাম নববী (রহ.)-এর জীবনী",
-    description: "10 questions on the second lesson. / দ্বিতীয় পাঠের উপর ১০টি প্রশ্ন।",
+    description: "10 random questions on the second lesson. / দ্বিতীয় পাঠের উপর ১০টি র‍্যান্ডম প্রশ্ন।",
     lesson: 2,
-    timeLimit: 0,
-    questionsPerAttempt: 0,
+    ...LESSON_FORMAT,
     match: /\bilm\b|ইলম/i,
     questions: ILM_LESSON_2,
+  },
+  "ilm-lesson-3": {
+    key: "ilm-lesson-3",
+    label: "Ilm course, lesson 3 video: Hadith 1, actions are by intentions",
+    title: "Lesson 3 Quiz: Hadith 1, Actions Are by Intentions",
+    titleBn: "পাঠ ৩ কুইজ: প্রথম হাদিস, নিয়তের গুরুত্ব",
+    description: "10 random questions on the third lesson. / তৃতীয় পাঠের উপর ১০টি র‍্যান্ডম প্রশ্ন।",
+    lesson: 3,
+    ...LESSON_FORMAT,
+    match: /\bilm\b|ইলম/i,
+    questions: ILM_LESSON_3,
   },
 };
 
@@ -349,9 +408,9 @@ const buildFromTemplate = (key) => {
     timeLimit: t.timeLimit,
     questionsPerAttempt: t.questionsPerAttempt,
     lesson: t.lesson || null,
-    // A lesson quiz gives no certificate, and students may try again.
+    // A lesson quiz gives no certificate. Every quiz can be taken only once.
     passMark: t.lesson ? 0 : 25,
-    allowRetake: Boolean(t.lesson),
+    allowRetake: false,
     isPublished: false,
     questions: t.questions.map(([text, textBn, options, correct]) => {
       const order = shuffle(options.map((_, i) => i));
@@ -360,6 +419,6 @@ const buildFromTemplate = (key) => {
   };
 };
 
-const templateList = () => Object.values(TEMPLATES).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source, lesson: t.lesson || null }));
+const templateList = () => Object.values(TEMPLATES).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source, lesson: t.lesson || null, timeLimit: t.timeLimit }));
 
-module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC, ENGLISH, ILM_LESSON_1, ILM_LESSON_2 };
+module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC, ENGLISH, ILM_LESSON_1, ILM_LESSON_2, ILM_LESSON_3, LESSON_FORMAT };

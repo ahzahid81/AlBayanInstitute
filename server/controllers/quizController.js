@@ -502,9 +502,80 @@ const submitLessonQuiz = wrap(async (req, res) => {
   res.json({ success: true, result: { score, totalMarks: attempt.totalMarks, submittedAt: attempt.submittedAt, review: reviewOf(quiz, attempt) } });
 });
 
+/* ---------------- QUIZ POINTS ---------------- */
+
+// 1 point per right answer. 1000 points give the full 10 quiz marks of the
+// final exam (100 points = 1 mark).
+const POINTS_FOR_FULL = 1000;
+const QUIZ_EXAM_MARKS = 10;
+const marksFor = (points) => Math.min(QUIZ_EXAM_MARKS, Math.round((points / (POINTS_FOR_FULL / QUIZ_EXAM_MARKS)) * 100) / 100);
+
+// Lesson quizzes of some courses, in the order of their videos.
+const lessonQuizzesOf = async (courseIds, onlyPublished) => {
+  const filter = { course: { $in: courseIds }, video: { $ne: null } };
+  if (onlyPublished) filter.isPublished = true;
+  const quizzes = await Quiz.find(filter).select("course video title titleBn isPublished questionsPerAttempt questions.marks").populate("video", "title order createdAt").lean();
+  return quizzes
+    .map((q) => ({ _id: q._id, course: String(q.course), video: q.video?._id || null, videoTitle: q.video?.title || "", order: q.video?.order ?? 9999, title: q.title, titleBn: q.titleBn, isPublished: q.isPublished, totalMarks: attemptMarks(q) }))
+    .sort((a, b) => a.order - b.order);
+};
+
+// Each student's score per quiz (the best submitted attempt).
+const scoresOf = async (quizIds, studentFilter = {}) => {
+  const rows = await QuizAttempt.aggregate([
+    { $match: { quiz: { $in: quizIds }, status: "Submitted", ...studentFilter } },
+    { $group: { _id: { student: "$student", quiz: "$quiz" }, best: { $max: "$score" }, name: { $last: "$studentName" }, code: { $last: "$studentCode" } } },
+  ]);
+  return rows;
+};
+
+// STUDENT: the student's points in each enrolled course with lesson quizzes.
+const myQuizPoints = wrap(async (req, res) => {
+  const enrolled = await Enrollment.find({ student: req.student._id, status: { $in: ENROLLED } }).select("course").lean();
+  const courseIds = [...new Set(enrolled.map((e) => String(e.course)))];
+  const quizzes = await lessonQuizzesOf(courseIds, true);
+  const scores = await scoresOf(quizzes.map((q) => q._id), { student: req.student._id });
+  const score = Object.fromEntries(scores.map((r) => [String(r._id.quiz), r.best]));
+  const courses = await Course.find({ _id: { $in: [...new Set(quizzes.map((q) => q.course))] } }).select("name nameBn").lean();
+  res.json({
+    success: true,
+    pointsForFull: POINTS_FOR_FULL,
+    examMarks: QUIZ_EXAM_MARKS,
+    courses: courses.map((c) => {
+      const list = quizzes.filter((q) => q.course === String(c._id)).map((q) => ({ ...q, score: score[String(q._id)] ?? null }));
+      const points = list.reduce((t, q) => t + (q.score || 0), 0);
+      return { _id: c._id, name: c.name, nameBn: c.nameBn, quizzes: list, points, taken: list.filter((q) => q.score !== null).length, marks: marksFor(points) };
+    }),
+  });
+});
+
+// ADMIN: every student's lesson quiz points in one course. ?course=<id>
+const quizPoints = wrap(async (req, res) => {
+  const withQuizzes = await Quiz.distinct("course", { video: { $ne: null }, course: { $ne: null } });
+  const courses = await Course.find({ _id: { $in: withQuizzes } }).select("name nameBn").sort({ order: 1, createdAt: -1 }).lean();
+  const courseId = req.query.course && mongoose.isValidObjectId(req.query.course) ? String(req.query.course) : courses[0] ? String(courses[0]._id) : null;
+  if (!courseId) return res.json({ success: true, courses: [], course: null, quizzes: [], students: [], pointsForFull: POINTS_FOR_FULL, examMarks: QUIZ_EXAM_MARKS });
+  const quizzes = await lessonQuizzesOf([courseId], false);
+  const scores = await scoresOf(quizzes.map((q) => q._id));
+  const enrolled = await Enrollment.find({ course: courseId, status: { $in: ENROLLED } }).populate("student", "name studentId").lean();
+  const byStudent = new Map();
+  enrolled.forEach((e) => { if (e.student) byStudent.set(String(e.student._id), { student: e.student._id, name: e.student.name, code: e.student.studentId, scores: {} }); });
+  scores.forEach((r) => {
+    const k = String(r._id.student);
+    if (!byStudent.has(k)) byStudent.set(k, { student: r._id.student, name: r.name, code: r.code, scores: {} });
+    byStudent.get(k).scores[String(r._id.quiz)] = r.best;
+  });
+  const students = [...byStudent.values()].map((x) => {
+    const points = Object.values(x.scores).reduce((t, v) => t + v, 0);
+    return { ...x, points, taken: Object.keys(x.scores).length, marks: marksFor(points) };
+  }).sort((a, b) => b.points - a.points || String(a.name).localeCompare(String(b.name)));
+  res.json({ success: true, courses, course: courseId, quizzes, students, pointsForFull: POINTS_FOR_FULL, examMarks: QUIZ_EXAM_MARKS });
+});
+
 module.exports = {
   listQuizzes, getQuiz, createQuiz, listTemplates, createFromTemplate, updateQuiz, setPublished, deleteQuiz, listAttempts,
   publicQuizzes, verifyCertificate,
   studentQuizList, studentQuiz, startQuiz, submitQuiz, studentCertificate,
   lessonQuizzesFor, lessonQuiz, startLessonQuiz, submitLessonQuiz,
+  myQuizPoints, quizPoints,
 };

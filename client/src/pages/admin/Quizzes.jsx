@@ -134,7 +134,7 @@ export default function Quizzes() {
                     <Select value={ready.video} onChange={(e) => setReady((r) => ({ ...r, video: e.target.value }))} placeholder={`Video ${readyTemplate.lesson} of the course`} options={videoChoices.map((v, i) => ({ value: v._id, label: `Lesson ${i + 1}: ${v.title}` }))} />
                   </Field>
                 )}
-                <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question and all {readyTemplate.questionCount} questions for every student. It gives no certificate, and students can try again. Check the questions, then publish it to show it under the video.</p>
+                <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 10 of the {readyTemplate.questionCount} questions, picked at random and in random order, has {readyTemplate.timeLimit || 10} minutes, and can take it only once. It gives no certificate. Check the questions, then publish it to show it under the video.</p>
               </>
             ) : (
               <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 30 questions picked at random (30 marks), and a certificate needs 25. Check the questions, change anything you like, then publish it.</p>

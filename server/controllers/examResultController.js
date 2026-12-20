@@ -5,6 +5,26 @@ const ExamSetting = require("../models/ExamSetting");
 const Student = require("../models/Student");
 const Enrollment = require("../models/Enrollment");
 const { getGrade, getDivision } = require("../utils/grading");
+const Quiz = require("../models/Quiz");
+const QuizAttempt = require("../models/QuizAttempt");
+
+// A subject named like "Lesson Quiz" / "কুইজ" takes the students' lesson quiz
+// points: each student's total over the course's lesson (video) quizzes.
+// 1000 points give the subject's full marks (10 marks: 100 points = 1 mark).
+const QUIZ_SUBJECT = /quiz|কুইজ/i;
+const POINTS_FOR_FULL_MARKS = 1000;
+const quizMarks = (points, fullMarks) => Math.min(fullMarks, Math.round(((points * fullMarks) / POINTS_FOR_FULL_MARKS) * 100) / 100);
+const lessonQuizPoints = async (courseId, studentIds) => {
+  if (!courseId || !studentIds.length) return {};
+  const quizzes = await Quiz.find({ course: courseId, video: { $ne: null } }).select("_id").lean();
+  if (!quizzes.length) return {};
+  const rows = await QuizAttempt.aggregate([
+    { $match: { quiz: { $in: quizzes.map((q) => q._id) }, student: { $in: studentIds }, status: "Submitted" } },
+    { $group: { _id: { student: "$student", quiz: "$quiz" }, best: { $max: "$score" } } },
+    { $group: { _id: "$_id.student", points: { $sum: "$best" } } },
+  ]);
+  return Object.fromEntries(rows.map((r) => [String(r._id), r.points]));
+};
 const { fail, wrap } = require("../utils/http");
 
 const calcPercentage = (obtained, full) => (full ? Math.round((obtained / full) * 1000) / 10 : 0);
@@ -62,6 +82,8 @@ const getStudentsForMarks = wrap(async (req, res) => {
     ExamResult.find({ exam: exam._id }).lean(),
   ]);
   const resultMap = Object.fromEntries(results.map((r) => [r.student.toString(), r]));
+  const hasQuizSubject = subjects.some((sub) => QUIZ_SUBJECT.test(sub.subjectName));
+  const points = hasQuizSubject ? await lessonQuizPoints(exam.course, roster.map((enr) => enr.student._id)) : {};
   const rows = roster.map((enr) => {
     const s = enr.student;
     const existing = resultMap[s._id.toString()];
@@ -77,11 +99,14 @@ const getStudentsForMarks = wrap(async (req, res) => {
       resultId: existing?._id || null,
       marks: subjects.map((sub) => {
         const e = existing?.entries?.find((x) => x.subject && x.subject.toString() === sub._id.toString());
-        return { subjectId: sub._id, subjectName: sub.subjectName, fullMarks: sub.fullMarks, passMarks: sub.passMarks, obtainedMarks: e ? (e.status === "Absent" ? "" : e.obtainedMarks) : "", grade: e?.grade || "", status: e?.status || "" };
+        const quizPoints = QUIZ_SUBJECT.test(sub.subjectName) ? points[s._id.toString()] ?? null : undefined;
+        // Not saved yet: fill in the marks the quiz points earn.
+        const fill = !e && quizPoints !== null && quizPoints !== undefined ? quizMarks(quizPoints, sub.fullMarks) : "";
+        return { subjectId: sub._id, subjectName: sub.subjectName, fullMarks: sub.fullMarks, passMarks: sub.passMarks, obtainedMarks: e ? (e.status === "Absent" ? "" : e.obtainedMarks) : fill, grade: e?.grade || "", status: e?.status || "", quizPoints };
       }),
     };
   });
-  res.json({ success: true, exam: examInfo(exam), batch: req.query.batch || "", subjects, students: rows });
+  res.json({ success: true, exam: examInfo(exam), batch: req.query.batch || "", subjects: subjects.map((sub) => ({ ...sub, fromQuiz: QUIZ_SUBJECT.test(sub.subjectName) })), students: rows });
 });
 
 // POST /exams/:examId/results/save { students: [{ studentId, marks: [{ subjectId, obtainedMarks }] }] }

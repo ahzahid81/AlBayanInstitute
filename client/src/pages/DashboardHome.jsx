@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Users, Layers, Library, Wallet, TrendingUp, TrendingDown, AlertCircle, Inbox, Package, CheckSquare, BookOpen, UserPlus, Receipt, Clock } from "lucide-react";
-import { PageHeader, Card, Button, StatCard, Spinner, ErrorBox, Badge, Empty, useFetch, money, fmtDate, fmtTime } from "../components/ui";
+import { LayoutDashboard, Users, Layers, Library, Wallet, TrendingUp, TrendingDown, AlertCircle, Inbox, Package, CheckSquare, BookOpen, UserPlus, Receipt, Clock, Trophy } from "lucide-react";
+import { PageHeader, Card, Button, StatCard, Spinner, ErrorBox, Badge, Empty, useFetch, money, fmtDate, fmtTime, currentUser } from "../components/ui";
 
 function BatchToday({ b }) {
   const a = b.attendance || {};
@@ -58,6 +58,10 @@ export default function DashboardHome() {
           {c.newApplications > 0 && <Link to="/academics/admissions" className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3"><Inbox className="w-5 h-5 text-blue-600" /><span className="text-sm"><b>{c.newApplications}</b> new enrollment request{c.newApplications > 1 ? "s" : ""} from the website, waiting for approval</span></Link>}
           {c.openOrders > 0 && <Link to="/orders" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3"><Package className="w-5 h-5 text-amber-600" /><span className="text-sm"><b>{c.openOrders}</b> book order{c.openOrders > 1 ? "s" : ""} to process</span></Link>}
         </div>
+      )}
+
+      {currentUser().role === "admin" && (
+        <Link to="/admin/quiz-points" className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3"><Trophy className="w-5 h-5 text-emerald-600" /><span className="text-sm"><b>Quiz points</b>: see every student's lesson quiz points and the exam marks they earn</span></Link>
       )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Lock, LogIn, UserPlus, Video, Clock } from "lucide-react";
 import api from "../../services/api";
 import studentApi from "../../services/studentApi";
@@ -11,6 +11,7 @@ import { Spinner, ErrorBox, errMsg } from "../../components/ui";
 // (an approved account) can watch; everyone else is asked to sign in.
 export default function CourseVideoPage() {
   const { id } = useParams();
+  const [search] = useSearchParams();
   const signedIn = Boolean(localStorage.getItem("studentToken") && localStorage.getItem("student"));
   const [course, setCourse] = useState(null);
   const [library, setLibrary] = useState({ loading: signedIn, data: null, error: "" });
@@ -63,7 +64,7 @@ export default function CourseVideoPage() {
         ) : library.error ? (
           <ErrorBox error={library.error} />
         ) : library.data?.length ? (
-          <VideoLibrary courses={library.data} showCourseTitle={false} />
+          <VideoLibrary courses={library.data} showCourseTitle={false} initialVideoId={search.get("video")} />
         ) : (
           <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center text-sm text-gray-500">No videos have been added to this course yet.</div>
         )}

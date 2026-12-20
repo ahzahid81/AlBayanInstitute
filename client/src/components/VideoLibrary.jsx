@@ -6,13 +6,19 @@ import { ytThumb, ytEmbed } from "../lib/youtube";
 
 // Player + lesson list for the course videos a signed-in student can watch.
 // `courses` comes from /student-portal/videos: [{ _id, name, nameBn, videos: [...] }].
-export default function VideoLibrary({ courses = [], showCourseTitle = true }) {
+export default function VideoLibrary({ courses = [], showCourseTitle = true, initialVideoId = null }) {
   const [courseId, setCourseId] = useState(courses[0]?._id);
   const course = courses.find((c) => c._id === courseId) || courses[0];
-  const [videoId, setVideoId] = useState(null);
+  const [videoId, setVideoId] = useState(initialVideoId);
   if (!course) return null;
   const videos = course.videos || [];
   const current = videos.find((v) => v._id === videoId) || videos[0];
+  // The student's lesson quiz points in this course (they count toward the final exam).
+  const quizzed = videos.filter((v) => v.quiz);
+  const points = quizzed.reduce((s, v) => s + (v.quiz.my?.bestScore || 0), 0);
+  // 1000 points = the full 10 quiz marks of the final exam (100 points = 1 mark).
+  const examMarks = Math.min(10, Math.round(points) / 100);
+  const taken = quizzed.filter((v) => v.quiz.my?.attempts > 0).length;
 
   return (
     <div className="space-y-4">
@@ -45,6 +51,13 @@ export default function VideoLibrary({ courses = [], showCourseTitle = true }) {
         </div>
         <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           <p className="px-4 py-3 border-b border-gray-100 text-sm font-bold text-gray-800 flex items-center gap-2"><Video className="w-4 h-4 text-indigo-600" />Lessons · {videos.length}</p>
+          {quizzed.length > 0 && quizzed[0].quiz.my?.enrolled && (
+            <div className="px-4 py-3 border-b border-gray-100 bg-emerald-50/60">
+              <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5"><ClipboardCheck className="w-3.5 h-3.5" />Quiz points / কুইজ পয়েন্ট</p>
+              <p className="text-sm text-gray-800"><span className="text-lg font-bold">{points}</span> / 1000 points · <span className="font-semibold">{examMarks}</span> of 10 exam marks / ১০০০-এর মধ্যে {points} পয়েন্ট · পরীক্ষার ১০ নম্বরের মধ্যে {examMarks}</p>
+              <p className="text-[11px] text-gray-500">{taken} of {quizzed.length} quizzes taken. 100 points = 1 mark in the final exam (10 marks for 1000 points). / {quizzed.length}টির মধ্যে {taken}টি কুইজ দেওয়া হয়েছে। ১০০ পয়েন্ট = ফাইনাল পরীক্ষায় ১ নম্বর (১০০০ পয়েন্টে ১০ নম্বর)।</p>
+            </div>
+          )}
           <ol className="max-h-[32rem] overflow-y-auto divide-y divide-gray-50">
             {videos.map((v, i) => {
               const active = current && v._id === current._id;

@@ -54,7 +54,7 @@ export default function MarksEntry() {
                 <thead>
                   <tr className="text-xs text-gray-500 uppercase text-left border-b border-gray-100">
                     <th className="px-3 py-3">Roll</th><th className="px-3 py-3">Student</th>
-                    {subjects.map((s) => <th key={s._id} className="px-2 py-3 text-center whitespace-nowrap">{s.subjectName}<span className="block font-normal normal-case text-gray-400">{s.passMarks}/{s.fullMarks}</span></th>)}
+                    {subjects.map((s) => <th key={s._id} className="px-2 py-3 text-center whitespace-nowrap">{s.subjectName}<span className="block font-normal normal-case text-gray-400">{s.passMarks}/{s.fullMarks}</span>{s.fromQuiz && <span className="block font-normal normal-case text-emerald-600" title="Filled in from each student's lesson quiz points until you save: 1000 points = full marks">from quiz points (1000 = full)</span>}</th>)}
                     <th className="px-3 py-3 text-right">Total</th>
                   </tr>
                 </thead>
@@ -73,6 +73,7 @@ export default function MarksEntry() {
                             <td key={m.subjectId} className="px-2 py-2 text-center">
                               <input type="number" min="0" max={m.fullMarks} value={m.obtainedMarks} onChange={(e) => setMark(i, j, e.target.value)}
                                 className={`w-16 px-2 py-1.5 rounded-lg border text-center ${bad ? "border-red-500 bg-red-50" : fail ? "border-amber-300 bg-amber-50" : "border-gray-200"}`} />
+                              {m.quizPoints !== undefined && <span className="block text-[11px] text-emerald-600 mt-0.5">{m.quizPoints === null ? "no quiz taken" : `quiz: ${m.quizPoints} pts`}</span>}
                             </td>
                           );
                         })}
