@@ -419,6 +419,8 @@ const buildFromTemplate = (key) => {
   };
 };
 
-const templateList = () => Object.values(TEMPLATES).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source, lesson: t.lesson || null, timeLimit: t.timeLimit }));
+// Only the lesson (video) quizzes are offered; the old course-wide quizzes
+// (Ilm, Arabic, English) stay in this file but are not listed.
+const templateList = () => Object.values(TEMPLATES).filter((t) => t.lesson).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source, lesson: t.lesson || null, timeLimit: t.timeLimit }));
 
 module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC, ENGLISH, ILM_LESSON_1, ILM_LESSON_2, ILM_LESSON_3, LESSON_FORMAT };
