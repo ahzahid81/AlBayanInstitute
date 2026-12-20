@@ -3,6 +3,7 @@ const Course = require("../models/Course");
 const CourseVideo = require("../models/CourseVideo");
 const { youtubeId } = require("../utils/youtube");
 const { wrap, fail } = require("../utils/http");
+const { lessonQuizzesFor } = require("./quizController");
 
 const readBody = (body = {}, partial = false) => {
   const data = {};
@@ -77,9 +78,14 @@ const getStudentVideos = wrap(async (req, res) => {
   const videos = await CourseVideo.find(filter).select("course title description youtubeId order createdAt").sort({ order: 1, createdAt: 1 }).lean();
   const courseIds = [...new Set(videos.map((v) => v.course.toString()))];
   const courses = await Course.find({ _id: { $in: courseIds }, status: { $ne: "Archived" } }).select("name nameBn thumbnail order").sort({ order: 1, createdAt: -1 }).lean();
+  // A video may have a lesson quiz, shown under it.
+  const quizzes = await lessonQuizzesFor(req.student, videos.map((v) => v._id));
   res.json({
     success: true,
-    courses: courses.map((c) => ({ ...c, videos: videos.filter((v) => v.course.toString() === c._id.toString()) })),
+    courses: courses.map((c) => ({
+      ...c,
+      videos: videos.filter((v) => v.course.toString() === c._id.toString()).map((v) => ({ ...v, quiz: quizzes[String(v._id)] || null })),
+    })),
   });
 });
 

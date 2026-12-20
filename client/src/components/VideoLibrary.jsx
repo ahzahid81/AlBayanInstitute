@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { PlayCircle, Video } from "lucide-react";
+import { PlayCircle, Video, ClipboardCheck } from "lucide-react";
 import { cx } from "./ui";
+import LessonQuiz from "./LessonQuiz";
 import { ytThumb, ytEmbed } from "../lib/youtube";
 
 // Player + lesson list for the course videos a signed-in student can watch.
@@ -40,6 +41,7 @@ export default function VideoLibrary({ courses = [], showCourseTitle = true }) {
               {current.description && <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{current.description}</p>}
             </div>
           )}
+          {current?.quiz && <LessonQuiz key={current._id} quiz={current.quiz} />}
         </div>
         <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           <p className="px-4 py-3 border-b border-gray-100 text-sm font-bold text-gray-800 flex items-center gap-2"><Video className="w-4 h-4 text-indigo-600" />Lessons · {videos.length}</p>
@@ -54,7 +56,7 @@ export default function VideoLibrary({ courses = [], showCourseTitle = true }) {
                       {active && <span className="absolute inset-0 bg-indigo-900/50 flex items-center justify-center"><PlayCircle className="w-6 h-6 text-white" /></span>}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] text-gray-400">Lesson {i + 1}</span>
+                      <span className="block text-[11px] text-gray-400">Lesson {i + 1}{v.quiz && <span className="ml-1.5 inline-flex items-center gap-0.5 text-emerald-600 font-semibold"><ClipboardCheck className="w-3 h-3" />Quiz / কুইজ</span>}</span>
                       <span className={cx("block text-sm font-semibold leading-snug line-clamp-2", active ? "text-indigo-700" : "text-gray-800")}>{v.title}</span>
                     </span>
                   </button>

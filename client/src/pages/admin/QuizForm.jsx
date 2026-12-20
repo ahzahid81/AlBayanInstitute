@@ -6,7 +6,7 @@ import Toast from "../../components/Toast";
 import { PageHeader, Card, Button, Field, Input, Textarea, Select, Spinner, ErrorBox, useFetch, errMsg } from "../../components/ui";
 
 const blankQuestion = () => ({ key: Math.random().toString(36).slice(2), text: "", textBn: "", options: ["", "", "", ""], correct: 0, marks: 1 });
-const BLANK = { course: "", title: "", titleBn: "", description: "", passMark: 25, timeLimit: 0, questionsPerAttempt: 0, allowRetake: false, isPublished: false, questions: [] };
+const BLANK = { course: "", video: "", title: "", titleBn: "", description: "", passMark: 25, timeLimit: 0, questionsPerAttempt: 0, allowRetake: false, isPublished: false, questions: [] };
 
 // Admin: create or edit a quiz and its multiple-choice questions.
 export default function QuizForm() {
@@ -17,11 +17,13 @@ export default function QuizForm() {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const courses = useFetch("/courses?all=1", { initial: [] });
+  const courseId = form?.course || "";
+  const videos = useFetch(courseId ? `/course-videos?course=${courseId}` : null, { initial: [], deps: [courseId] });
 
   useEffect(() => {
     if (!id) return;
     api.get(`/quizzes/${id}`)
-      .then((r) => setForm({ ...BLANK, ...r.data, course: r.data.course || "", questions: (r.data.questions || []).map((q) => ({ ...q, key: q._id })) }))
+      .then((r) => setForm({ ...BLANK, ...r.data, course: r.data.course || "", video: r.data.video || "", questions: (r.data.questions || []).map((q) => ({ ...q, key: q._id })) }))
       .catch((e) => setLoadError(errMsg(e)));
   }, [id]);
 
@@ -55,7 +57,7 @@ export default function QuizForm() {
   const save = async () => {
     setSaving(true);
     try {
-      const body = { ...form, questions: form.questions.map((q) => { const out = { ...q }; delete out.key; return out; }) };
+      const body = { ...form, video: form.course ? form.video || null : null, questions: form.questions.map((q) => { const out = { ...q }; delete out.key; return out; }) };
       if (id) await api.put(`/quizzes/${id}`, body);
       else await api.post("/quizzes", body);
       navigate("/admin/quizzes");
@@ -75,8 +77,13 @@ export default function QuizForm() {
       <Card title="Quiz details">
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Course" className="sm:col-span-2" hint="The Quiz page shows quizzes under their course.">
-            <Select value={form.course || ""} onChange={set("course")} placeholder="No course (general quiz)" options={(courses.data || []).map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
+            <Select value={form.course || ""} onChange={(e) => setForm((f) => ({ ...f, course: e.target.value, video: "" }))} placeholder="No course (general quiz)" options={(courses.data || []).map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
           </Field>
+          {form.course && (
+            <Field label="Lesson video" className="sm:col-span-2" hint="Choose a video to make this a lesson quiz: enrolled students see it under that video once published, with no certificate.">
+              <Select value={form.video || ""} onChange={set("video")} placeholder="No video (website quiz)" options={(videos.data || []).map((v, i) => ({ value: v._id, label: `Lesson ${i + 1}: ${v.title}` }))} />
+            </Field>
+          )}
           <Field label="Title (English)" required><Input value={form.title} onChange={set("title")} placeholder="Ramadan Quiz 2027" /></Field>
           <Field label="Title (Bangla)"><Input value={form.titleBn} onChange={set("titleBn")} placeholder="রমজান কুইজ ২০২৭" /></Field>
           <Field label="Description" className="sm:col-span-2"><Textarea value={form.description} onChange={set("description")} placeholder="What the quiz is about (optional)" /></Field>

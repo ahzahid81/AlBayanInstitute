@@ -11,6 +11,7 @@ const {
 } = require("../controllers/studentPortalController");
 const { getStudentVideos } = require("../controllers/courseVideoController");
 const { getMyApplications } = require("../controllers/admissionController");
+const { lessonQuiz, startLessonQuiz, submitLessonQuiz } = require("../controllers/quizController");
 
 router.get("/dashboard", protectStudent, getDashboard);
 router.get("/attendance", protectStudent, getAttendance);
@@ -18,6 +19,10 @@ router.get("/results", protectStudent, getResults);
 router.get("/payments", protectStudent, getPaymentInfo);
 router.get("/diary", protectStudent, getDailyDiary);
 router.get("/videos", protectStudent, getStudentVideos);
+// Lesson quizzes under a course video (no certificate).
+router.get("/lesson-quizzes/:id", protectStudent, lessonQuiz);
+router.post("/lesson-quizzes/:id/start", protectStudent, startLessonQuiz);
+router.post("/lesson-quizzes/:id/submit", protectStudent, submitLessonQuiz);
 router.get("/enroll-requests", protectStudent, getMyApplications);
 
 module.exports = router;

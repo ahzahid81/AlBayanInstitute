@@ -5,17 +5,21 @@ import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Button, Badge, Spinner, Empty, ErrorBox, Modal, Field, Select, useFetch, errMsg } from "../../components/ui";
 
-// Admin: the website quizzes. Students take them at /quiz; a score at or
-// above the pass mark gives them a certificate.
+// Admin: the website quizzes. A lesson quiz (linked to a course video) is
+// shown to enrolled students under that video once published. Other quizzes
+// are hidden from the website for now.
 export default function Quizzes() {
   const navigate = useNavigate();
   const [toast, setToast] = useState(null);
   const { data, loading, error, reload } = useFetch("/quizzes", { initial: [] });
   const quizzes = data || [];
-  const [ready, setReady] = useState(null); // { template, course } while the modal is open
+  const [ready, setReady] = useState(null); // { template, course, video } while the modal is open
   const [adding, setAdding] = useState(false);
   const templates = useFetch("/quizzes/templates", { initial: [] });
   const courses = useFetch("/courses?all=1", { initial: [] });
+  const readyTemplate = ready && (templates.data || []).find((x) => x.key === ready.template);
+  const lessonVideos = useFetch(readyTemplate?.lesson && ready?.course ? `/course-videos?course=${ready.course}` : null, { initial: [], deps: [readyTemplate?.lesson, ready?.course] });
+  const videoChoices = readyTemplate?.lesson && ready?.course ? lessonVideos.data || [] : [];
 
   // Guess the course for a ready-made quiz from the course names.
   const openReady = (key) => {
@@ -23,13 +27,13 @@ export default function Quizzes() {
     if (!t) return;
     const re = new RegExp(t.match, "i");
     const course = (courses.data || []).find((c) => re.test(`${c.name} ${c.nameBn || ""}`));
-    setReady({ template: t.key, course: course?._id || "" });
+    setReady({ template: t.key, course: course?._id || "", video: "" });
   };
 
   const addReady = async () => {
     setAdding(true);
     try {
-      const r = await api.post("/quizzes/from-template", ready);
+      const r = await api.post("/quizzes/from-template", { ...ready, video: ready.video || undefined });
       setReady(null);
       navigate(`/admin/quizzes/${r.data.quiz._id}/edit`);
     } catch (e) {
@@ -60,7 +64,7 @@ export default function Quizzes() {
       <PageHeader
         icon={ClipboardCheck}
         title="Quizzes"
-        subtitle="Quizzes are hidden from the website for now. Students cannot see or take them. Questions and past results are kept here."
+        subtitle="A lesson quiz (linked to a course video) shows under that video for enrolled students once you publish it. Other quizzes are hidden from the website for now. Questions and past results are kept here."
         actions={<>
           <Button variant="soft" icon={Sparkles} onClick={() => openReady()}>Add ready-made quiz</Button>
           <Button icon={Plus} onClick={() => navigate("/admin/quizzes/new")}>New quiz</Button>
@@ -85,17 +89,17 @@ export default function Quizzes() {
                     {q.isPublished ? <Badge color="green"><Eye className="w-3 h-3" /> On website</Badge> : <Badge color="amber"><EyeOff className="w-3 h-3" /> Hidden</Badge>}
                   </h3>
                   {q.titleBn && <p className="text-sm text-gray-500">{q.titleBn}</p>}
-                  <p className="text-xs text-indigo-600 font-semibold mt-0.5">{q.course ? q.course.name : "No course (general)"}</p>
+                  <p className="text-xs text-indigo-600 font-semibold mt-0.5">{q.course ? q.course.name : "No course (general)"}{q.video ? ` · Video: ${q.video.title || "removed"}` : ""}</p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {q.bankSize > q.questionCount ? `${q.questionCount} random of ${q.bankSize} questions` : `${q.questionCount} questions`} · {q.totalMarks} marks · certificate at {q.passMark}+ · {q.timeLimit ? `${q.timeLimit} min` : "no time limit"} · {q.allowRetake ? "retakes allowed" : "one try"}
+                    {q.bankSize > q.questionCount ? `${q.questionCount} random of ${q.bankSize} questions` : `${q.questionCount} questions`} · {q.totalMarks} marks · {q.video ? "lesson quiz, no certificate" : `certificate at ${q.passMark}+`} · {q.timeLimit ? `${q.timeLimit} min` : "no time limit"} · {q.allowRetake ? "retakes allowed" : "one try"}
                   </p>
-                  {impossible && <p className="text-xs text-red-600 mt-1">Total marks are below the pass mark, so nobody can get a certificate yet.</p>}
-                  <p className="text-xs text-gray-500 mt-1">{q.attempts} taken · <span className="text-emerald-700 font-semibold">{q.passed} certificates</span></p>
+                  {impossible && !q.video && <p className="text-xs text-red-600 mt-1">Total marks are below the pass mark, so nobody can get a certificate yet.</p>}
+                  <p className="text-xs text-gray-500 mt-1">{q.attempts} taken{!q.video && <> · <span className="text-emerald-700 font-semibold">{q.passed} certificates</span></>}</p>
                 </div>
                 <div className="flex gap-1.5 flex-wrap">
                   <Button size="sm" variant="soft" icon={BarChart3} onClick={() => navigate(`/admin/quizzes/${q._id}/results`)}>Results</Button>
                   <Button size="sm" variant="ghost" icon={Pencil} onClick={() => navigate(`/admin/quizzes/${q._id}/edit`)}>Edit</Button>
-                  <Button size="sm" variant="ghost" icon={q.isPublished ? EyeOff : Eye} onClick={() => run(() => api.patch(`/quizzes/${q._id}/publish`, { isPublished: !q.isPublished }), q.isPublished ? "Hidden from the website" : "Shown on the website")}>{q.isPublished ? "Hide" : "Publish"}</Button>
+                  <Button size="sm" variant="ghost" icon={q.isPublished ? EyeOff : Eye} onClick={() => run(() => api.patch(`/quizzes/${q._id}/publish`, { isPublished: !q.isPublished }), q.isPublished ? "Hidden from the website" : q.video ? "Shown under the video" : "Shown on the website")}>{q.isPublished ? "Hide" : "Publish"}</Button>
                   <Button size="sm" variant="ghost" icon={Trash2} className="text-red-600" onClick={() => remove(q)} aria-label="Delete" />
                 </div>
               </li>
@@ -117,13 +121,24 @@ export default function Quizzes() {
                 const t = (templates.data || []).find((x) => x.key === e.target.value);
                 const re = t ? new RegExp(t.match, "i") : null;
                 const course = re && (courses.data || []).find((c) => re.test(`${c.name} ${c.nameBn || ""}`));
-                setReady({ template: e.target.value, course: course?._id || ready.course });
+                setReady({ template: e.target.value, course: course?._id || ready.course, video: "" });
               }} options={(templates.data || []).map((t) => ({ value: t.key, label: `${t.label} · ${t.questionCount} questions` }))} />
             </Field>
             <Field label="Course" hint="The quiz is shown under this course on the Quiz page.">
-              <Select value={ready.course} onChange={(e) => setReady((r) => ({ ...r, course: e.target.value }))} placeholder="No course (general quiz)" options={(courses.data || []).map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
+              <Select value={ready.course} onChange={(e) => setReady((r) => ({ ...r, course: e.target.value, video: "" }))} placeholder="No course (general quiz)" options={(courses.data || []).map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
             </Field>
-            <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 30 questions picked at random (30 marks), and a certificate needs 25. Check the questions, change anything you like, then publish it.</p>
+            {readyTemplate?.lesson ? (
+              <>
+                {ready.course && (
+                  <Field label="Lesson video" hint={`Students see the quiz under this video. If you leave it, lesson ${readyTemplate.lesson} (video number ${readyTemplate.lesson} of the course) is used.`}>
+                    <Select value={ready.video} onChange={(e) => setReady((r) => ({ ...r, video: e.target.value }))} placeholder={`Video ${readyTemplate.lesson} of the course`} options={videoChoices.map((v, i) => ({ value: v._id, label: `Lesson ${i + 1}: ${v.title}` }))} />
+                  </Field>
+                )}
+                <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question and all {readyTemplate.questionCount} questions for every student. It gives no certificate, and students can try again. Check the questions, then publish it to show it under the video.</p>
+              </>
+            ) : (
+              <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 30 questions picked at random (30 marks), and a certificate needs 25. Check the questions, change anything you like, then publish it.</p>
+            )}
           </div>
         )}
       </Modal>

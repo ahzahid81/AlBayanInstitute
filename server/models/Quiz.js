@@ -18,6 +18,8 @@ const questionSchema = new mongoose.Schema(
 const quizSchema = new mongoose.Schema(
   {
     course: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null, index: true },
+    // A lesson quiz: shown to enrolled students under this course video (no certificate).
+    video: { type: mongoose.Schema.Types.ObjectId, ref: "CourseVideo", default: null, index: true },
     title: { type: String, required: true, trim: true },
     titleBn: { type: String, default: "", trim: true },
     description: { type: String, default: "", trim: true },

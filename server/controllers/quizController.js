@@ -4,6 +4,7 @@ const QuizAttempt = require("../models/QuizAttempt");
 const Counter = require("../models/Counter");
 const Course = require("../models/Course");
 const Enrollment = require("../models/Enrollment");
+const CourseVideo = require("../models/CourseVideo");
 const { buildFromTemplate, templateList } = require("../data/quizBank");
 const { wrap, fail } = require("../utils/http");
 
@@ -42,6 +43,7 @@ const bool = (v) => v === true || v === "true";
 const summary = (q) => ({
   _id: q._id,
   course: q.course && q.course._id ? { _id: q.course._id, name: q.course.name, nameBn: q.course.nameBn } : null,
+  video: q.video && q.video._id ? { _id: q.video._id, title: q.video.title } : q.video || null,
   title: q.title,
   titleBn: q.titleBn,
   description: q.description,
@@ -61,6 +63,8 @@ const deadlineOf = (quiz, attempt) => (quiz.timeLimit > 0 ? new Date(new Date(at
 const readQuiz = (body = {}) => {
   const data = {};
   data.course = body.course && mongoose.isValidObjectId(body.course) ? body.course : null;
+  const video = body.video && typeof body.video === "object" ? body.video._id : body.video;
+  data.video = data.course && video && mongoose.isValidObjectId(video) ? video : null;
   const title = String(body.title ?? "").trim();
   if (!title) return { error: "Give the quiz a title" };
   data.title = title.slice(0, 200);
@@ -104,7 +108,7 @@ const readQuiz = (body = {}) => {
 /* ---------------- ADMIN ---------------- */
 
 const listQuizzes = wrap(async (req, res) => {
-  const quizzes = await Quiz.find().populate("course", "name nameBn").sort({ createdAt: -1 }).lean();
+  const quizzes = await Quiz.find().populate("course", "name nameBn").populate("video", "title").sort({ createdAt: -1 }).lean();
   const stats = await QuizAttempt.aggregate([
     { $match: { status: "Submitted" } },
     { $group: { _id: "$quiz", attempts: { $sum: 1 }, passed: { $sum: { $cond: ["$passed", 1, 0] } } } },
@@ -125,9 +129,18 @@ const getQuiz = wrap(async (req, res) => {
   res.json({ ...quiz, totalMarks: attemptMarks(quiz) });
 });
 
+// A lesson quiz's video must be one of its course's videos.
+const checkVideo = async (data) => {
+  if (!data.video) return null;
+  const ok = await CourseVideo.exists({ _id: data.video, course: data.course });
+  return ok ? null : "Choose a video of the quiz's course";
+};
+
 const createQuiz = wrap(async (req, res) => {
   const { data, error } = readQuiz(req.body);
   if (error) return fail(res, 400, error);
+  const videoError = await checkVideo(data);
+  if (videoError) return fail(res, 400, videoError);
   const quiz = await Quiz.create({ ...data, createdBy: req.user?._id || null });
   res.status(201).json({ success: true, quiz });
 });
@@ -137,6 +150,8 @@ const updateQuiz = wrap(async (req, res) => {
   if (!quiz) return fail(res, 404, "Quiz not found");
   const { data, error } = readQuiz(req.body);
   if (error) return fail(res, 400, error);
+  const videoError = await checkVideo(data);
+  if (videoError) return fail(res, 400, videoError);
   Object.assign(quiz, data);
   await quiz.save();
   res.json({ success: true, quiz });
@@ -155,11 +170,24 @@ const createFromTemplate = wrap(async (req, res) => {
     course = await Course.findById(req.body.course).select("name nameBn").lean();
     if (!course) return fail(res, 404, "Course not found");
   }
-  if (course) {
+  // A lesson quiz goes under a video of the course: the one chosen, or else
+  // the lesson's place in the course (lesson 1 = the first video).
+  let video = null;
+  if (data.lesson && course) {
+    if (req.body.video) {
+      if (!mongoose.isValidObjectId(req.body.video)) return fail(res, 400, "Choose a video");
+      video = await CourseVideo.findOne({ _id: req.body.video, course: course._id }).select("_id").lean();
+      if (!video) return fail(res, 400, "Choose a video of this course");
+    } else {
+      video = await CourseVideo.findOne({ course: course._id }).sort({ order: 1, createdAt: 1 }).skip(data.lesson - 1).select("_id").lean();
+    }
+  }
+  if (course && !data.lesson) {
     data.title = `${course.name} Quiz`;
     if (course.nameBn) data.titleBn = `${course.nameBn} কুইজ`;
   }
-  const quiz = await Quiz.create({ ...data, course: course?._id || null, createdBy: req.user?._id || null });
+  delete data.lesson;
+  const quiz = await Quiz.create({ ...data, course: course?._id || null, video: video?._id || null, createdBy: req.user?._id || null });
   res.status(201).json({ success: true, quiz });
 });
 
@@ -175,7 +203,7 @@ const setPublished = wrap(async (req, res) => {
 });
 
 const deleteQuiz = wrap(async (req, res) => {
-  const issued = await QuizAttempt.countDocuments({ quiz: req.params.id, passed: true });
+  const issued = await QuizAttempt.countDocuments({ quiz: req.params.id, certificateNo: { $type: "string" } });
   if (issued > 0) return fail(res, 400, "Certificates were given for this quiz. Hide it instead of deleting, so the certificates stay valid.");
   const quiz = await Quiz.findByIdAndDelete(req.params.id);
   if (!quiz) return fail(res, 404, "Quiz not found");
@@ -185,7 +213,7 @@ const deleteQuiz = wrap(async (req, res) => {
 
 // Results of one quiz: every submitted attempt, newest first.
 const listAttempts = wrap(async (req, res) => {
-  const quiz = await Quiz.findById(req.params.id).populate("course", "name nameBn").lean();
+  const quiz = await Quiz.findById(req.params.id).populate("course", "name nameBn").populate("video", "title").lean();
   if (!quiz) return fail(res, 404, "Quiz not found");
   const attempts = await QuizAttempt.find({ quiz: quiz._id, status: "Submitted" })
     .select("student studentName studentNameBn studentCode score totalMarks passMark passed certificateNo startedAt submittedAt")
@@ -364,8 +392,119 @@ const studentCertificate = wrap(async (req, res) => {
   res.json({ success: true, certificate: a });
 });
 
+/* ---------------- LESSON QUIZZES (under a course video) ---------------- */
+
+// Published lesson quizzes of these videos, with the student's own results,
+// keyed by video id. Used by the student portal's video list.
+const lessonQuizzesFor = async (student, videoIds) => {
+  if (!videoIds.length) return {};
+  const quizzes = await Quiz.find({ video: { $in: videoIds }, isPublished: true }).sort({ createdAt: 1 }).lean();
+  if (!quizzes.length) return {};
+  const attempts = await QuizAttempt.find({ student: student._id, quiz: { $in: quizzes.map((q) => q._id) }, status: "Submitted" })
+    .select("quiz score totalMarks").lean();
+  const courses = await enrolledCourses(student);
+  const out = {};
+  quizzes.forEach((q) => {
+    const key = String(q.video);
+    if (out[key]) return; // one quiz per video: the first one added
+    const mine = attempts.filter((a) => String(a.quiz) === String(q._id));
+    out[key] = {
+      _id: q._id,
+      title: q.title,
+      titleBn: q.titleBn,
+      description: q.description,
+      questionCount: perAttempt(q),
+      totalMarks: attemptMarks(q),
+      timeLimit: q.timeLimit,
+      allowRetake: q.allowRetake,
+      my: { attempts: mine.length, bestScore: mine.reduce((m, a) => (m === null || a.score > m ? a.score : m), null), enrolled: mayTake(q, courses) },
+    };
+  });
+  return out;
+};
+
+const loadLessonQuiz = async (id) => (mongoose.isValidObjectId(id) ? Quiz.findOne({ _id: id, isPublished: true, video: { $ne: null } }) : null);
+
+// Right answers of a finished attempt, so the student can learn from it.
+const reviewOf = (quiz, attempt) => attemptQuestions(quiz, attempt).map((q, i) => ({
+  _id: q._id, text: q.text, textBn: q.textBn, options: q.options, correct: q.correct, chosen: attempt.answers?.[i] ?? -1,
+}));
+
+const lessonAttemptOut = (quiz, attempt) => ({ _id: attempt._id, startedAt: attempt.startedAt, deadline: deadlineOf(quiz, attempt), questions: studentQuestions(attemptQuestions(quiz, attempt)) });
+
+// The quiz under a video: a running attempt's questions, or the last result.
+const lessonQuiz = wrap(async (req, res) => {
+  const quiz = await loadLessonQuiz(req.params.id);
+  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  let running = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
+  if (running && (await expireIfLate(quiz, running))) running = null;
+  const last = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "Submitted" }).sort({ submittedAt: -1 });
+  const enrolled = mayTake(quiz, await enrolledCourses(req.student));
+  res.json({
+    enrolled,
+    attempt: running && enrolled ? lessonAttemptOut(quiz, running) : null,
+    lastResult: last ? { score: last.score, totalMarks: last.totalMarks, submittedAt: last.submittedAt, review: reviewOf(quiz, last) } : null,
+    serverTime: new Date(),
+  });
+});
+
+const startLessonQuiz = wrap(async (req, res) => {
+  const quiz = await loadLessonQuiz(req.params.id);
+  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  if (!quiz.questions.length) return fail(res, 400, "This quiz has no questions yet.");
+  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED);
+  let attempt = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
+  if (attempt && (await expireIfLate(quiz, attempt))) attempt = null;
+  if (!attempt) {
+    const done = await QuizAttempt.countDocuments({ quiz: quiz._id, student: req.student._id, status: "Submitted" });
+    if (done && !quiz.allowRetake) return fail(res, 400, "You have already taken this quiz. It can be taken only once.");
+    const drawn = shuffled(quiz.questions).slice(0, perAttempt(quiz)).map((q) => q._id);
+    attempt = await QuizAttempt.create({ quiz: quiz._id, student: req.student._id, questionIds: drawn, startedAt: new Date() });
+  }
+  res.json({ success: true, attempt: lessonAttemptOut(quiz, attempt), serverTime: new Date() });
+});
+
+// Grades the attempt and shows the right answers. No certificate.
+const submitLessonQuiz = wrap(async (req, res) => {
+  const quiz = await loadLessonQuiz(req.params.id);
+  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  const attempt = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
+  if (!attempt) return fail(res, 400, "Press Start to begin the quiz.");
+  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED);
+  if (await expireIfLate(quiz, attempt)) return fail(res, 400, "The time for this quiz is over.");
+
+  const given = req.body && typeof req.body.answers === "object" && req.body.answers ? req.body.answers : {};
+  let score = 0;
+  const asked = attemptQuestions(quiz, attempt);
+  const answers = asked.map((q) => {
+    const raw = given[q._id.toString()];
+    const pick = raw === undefined || raw === null || raw === "" ? -1 : Number(raw);
+    const choice = Number.isInteger(pick) && pick >= 0 && pick < q.options.length ? pick : -1;
+    if (choice === q.correct) score += Number(q.marks) || 0;
+    return choice;
+  });
+  const student = req.student;
+  Object.assign(attempt, {
+    status: "Submitted",
+    answers,
+    score,
+    totalMarks: totalOf(asked),
+    passMark: quiz.passMark,
+    passed: score >= quiz.passMark,
+    quizTitle: quiz.title,
+    quizTitleBn: quiz.titleBn,
+    studentName: student.name,
+    studentNameBn: student.nameBn || "",
+    studentCode: student.studentId,
+    submittedAt: new Date(),
+  });
+  await attempt.save();
+  res.json({ success: true, result: { score, totalMarks: attempt.totalMarks, submittedAt: attempt.submittedAt, review: reviewOf(quiz, attempt) } });
+});
+
 module.exports = {
   listQuizzes, getQuiz, createQuiz, listTemplates, createFromTemplate, updateQuiz, setPublished, deleteQuiz, listAttempts,
   publicQuizzes, verifyCertificate,
   studentQuizList, studentQuiz, startQuiz, submitQuiz, studentCertificate,
+  lessonQuizzesFor, lessonQuiz, startLessonQuiz, submitLessonQuiz,
 };

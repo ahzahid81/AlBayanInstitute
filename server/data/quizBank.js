@@ -241,6 +241,34 @@ const ENGLISH = [
   ["Choose the polite request:", "ভদ্র অনুরোধটি বেছে নিন:", ["Could you please open the window?", "Open the window.", "You open window now.", "Window open, please you."], 0],
 ];
 
+// Lesson quizzes for the Ilm course videos, from the lesson notes
+// "নববির ৪০ হাদিসের গুরুত্ব". Each is linked to one video and shown under it.
+const ILM_LESSON_1 = [
+  ["Who compiled Al-Arba'in an-Nawawi?", "আরবাঈন আন-নববী গ্রন্থটি কে সংকলন করেছেন?", ["Imam Abu Zakariya Yahya ibn Sharaf an-Nawawi / ইমাম আবু যাকারিয়া ইয়াহইয়া ইবনু শারাফ আন-নববী (রহ.)", "Hafiz Ibn Rajab al-Hanbali / হাফিজ ইবনু রজব আল-হাম্বলী (রহ.)", "Imam Ibn Daqiq al-Eid / ইমাম ইবনু দাকীকুল ঈদ (রহ.)", "Shaykh Muhammad ibn Salih al-Uthaymin / শায়খ মুহাম্মাদ ইবনু সালিহ আল-উসাইমীন (রহ.)"], 0],
+  ["In which Hijri year did Imam an-Nawawi pass away?", "ইমাম নববী (রহ.) কত হিজরিতে ইন্তেকাল করেন?", ["676 AH / ৬৭৬ হিজরি", "606 AH / ৬০৬ হিজরি", "795 AH / ৭৯৫ হিজরি", "702 AH / ৭০২ হিজরি"], 0],
+  ["How many hadiths are in the book?", "গ্রন্থটিতে মোট কতটি হাদিস রয়েছে?", ["42 / ৪২টি", "40 / ৪০টি", "50 / ৫০টি", "38 / ৩৮টি"], 0],
+  ["The book has 42 hadiths, so why is it called 'forty'?", "গ্রন্থে ৪২টি হাদিস থাকলেও একে 'চল্লিশ' বলা হয় কেন?", ["Arabs leave out a small extra part when stating a number / আরবরা সংখ্যার ভগ্নাংশ বা সামান্য অতিরিক্ত অংশ বাদ দিয়ে সংখ্যা বলে থাকে", "Another scholar added two hadiths later / দুটি হাদিস পরে অন্য একজন আলেম যোগ করেছেন", "Two hadiths are weak, so they are not counted / দুটি হাদিস দুর্বল হওয়ায় গণনা করা হয় না", "The last two hadiths count as an introduction / শেষ দুটি হাদিস ভূমিকা হিসেবে গণ্য হয়"], 0],
+  ["What is the full Arabic name of the book?", "গ্রন্থটির পূর্ণ আরবি নাম কী?", ["الأربعون في مباني الإسلام وقواعد الأحكام (Al-Arba'un fi Mabani al-Islam wa Qawa'id al-Ahkam)", "رياض الصالحين (Riyad as-Salihin)", "عمدة الأحكام ('Umdat al-Ahkam)", "جامع العلوم والحكم (Jami' al-Ulum wal-Hikam)"], 0],
+  ["Which of these was one of Imam an-Nawawi's aims in writing the book?", "নিচের কোনটি গ্রন্থটি রচনায় ইমাম নববী (রহ.)-এর একটি উদ্দেশ্য ছিল?", ["To pass on the hadiths of the Messenger ﷺ to people / রাসূলুল্লাহ ﷺ-এর হাদিস মানুষের কাছে পৌঁছে দেওয়া", "To collect the fiqh rulings of only one madhhab / শুধু একটি মাজহাবের ফিকহি মাসআলা সংকলন করা", "To teach Arabic grammar / আরবি ব্যাকরণ শেখানো", "To record the history of Islam / ইসলামের ইতিহাস লিখে রাখা"], 0],
+  ["What does 'Jawami' al-Kalim' (جوامع الكلم) mean?", "জাওয়ামিউল কালিম (جوامع الكلم) বলতে কী বোঝায়?", ["Few words carrying a wide and deep meaning / অল্প কথায় অনেক ব্যাপক ও গভীর অর্থ প্রকাশ করা", "A long, detailed speech / দীর্ঘ ও বিস্তারিত বক্তৃতা", "Speaking in poetic rhyme / কবিতার ছন্দে কথা বলা", "A collection of Quran verses / কুরআনের আয়াতের সংকলন"], 0],
+  ["The hadith «لا ضرر ولا ضرار» is the basis of which principle?", "«لا ضرر ولا ضرار» হাদিসটি কোন মূলনীতির ভিত্তি?", ["Removing harm / ক্ষতি দূরীকরণের মূলনীতি", "Intention / নিয়তের মূলনীতি", "Avoiding doubtful matters / সন্দেহযুক্ত বিষয় পরিহারের মূলনীতি", "Sincere advice (nasihah) / নসিহতের মূলনীতি"], 0],
+  ["What does «الدين النصيحة» mean?", "«الدين النصيحة» এর অর্থ কী?", ["The religion is sincerity and sincere advice / দ্বীন হলো কল্যাণকামিতা ও আন্তরিক উপদেশ", "The religion is only worship / দ্বীন হলো শুধু ইবাদত", "The religion is gaining knowledge / দ্বীন হলো জ্ঞান অর্জন", "The religion is easy / দ্বীন হলো সহজ"], 0],
+  ["Who wrote 'Jami' al-Ulum wal-Hikam', a famous commentary on this book?", "এই গ্রন্থের প্রসিদ্ধ ব্যাখ্যাগ্রন্থ 'জামিউল উলূম ওয়াল হিকাম' কে লিখেছেন?", ["Hafiz Ibn Rajab al-Hanbali / হাফিজ ইবনু রজব আল-হাম্বলী (রহ.)", "Imam Ibn Daqiq al-Eid / ইমাম ইবনু দাকীকুল ঈদ (রহ.)", "Shaykh Salih Al ash-Shaykh / শায়খ সালিহ আল-শাইখ", "Imam an-Nawawi himself / ইমাম নববী (রহ.) নিজে"], 0],
+];
+
+const ILM_LESSON_2 = [
+  ["Imam an-Nawawi was a scholar of which madhhab?", "ইমাম নববী (রহ.) কোন মাজহাবের আলেম ছিলেন?", ["Shafi'i / শাফেয়ি", "Hanafi / হানাফি", "Maliki / মালেকি", "Hanbali / হাম্বলি"], 0],
+  ["Whose words is the lesson's biography of Imam an-Nawawi taken from?", "এই পাঠে ইমাম নববী (রহ.)-এর জীবনী কার বক্তব্য থেকে নেওয়া হয়েছে?", ["Shaykh Muhammad ibn Salih al-Uthaymin / শায়খ মুহাম্মাদ ইবনু সালিহ আল-উসাইমীন (রহ.)", "Hafiz Ibn Rajab al-Hanbali / হাফিজ ইবনু রজব আল-হাম্বলী (রহ.)", "Imam Ibn Daqiq al-Eid / ইমাম ইবনু দাকীকুল ঈদ (রহ.)", "Imam Abu Ja'far at-Tahawi / ইমাম আবু জাফর আত-তাহাবী (রহ.)"], 0],
+  ["Which of his books is on language?", "ভাষাবিজ্ঞানের ক্ষেত্রে ইমাম নববী (রহ.) কোন গ্রন্থ রচনা করেছেন?", ["Tahdhib al-Asma' wal-Lughat / তাহযীবুল আসমা ওয়াল লুগাত", "Riyad as-Salihin / রিয়াদুস সালিহীন", "'Umdat al-Ahkam / উমদাতুল আহকাম", "Jami' al-Ulum wal-Hikam / জামিউল উলূম ওয়াল হিকাম"], 0],
+  ["Which of his books is read in almost every mosque?", "ইমাম নববী (রহ.)-এর কোন গ্রন্থটি পাঠ করা হয় না এমন মসজিদ খুঁজে পাওয়া কঠিন?", ["Riyad as-Salihin / রিয়াদুস সালিহীন", "Tahdhib al-Asma' wal-Lughat / তাহযীবুল আসমা ওয়াল লুগাত", "'Umdat al-Ahkam / উমদাতুল আহকাম", "Al-Aqidah at-Tahawiyyah / আল-আকীদা আত-তাহাবিয়্যা"], 0],
+  ["According to the Shaykh, the wide acceptance of his books is a sign of what?", "শায়খের মতে, তাঁর গ্রন্থগুলোর ব্যাপক গ্রহণযোগ্যতা কীসের প্রমাণ?", ["His pure intention and sincerity (ikhlas) / তাঁর নিয়তের বিশুদ্ধতা ও ইখলাস", "His great wealth / তাঁর অনেক সম্পদ থাকা", "Support from rulers / শাসকদের পৃষ্ঠপোষকতা", "The books being very short / গ্রন্থগুলো খুব ছোট হওয়া"], 0],
+  ["What reward does a mujtahid get for a right and for a wrong judgment?", "মুজতাহিদ সঠিক ও ভুল সিদ্ধান্তে কী সওয়াব পান?", ["Two rewards if right, one reward if wrong / সঠিক হলে দুটি সওয়াব, ভুল হলে একটি সওয়াব", "One reward if right, none if wrong / সঠিক হলে একটি সওয়াব, ভুল হলে কোনো সওয়াব নেই", "One reward either way / উভয় ক্ষেত্রে একটি করে সওয়াব", "Ten rewards if right, a sin if wrong / সঠিক হলে দশটি সওয়াব, ভুল হলে গুনাহ"], 0],
+  ["What did Imam an-Nawawi do in some matters of Allah's names and attributes?", "আল্লাহর নাম ও গুণাবলির কিছু বিষয়ে ইমাম নববী (রহ.) কী করতেন?", ["He made ta'wil (interpretation) but did not deny them / তাওয়ীল (ব্যাখ্যা) করতেন, তবে সেগুলো অস্বীকার করতেন না", "He denied them outright / সেগুলো সরাসরি অস্বীকার করতেন", "He wrote nothing on it / এ বিষয়ে কিছুই লেখেননি", "He only quoted others' views / শুধু অন্যের মত উদ্ধৃত করতেন"], 0],
+  ["How do those who make ta'wil explain (استوى على العرش)?", "তাওয়ীলকারীরা (استوى على العرش) এর অর্থ কী বলেন?", ["He established control over the Throne (استولى) / আরশের উপর কর্তৃত্ব প্রতিষ্ঠা করেছেন (استولى)", "He created the Throne / আরশ সৃষ্টি করেছেন", "He came down from the Throne / আরশ থেকে নেমে এসেছেন", "He is beneath the Throne / আরশের নিচে আছেন"], 0],
+  ["Which verse does the Shaykh mention, hoping it applies to Imam an-Nawawi's mistakes?", "ইমাম নববী (রহ.)-এর ভুলগুলোর ব্যাপারে শায়খ কোন আয়াতটি উল্লেখ করে আশা প্রকাশ করেছেন?", ["إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ (Good deeds remove bad deeds / নিশ্চয়ই সৎকর্মসমূহ অসৎকর্মগুলোকে দূর করে দেয়, সূরা হূদ ১১:১১৪)", "إِنَّ مَعَ الْعُسْرِ يُسْرًا (With hardship comes ease / নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে)", "وَقُل رَّبِّ زِدْنِي عِلْمًا (My Lord, increase me in knowledge / হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন)", "إِنَّمَا يَخْشَى اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ (Only the knowledgeable truly fear Allah / আল্লাহর বান্দাদের মধ্যে আলেমরাই তাঁকে ভয় করে)"], 0],
+  ["How is Al-Arba'in an-Nawawiyyah different from 'Umdat al-Ahkam?", "উমদাতুল আহকাম থেকে আল-আরবাঈন আন-নববিয়্যাহ কীভাবে আলাদা?", ["'Umdat al-Ahkam is mainly fiqh chapters; the Arba'in covers many topics and chapters / উমদাতুল আহকাম মূলত ফিকহের অধ্যায়ের হাদিস, আর আরবাঈন বিভিন্ন বিষয় ও অধ্যায়ের হাদিস নিয়ে সংকলিত", "The Arba'in has only fiqh hadiths / আরবাঈনে শুধু ফিকহের হাদিস আছে", "The two books are exactly the same / দুটি গ্রন্থ হুবহু একই", "'Umdat al-Ahkam has no hadiths / উমদাতুল আহকামে কোনো হাদিস নেই"], 0],
+];
+
 const TEMPLATES = {
   ilm: {
     key: "ilm",
@@ -275,6 +303,30 @@ const TEMPLATES = {
     match: /english|ইংরেজি|ইংলিশ/i,
     questions: ENGLISH,
   },
+  "ilm-lesson-1": {
+    key: "ilm-lesson-1",
+    label: "Ilm course, lesson 1 video: importance of Al-Arba'in an-Nawawi",
+    title: "Lesson 1 Quiz: Importance of Al-Arba'in an-Nawawi",
+    titleBn: "পাঠ ১ কুইজ: আরবাঈন আন-নববী গ্রন্থের গুরুত্ব",
+    description: "10 questions on the first lesson. / প্রথম পাঠের উপর ১০টি প্রশ্ন।",
+    lesson: 1,
+    timeLimit: 0,
+    questionsPerAttempt: 0,
+    match: /\bilm\b|ইলম/i,
+    questions: ILM_LESSON_1,
+  },
+  "ilm-lesson-2": {
+    key: "ilm-lesson-2",
+    label: "Ilm course, lesson 2 video: life of Imam an-Nawawi",
+    title: "Lesson 2 Quiz: Life of Imam an-Nawawi",
+    titleBn: "পাঠ ২ কুইজ: ইমাম নববী (রহ.)-এর জীবনী",
+    description: "10 questions on the second lesson. / দ্বিতীয় পাঠের উপর ১০টি প্রশ্ন।",
+    lesson: 2,
+    timeLimit: 0,
+    questionsPerAttempt: 0,
+    match: /\bilm\b|ইলম/i,
+    questions: ILM_LESSON_2,
+  },
 };
 
 const shuffle = (list) => {
@@ -296,8 +348,10 @@ const buildFromTemplate = (key) => {
     description: t.description,
     timeLimit: t.timeLimit,
     questionsPerAttempt: t.questionsPerAttempt,
-    passMark: 25,
-    allowRetake: false,
+    lesson: t.lesson || null,
+    // A lesson quiz gives no certificate, and students may try again.
+    passMark: t.lesson ? 0 : 25,
+    allowRetake: Boolean(t.lesson),
     isPublished: false,
     questions: t.questions.map(([text, textBn, options, correct]) => {
       const order = shuffle(options.map((_, i) => i));
@@ -306,6 +360,6 @@ const buildFromTemplate = (key) => {
   };
 };
 
-const templateList = () => Object.values(TEMPLATES).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source }));
+const templateList = () => Object.values(TEMPLATES).map((t) => ({ key: t.key, label: t.label, title: t.title, questionCount: t.questions.length, match: t.match.source, lesson: t.lesson || null }));
 
-module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC, ENGLISH };
+module.exports = { TEMPLATES, buildFromTemplate, templateList, ILM, ARABIC, ENGLISH, ILM_LESSON_1, ILM_LESSON_2 };
