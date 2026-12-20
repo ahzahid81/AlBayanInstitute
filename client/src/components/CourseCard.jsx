@@ -22,20 +22,23 @@ export default function CourseCard({ course, onApply }) {
             <span className="relative text-7xl font-black text-amber-300/80 drop-shadow-lg">{course.name?.charAt(0)?.toUpperCase() || "?"}</span>
           </div>
         )}
-        <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-[11px] font-bold uppercase tracking-wider shadow-lg shadow-black/20">
-          <BadgeCheck className="w-3.5 h-3.5" />
-          {course.category || courseTypeLabel(course.courseType)}
-        </span>
-        {course.duration && (
-          <span className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-white text-xs font-semibold ring-1 ring-white/20">
-            <Clock className="w-3.5 h-3.5" />
-            {course.duration}
-          </span>
-        )}
       </div>
 
       <div className="flex flex-col flex-1 p-6 gap-4">
         <div>
+          {/* Tags sit here, not on the picture, so nothing covers the thumbnail. */}
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-[11px] font-bold uppercase tracking-wider">
+              <BadgeCheck className="w-3.5 h-3.5" />
+              {course.category || courseTypeLabel(course.courseType)}
+            </span>
+            {course.duration && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
+                <Clock className="w-3.5 h-3.5" />
+                {course.duration}
+              </span>
+            )}
+          </div>
           <h3 className="text-xl font-bold text-gray-900 leading-snug line-clamp-2">{course.name}</h3>
           {course.nameBn && <p className="text-sm text-gray-500">{course.nameBn}</p>}
         </div>
