@@ -20,10 +20,6 @@ import StudentLogin from "./pages/student/StudentLogin";
 import StudentRegister from "./pages/student/StudentRegister";
 import StudentPortal from "./pages/student/StudentPortal";
 import CourseVideoPage from "./pages/student/CourseVideoPage";
-import QuizList from "./pages/quiz/QuizList";
-import QuizTake from "./pages/quiz/QuizTake";
-import CertificatePage from "./pages/quiz/CertificatePage";
-import CertificateVerify from "./pages/quiz/CertificateVerify";
 
 // Staff panel
 import DashboardHome from "./pages/DashboardHome";
@@ -112,10 +108,6 @@ function App() {
         <Route path="/gallery" element={<AllGallery />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id/videos" element={<CourseVideoPage />} />
-        <Route path="/quiz" element={<QuizList />} />
-        <Route path="/quiz/:id" element={<QuizTake />} />
-        <Route path="/certificate/verify/:no" element={<CertificateVerify />} />
-        <Route path="/certificate/:id" element={<CertificatePage />} />
         <Route path="/order" element={<OrderPage />} />
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/login" element={<AuthRedirect><Login /></AuthRedirect>} />

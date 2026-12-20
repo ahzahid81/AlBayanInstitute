@@ -601,7 +601,6 @@ const NAV_LINKS = [
   { name: "About", href: "#about" },
   { name: "What we teach", href: "#programs" },
   { name: "Courses", href: "#courses" },
-  { name: "Quiz", href: "/quiz" },
   { name: "Books", href: "#books" },
   { name: "Daily Wisdom", href: "#daily" },
   { name: "Gallery", href: "#gallery" },

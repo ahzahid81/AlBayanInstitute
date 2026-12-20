@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Pencil, Trash2, Eye, EyeOff, ClipboardCheck, BarChart3, ExternalLink, Sparkles } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, ClipboardCheck, BarChart3, Sparkles } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Button, Badge, Spinner, Empty, ErrorBox, Modal, Field, Select, useFetch, errMsg } from "../../components/ui";
@@ -60,9 +60,8 @@ export default function Quizzes() {
       <PageHeader
         icon={ClipboardCheck}
         title="Quizzes"
-        subtitle="Quizzes on the website's Quiz page. Only signed-in students with an approved account can take them. Students who reach the pass mark get a certificate."
+        subtitle="Quizzes are hidden from the website for now. Students cannot see or take them. Questions and past results are kept here."
         actions={<>
-          <a href="/quiz" target="_blank" rel="noreferrer"><Button variant="secondary" icon={ExternalLink}>Open Quiz page</Button></a>
           <Button variant="soft" icon={Sparkles} onClick={() => openReady()}>Add ready-made quiz</Button>
           <Button icon={Plus} onClick={() => navigate("/admin/quizzes/new")}>New quiz</Button>
         </>}
