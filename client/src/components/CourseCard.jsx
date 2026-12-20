@@ -12,16 +12,16 @@ export default function CourseCard({ course, onApply }) {
 
   return (
     <article className="group relative flex flex-col rounded-3xl bg-white ring-1 ring-black/5 shadow-xl shadow-indigo-950/10 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-indigo-950/20">
-      <div className="relative aspect-[16/10] overflow-hidden bg-indigo-950">
+      {/* With a thumbnail the box takes the image's own shape, so the whole banner shows uncropped. */}
+      <div className={`relative overflow-hidden ${course.thumbnail ? "bg-white" : "aspect-[16/10] bg-indigo-950"}`}>
         {course.thumbnail ? (
-          <img src={fileUrl(course.thumbnail)} alt={course.name} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+          <img src={fileUrl(course.thumbnail)} alt={course.name} loading="lazy" decoding="async" className="block w-full h-auto transition-transform duration-700 group-hover:scale-[1.03]" />
         ) : (
           <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-900 to-indigo-950">
             <span className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden="true" />
             <span className="relative text-7xl font-black text-amber-300/80 drop-shadow-lg">{course.name?.charAt(0)?.toUpperCase() || "?"}</span>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-[11px] font-bold uppercase tracking-wider shadow-lg shadow-black/20">
           <BadgeCheck className="w-3.5 h-3.5" />
           {course.category || courseTypeLabel(course.courseType)}
@@ -32,13 +32,14 @@ export default function CourseCard({ course, onApply }) {
             {course.duration}
           </span>
         )}
-        <div className="absolute bottom-4 left-5 right-5">
-          <h3 className="text-xl font-bold text-white leading-snug line-clamp-2 drop-shadow">{course.name}</h3>
-          {course.nameBn && <p className="text-sm text-white/80">{course.nameBn}</p>}
-        </div>
       </div>
 
       <div className="flex flex-col flex-1 p-6 gap-4">
+        <div>
+          <h3 className="text-xl font-bold text-gray-900 leading-snug line-clamp-2">{course.name}</h3>
+          {course.nameBn && <p className="text-sm text-gray-500">{course.nameBn}</p>}
+        </div>
+
         {course.instructor && (
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-800 ring-2 ring-amber-300/70 flex items-center justify-center text-white font-bold flex-shrink-0">{initial}</div>
