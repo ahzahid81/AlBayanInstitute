@@ -23,7 +23,9 @@ export default function QuizForm() {
   useEffect(() => {
     if (!id) return;
     api.get(`/quizzes/${id}`)
-      .then((r) => setForm({ ...BLANK, ...r.data, course: r.data.course || "", video: r.data.video || "", questions: (r.data.questions || []).map((q) => ({ ...q, key: q._id })) }))
+      // Quizzes are Bangla only: one title and one question box. A quiz saved
+      // with separate English and Bangla text opens with its Bangla text.
+      .then((r) => setForm({ ...BLANK, ...r.data, title: r.data.titleBn || r.data.title, titleBn: "", course: r.data.course || "", video: r.data.video || "", questions: (r.data.questions || []).map((q) => ({ ...q, text: q.textBn || q.text, textBn: "", key: q._id })) }))
       .catch((e) => setLoadError(errMsg(e)));
   }, [id]);
 
@@ -85,8 +87,7 @@ export default function QuizForm() {
               }} placeholder="No video (website quiz)" options={(videos.data || []).map((v, i) => ({ value: v._id, label: `Video ${i + 1}: ${v.title}` }))} />
             </Field>
           )}
-          <Field label="Title (English)" required><Input value={form.title} onChange={set("title")} placeholder="Ramadan Quiz 2027" /></Field>
-          <Field label="Title (Bangla)"><Input value={form.titleBn} onChange={set("titleBn")} placeholder="রমজান কুইজ ২০২৭" /></Field>
+          <Field label="Title" className="sm:col-span-2" required><Input value={form.title} onChange={set("title")} placeholder="রমজান কুইজ ২০২৭" /></Field>
           <Field label="Description" className="sm:col-span-2"><Textarea value={form.description} onChange={set("description")} placeholder="What the quiz is about (optional)" /></Field>
           <Field label="Questions per student" hint={`0 = all ${form.questions.length}. Otherwise each student gets this many, picked at random, so the questions change.`}><Input type="number" min="0" value={form.questionsPerAttempt} onChange={set("questionsPerAttempt")} /></Field>
           <Field label="Time limit (minutes)" hint={form.video ? "Each question gets an equal share of this time (10 minutes for 10 questions = 1 minute each). 0 means no time limit." : "0 means no time limit"}><Input type="number" min="0" max="600" value={form.timeLimit} onChange={set("timeLimit")} /></Field>
@@ -107,9 +108,8 @@ export default function QuizForm() {
             <Button size="sm" variant="ghost" icon={ArrowDown} disabled={i === form.questions.length - 1} onClick={() => moveQ(i, 1)} aria-label="Move down" />
             <Button size="sm" variant="ghost" icon={Trash2} className="text-red-600" onClick={() => removeQ(i)} aria-label="Remove" />
           </>}>
-            <div className="grid sm:grid-cols-[1fr_1fr_90px] gap-4">
-              <Field label="Question (English)" required><Textarea rows={2} value={q.text} onChange={(e) => setQ(i, { text: e.target.value })} /></Field>
-              <Field label="Question (Bangla)"><Textarea rows={2} value={q.textBn} onChange={(e) => setQ(i, { textBn: e.target.value })} /></Field>
+            <div className="grid sm:grid-cols-[1fr_90px] gap-4">
+              <Field label="Question" required><Textarea rows={2} value={q.text} onChange={(e) => setQ(i, { text: e.target.value })} /></Field>
               <Field label="Marks"><Input type="number" min="0" value={q.marks} onChange={(e) => setQ(i, { marks: e.target.value })} /></Field>
             </div>
             <p className="mt-4 text-xs font-semibold text-gray-700">Options <span className="font-normal text-gray-400">(tick the right answer)</span></p>
@@ -118,7 +118,7 @@ export default function QuizForm() {
                 <div key={oi} className="flex items-center gap-2">
                   <button type="button" onClick={() => setQ(i, { correct: oi })} title="Right answer" className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border ${q.correct === oi ? "bg-emerald-600 border-emerald-600 text-white" : "border-gray-300 text-gray-300 hover:border-emerald-400"}`}><Check className="w-4 h-4" /></button>
                   <span className="text-sm font-semibold text-gray-500 w-4">{String.fromCharCode(65 + oi)}</span>
-                  <Input value={opt} onChange={(e) => setOption(i, oi, e.target.value)} placeholder={`Option ${String.fromCharCode(65 + oi)}`} />
+                  <Input value={opt} onChange={(e) => setOption(i, oi, e.target.value)} placeholder={`Option ${"কখগঘঙচছজ"[oi]}`} />
                   <Button size="sm" variant="ghost" icon={X} disabled={q.options.length <= 2} onClick={() => removeOption(i, oi)} aria-label="Remove option" />
                 </div>
               ))}

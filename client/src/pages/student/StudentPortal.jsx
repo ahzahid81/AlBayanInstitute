@@ -190,7 +190,7 @@ function Quizzes() {
   const { data, loading, error } = usePortal("/student-portal/quiz-points");
   if (loading) return <Spinner />;
   if (error) return <ErrorBox error={error} />;
-  if (!data.courses.length) return <Card><Empty icon={ClipboardCheck} title="এখনও কোনো কুইজ নেই" text="আপনার কোর্সের ভিডিওতে কুইজ যোগ হলে এখানে দেখা যাবে।" /></Card>;
+  if (!data.courses.length) return <Card><Empty icon={ClipboardCheck} title="এখনো কোনো কুইজ নেই" text="আপনার কোর্সের ভিডিওতে কুইজ যোগ হলে এখানে দেখা যাবে।" /></Card>;
   const full = data.pointsForFull;
   return (
     <div className="space-y-5">
