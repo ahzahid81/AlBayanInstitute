@@ -49,7 +49,7 @@ const summary = (q) => ({
   description: q.description,
   passMark: q.passMark,
   timeLimit: q.timeLimit,
-  allowRetake: q.allowRetake,
+  allowRetake: false,
   questionCount: perAttempt(q),
   bankSize: (q.questions || []).length,
   totalMarks: attemptMarks(q),
@@ -79,7 +79,7 @@ const readQuiz = (body = {}) => {
   const per = body.questionsPerAttempt === undefined || String(body.questionsPerAttempt).trim() === "" ? 0 : Number(body.questionsPerAttempt);
   if (!Number.isInteger(per) || per < 0) return { error: "Questions per student must be a whole number (0 = all)" };
   data.questionsPerAttempt = per;
-  data.allowRetake = bool(body.allowRetake);
+  data.allowRetake = false; // every quiz can be taken only once
   data.isPublished = bool(body.isPublished);
 
   const list = Array.isArray(body.questions) ? body.questions : [];
@@ -187,6 +187,12 @@ const createFromTemplate = wrap(async (req, res) => {
     if (course.nameBn) data.titleBn = `${course.nameBn} কুইজ`;
   }
   delete data.lesson;
+  // The admin can set the quiz's time when adding it (0 = no time limit).
+  if (req.body.timeLimit !== undefined && String(req.body.timeLimit).trim() !== "") {
+    const t = Number(req.body.timeLimit);
+    if (!Number.isFinite(t) || t < 0 || t > 600) return fail(res, 400, "Time limit must be 0 to 600 minutes");
+    data.timeLimit = Math.round(t);
+  }
   const quiz = await Quiz.create({ ...data, course: course?._id || null, video: video?._id || null, createdBy: req.user?._id || null });
   res.status(201).json({ success: true, quiz });
 });
@@ -288,6 +294,7 @@ const enrolledCourses = async (student) => {
 const quizCourseId = (quiz) => (quiz.course ? String(quiz.course._id || quiz.course) : null);
 const mayTake = (quiz, courses) => (quizCourseId(quiz) ? courses.has(quizCourseId(quiz)) : courses.size > 0);
 const NOT_ENROLLED = "Only students enrolled in this course by the office can take this quiz.";
+const NOT_ENROLLED_BN = "শুধু অফিস থেকে এই কোর্সে ভর্তি হওয়া শিক্ষার্থীরা এই কুইজ দিতে পারবে।";
 
 const loadPublished = async (id) => (mongoose.isValidObjectId(id) ? Quiz.findOne({ _id: id, isPublished: true }).populate("course", "name nameBn") : null);
 
@@ -320,7 +327,7 @@ const startQuiz = wrap(async (req, res) => {
   if (!attempt) {
     const done = await QuizAttempt.find({ quiz: quiz._id, student: req.student._id, status: "Submitted" }).select("passed").lean();
     if (done.some((a) => a.passed)) return fail(res, 400, "You have already passed this quiz. See your certificate.");
-    if (done.length && !quiz.allowRetake) return fail(res, 400, "You have already taken this quiz. It can be taken only once.");
+    if (done.length) return fail(res, 400, "You have already taken this quiz. It can be taken only once.");
     const drawn = shuffled(quiz.questions).slice(0, perAttempt(quiz)).map((q) => q._id);
     attempt = await QuizAttempt.create({ quiz: quiz._id, student: req.student._id, questionIds: drawn, startedAt: new Date() });
   }
@@ -416,7 +423,7 @@ const lessonQuizzesFor = async (student, videoIds) => {
       questionCount: perAttempt(q),
       totalMarks: attemptMarks(q),
       timeLimit: q.timeLimit,
-      allowRetake: q.allowRetake,
+      allowRetake: false,
       my: { attempts: mine.length, bestScore: mine.reduce((m, a) => (m === null || a.score > m ? a.score : m), null), enrolled: mayTake(q, courses) },
     };
   });
@@ -435,7 +442,7 @@ const lessonAttemptOut = (quiz, attempt) => ({ _id: attempt._id, startedAt: atte
 // The quiz under a video: a running attempt's questions, or the last result.
 const lessonQuiz = wrap(async (req, res) => {
   const quiz = await loadLessonQuiz(req.params.id);
-  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  if (!quiz) return fail(res, 404, "এই কুইজটি এখন পাওয়া যাচ্ছে না।");
   let running = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
   if (running && (await expireIfLate(quiz, running))) running = null;
   const last = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "Submitted" }).sort({ submittedAt: -1 });
@@ -450,14 +457,14 @@ const lessonQuiz = wrap(async (req, res) => {
 
 const startLessonQuiz = wrap(async (req, res) => {
   const quiz = await loadLessonQuiz(req.params.id);
-  if (!quiz) return fail(res, 404, "This quiz is not available.");
-  if (!quiz.questions.length) return fail(res, 400, "This quiz has no questions yet.");
-  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED);
+  if (!quiz) return fail(res, 404, "এই কুইজটি এখন পাওয়া যাচ্ছে না।");
+  if (!quiz.questions.length) return fail(res, 400, "এই কুইজে এখনো কোনো প্রশ্ন নেই।");
+  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED_BN);
   let attempt = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
   if (attempt && (await expireIfLate(quiz, attempt))) attempt = null;
   if (!attempt) {
     const done = await QuizAttempt.countDocuments({ quiz: quiz._id, student: req.student._id, status: "Submitted" });
-    if (done && !quiz.allowRetake) return fail(res, 400, "You have already taken this quiz. It can be taken only once.");
+    if (done) return fail(res, 400, "আপনি এই কুইজটি আগেই দিয়েছেন। এটি একবারই দেওয়া যায়।");
     const drawn = shuffled(quiz.questions).slice(0, perAttempt(quiz)).map((q) => q._id);
     attempt = await QuizAttempt.create({ quiz: quiz._id, student: req.student._id, questionIds: drawn, startedAt: new Date() });
   }
@@ -467,11 +474,11 @@ const startLessonQuiz = wrap(async (req, res) => {
 // Grades the attempt and shows the right answers. No certificate.
 const submitLessonQuiz = wrap(async (req, res) => {
   const quiz = await loadLessonQuiz(req.params.id);
-  if (!quiz) return fail(res, 404, "This quiz is not available.");
+  if (!quiz) return fail(res, 404, "এই কুইজটি এখন পাওয়া যাচ্ছে না।");
   const attempt = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
-  if (!attempt) return fail(res, 400, "Press Start to begin the quiz.");
-  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED);
-  if (await expireIfLate(quiz, attempt)) return fail(res, 400, "The time for this quiz is over.");
+  if (!attempt) return fail(res, 400, "কুইজ শুরু করতে \"কুইজ শুরু করুন\" চাপুন।");
+  if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED_BN);
+  if (await expireIfLate(quiz, attempt)) return fail(res, 400, "এই কুইজের সময় শেষ হয়ে গেছে।");
 
   const given = req.body && typeof req.body.answers === "object" && req.body.answers ? req.body.answers : {};
   let score = 0;

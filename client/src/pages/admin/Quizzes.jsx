@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, Eye, EyeOff, ClipboardCheck, BarChart3, Sparkles } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { PageHeader, Button, Badge, Spinner, Empty, ErrorBox, Modal, Field, Select, useFetch, errMsg } from "../../components/ui";
+import { PageHeader, Button, Badge, Spinner, Empty, ErrorBox, Modal, Field, Input, Select, useFetch, errMsg } from "../../components/ui";
 
 // Admin: the website quizzes. A lesson quiz (linked to a course video) is
 // shown to enrolled students under that video once published. Other quizzes
@@ -13,7 +13,7 @@ export default function Quizzes() {
   const [toast, setToast] = useState(null);
   const { data, loading, error, reload } = useFetch("/quizzes", { initial: [] });
   const quizzes = data || [];
-  const [ready, setReady] = useState(null); // { template, course, video } while the modal is open
+  const [ready, setReady] = useState(null); // { template, course, video, timeLimit } while the modal is open
   const [adding, setAdding] = useState(false);
   const templates = useFetch("/quizzes/templates", { initial: [] });
   const courses = useFetch("/courses?all=1", { initial: [] });
@@ -29,7 +29,7 @@ export default function Quizzes() {
     if (!t) return;
     const re = new RegExp(t.match, "i");
     const course = (courses.data || []).find((c) => re.test(`${c.name} ${c.nameBn || ""}`));
-    setReady({ template: t.key, course: course?._id || "", video: "" });
+    setReady({ template: t.key, course: course?._id || "", video: "", timeLimit: t.timeLimit ?? 10 });
   };
 
   const addReady = async () => {
@@ -82,7 +82,6 @@ export default function Quizzes() {
       ) : (
         <ul className="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100">
           {quizzes.map((q) => {
-            const impossible = q.totalMarks < q.passMark;
             return (
               <li key={q._id} className="p-4 flex flex-col sm:flex-row gap-4 sm:items-center">
                 <div className="flex-1 min-w-0">
@@ -93,10 +92,9 @@ export default function Quizzes() {
                   {q.titleBn && <p className="text-sm text-gray-500">{q.titleBn}</p>}
                   <p className="text-xs text-indigo-600 font-semibold mt-0.5">{q.course ? q.course.name : "No course (general)"}{q.video ? ` · Video: ${q.video.title || "removed"}` : ""}</p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {q.bankSize > q.questionCount ? `${q.questionCount} random of ${q.bankSize} questions` : `${q.questionCount} questions`} · {q.totalMarks} marks · {q.video ? "lesson quiz, no certificate" : `certificate at ${q.passMark}+`} · {q.timeLimit ? `${q.timeLimit} min` : "no time limit"} · {q.allowRetake ? "retakes allowed" : "one try"}
+                    {q.bankSize > q.questionCount ? `${q.questionCount} random of ${q.bankSize} questions` : `${q.questionCount} questions`} · {q.totalMarks} marks{q.video ? " · lesson quiz" : ""} · {q.timeLimit ? `${q.timeLimit} min` : "no time limit"} · one try
                   </p>
-                  {impossible && !q.video && <p className="text-xs text-red-600 mt-1">Total marks are below the pass mark, so nobody can get a certificate yet.</p>}
-                  <p className="text-xs text-gray-500 mt-1">{q.attempts} taken{!q.video && <> · <span className="text-emerald-700 font-semibold">{q.passed} certificates</span></>}</p>
+                  <p className="text-xs text-gray-500 mt-1">{q.attempts} taken</p>
                 </div>
                 <div className="flex gap-1.5 flex-wrap">
                   <Button size="sm" variant="soft" icon={BarChart3} onClick={() => navigate(`/admin/quizzes/${q._id}/results`)}>Results</Button>
@@ -123,11 +121,14 @@ export default function Quizzes() {
                 const t = (templates.data || []).find((x) => x.key === e.target.value);
                 const re = t ? new RegExp(t.match, "i") : null;
                 const course = re && (courses.data || []).find((c) => re.test(`${c.name} ${c.nameBn || ""}`));
-                setReady({ template: e.target.value, course: course?._id || ready.course, video: "" });
+                setReady((r) => ({ ...r, template: e.target.value, course: course?._id || r.course, video: "", timeLimit: t?.timeLimit ?? r.timeLimit }));
               }} options={(templates.data || []).map((t) => ({ value: t.key, label: `${t.label} · ${t.questionCount} questions` }))} />
             </Field>
             <Field label="Course" hint="The quiz is shown under this course on the Quiz page.">
               <Select value={ready.course} onChange={(e) => setReady((r) => ({ ...r, course: e.target.value, video: "" }))} placeholder="No course (general quiz)" options={(courses.data || []).map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
+            </Field>
+            <Field label="Time (minutes)" hint={readyTemplate?.lesson ? `Each question gets an equal share of this time (10 minutes for 10 questions = 1 minute each). 0 means no time limit.` : "0 means no time limit."}>
+              <Input type="number" min="0" max="600" value={ready.timeLimit} onChange={(e) => setReady((r) => ({ ...r, timeLimit: e.target.value }))} />
             </Field>
             {readyTemplate?.lesson ? (
               <>
@@ -140,10 +141,10 @@ export default function Quizzes() {
                     )}
                   </Field>
                 )}
-                <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 10 of the {readyTemplate.questionCount} questions, picked at random and in random order, has {readyTemplate.timeLimit || 10} minutes, and can take it only once. It gives no certificate. Check the questions, then publish it to show it under the video.</p>
+                <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 10 of the {readyTemplate.questionCount} questions, picked at random and in random order, has {Number(ready.timeLimit) > 0 ? `${ready.timeLimit} minutes` : "no time limit"}, and can take it only once. Check the questions, then publish it to show it under the video.</p>
               </>
             ) : (
-              <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 30 questions picked at random (30 marks), and a certificate needs 25. Check the questions, change anything you like, then publish it.</p>
+              <p className="text-sm text-gray-500">The quiz is added hidden, with 1 mark per question. Each student gets 30 questions picked at random (30 marks). Check the questions, change anything you like, then publish it.</p>
             )}
           </div>
         )}

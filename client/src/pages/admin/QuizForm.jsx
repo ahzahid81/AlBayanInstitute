@@ -31,9 +31,6 @@ export default function QuizForm() {
   if (!form) return <Spinner />;
 
   const bankTotal = form.questions.reduce((s, q) => s + (Number(q.marks) || 0), 0);
-  const per = Number(form.questionsPerAttempt) > 0 ? Math.min(Number(form.questionsPerAttempt), form.questions.length) : form.questions.length;
-  // Marks one student can get (a random draw assumes the average mark).
-  const total = form.questions.length ? Math.round((bankTotal / form.questions.length) * per * 100) / 100 : 0;
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
   const setQ = (i, patch) => setForm((f) => ({ ...f, questions: f.questions.map((q, j) => (j === i ? { ...q, ...patch } : q)) }));
   const setOption = (i, oi, value) => setQ(i, { options: form.questions[i].options.map((o, j) => (j === oi ? value : o)) });
@@ -72,7 +69,7 @@ export default function QuizForm() {
     <div className="max-w-4xl mx-auto pb-24">
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
       <button onClick={() => navigate("/admin/quizzes")} className="mb-3 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800"><ArrowLeft className="w-4 h-4" />Quizzes</button>
-      <PageHeader icon={ClipboardCheck} title={id ? "Edit quiz" : "New quiz"} subtitle="Multiple-choice questions. Students who score at least the pass mark get a certificate with their name." />
+      <PageHeader icon={ClipboardCheck} title={id ? "Edit quiz" : "New quiz"} subtitle="Multiple-choice questions." />
 
       <Card title="Quiz details">
         <div className="grid sm:grid-cols-2 gap-4">
@@ -80,7 +77,7 @@ export default function QuizForm() {
             <Select value={form.course || ""} onChange={(e) => setForm((f) => ({ ...f, course: e.target.value, video: "" }))} placeholder="No course (general quiz)" options={(courses.data || []).map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
           </Field>
           {form.course && (
-            <Field label="Video" className="sm:col-span-2" hint="Choose a video to make this a lesson quiz: enrolled students see it under that video once published. It uses the lesson format: 10 random MCQs, 1 minute each, 1 point each, one try, no certificate.">
+            <Field label="Video" className="sm:col-span-2" hint="Choose a video to make this a lesson quiz: enrolled students see it under that video once published. It uses the lesson format: 10 random MCQs, 1 minute each, 1 point each, one try.">
               <Select value={form.video || ""} onChange={(e) => {
                 const video = e.target.value;
                 // A video quiz uses the lesson quiz format: 10 random MCQs, 1 minute each, one try, 1 point each.
@@ -91,17 +88,10 @@ export default function QuizForm() {
           <Field label="Title (English)" required><Input value={form.title} onChange={set("title")} placeholder="Ramadan Quiz 2027" /></Field>
           <Field label="Title (Bangla)"><Input value={form.titleBn} onChange={set("titleBn")} placeholder="রমজান কুইজ ২০২৭" /></Field>
           <Field label="Description" className="sm:col-span-2"><Textarea value={form.description} onChange={set("description")} placeholder="What the quiz is about (optional)" /></Field>
-          <Field label="Pass mark (needed for a certificate)" required hint={`Each student's total right now: ${total} marks`}>
-            <Input type="number" min="0" value={form.passMark} onChange={set("passMark")} />
-          </Field>
           <Field label="Questions per student" hint={`0 = all ${form.questions.length}. Otherwise each student gets this many, picked at random, so the questions change.`}><Input type="number" min="0" value={form.questionsPerAttempt} onChange={set("questionsPerAttempt")} /></Field>
-          <Field label="Time limit (minutes)" hint="0 means no time limit"><Input type="number" min="0" max="600" value={form.timeLimit} onChange={set("timeLimit")} /></Field>
+          <Field label="Time limit (minutes)" hint={form.video ? "Each question gets an equal share of this time (10 minutes for 10 questions = 1 minute each). 0 means no time limit." : "0 means no time limit"}><Input type="number" min="0" max="600" value={form.timeLimit} onChange={set("timeLimit")} /></Field>
         </div>
-        {total < Number(form.passMark || 0) && (
-          <p className="mt-3 text-sm text-red-600">Each student's total ({total}) is below the pass mark ({form.passMark}). Add questions or marks, or nobody can get a certificate.</p>
-        )}
         <div className="mt-4 flex flex-col gap-2 text-sm text-gray-700">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={form.allowRetake} onChange={set("allowRetake")} className="rounded" />Students who fail can try again</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.isPublished} onChange={set("isPublished")} className="rounded" />Show on the website now</label>
         </div>
       </Card>

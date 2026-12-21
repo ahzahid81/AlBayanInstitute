@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { BarChart3, BookOpen, LogOut, Clock, Users, MapPin, Receipt, Phone, Video, ClipboardCheck, CheckCircle2, PlayCircle } from "lucide-react";
 import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
+import { bn, bnNum } from "../../lib/bangla";
 import { Card, Badge, StatusBadge, Spinner, ErrorBox, Empty, Tabs, Table, fmtDate, money, scheduleText, fileUrl, errMsg } from "../../components/ui";
 
 function usePortal(path, enabled = true) {
@@ -189,7 +190,7 @@ function Quizzes() {
   const { data, loading, error } = usePortal("/student-portal/quiz-points");
   if (loading) return <Spinner />;
   if (error) return <ErrorBox error={error} />;
-  if (!data.courses.length) return <Card><Empty icon={ClipboardCheck} title="No quizzes yet / এখনও কোনো কুইজ নেই" text="Lesson quizzes appear here when the institute adds them to your course videos. / আপনার কোর্সের ভিডিওতে কুইজ যোগ হলে এখানে দেখা যাবে।" /></Card>;
+  if (!data.courses.length) return <Card><Empty icon={ClipboardCheck} title="এখনও কোনো কুইজ নেই" text="আপনার কোর্সের ভিডিওতে কুইজ যোগ হলে এখানে দেখা যাবে।" /></Card>;
   const full = data.pointsForFull;
   return (
     <div className="space-y-5">
@@ -199,27 +200,26 @@ function Quizzes() {
           <Card key={c._id}>
             <p className="text-xs text-indigo-600 font-semibold">{c.name}{c.nameBn ? ` · ${c.nameBn}` : ""}</p>
             <div className="mt-1 flex items-end justify-between gap-3 flex-wrap">
-              <p className="text-sm text-gray-600">Quiz points / কুইজ পয়েন্ট</p>
-              <p className="text-sm text-gray-600">Exam marks / পরীক্ষার নম্বর: <span className="text-lg font-bold text-emerald-700">{c.marks}</span> / {data.examMarks}</p>
+              <p className="text-sm text-gray-600">কুইজ পয়েন্ট</p>
+              <p className="text-sm text-gray-600">পরীক্ষার নম্বর: <span className="text-lg font-bold text-emerald-700">{bnNum(c.marks)}</span> / {bnNum(data.examMarks)}</p>
             </div>
-            <p className="text-3xl font-bold text-gray-900">{c.points} <span className="text-base font-semibold text-gray-400">/ {full}</span></p>
+            <p className="text-3xl font-bold text-gray-900">{bnNum(c.points)} <span className="text-base font-semibold text-gray-400">/ {bnNum(full)}</span></p>
             <div className="mt-2 h-3 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={c.points} aria-valuemin={0} aria-valuemax={full}>
               <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all" style={{ width: `${pct}%` }} />
             </div>
-            <p className="mt-1.5 text-xs text-gray-500">{c.taken} of {c.quizzes.length} quizzes taken · 100 points = 1 mark in the final exam / {c.quizzes.length}টির মধ্যে {c.taken}টি কুইজ দেওয়া হয়েছে · ১০০ পয়েন্ট = ফাইনাল পরীক্ষায় ১ নম্বর</p>
+            <p className="mt-1.5 text-xs text-gray-500">{bnNum(c.quizzes.length)}টির মধ্যে {bnNum(c.taken)}টি কুইজ দেওয়া হয়েছে · ১০০ পয়েন্ট = ফাইনাল পরীক্ষায় ১ নম্বর</p>
             <ul className="mt-4 divide-y divide-gray-100 border-t border-gray-100">
               {c.quizzes.map((q, i) => (
                 <li key={q._id} className="py-3 flex items-center gap-3">
                   <span className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${q.score !== null ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-400"}`}>{q.score !== null ? <CheckCircle2 className="w-5 h-5" /> : <ClipboardCheck className="w-5 h-5" />}</span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] text-gray-400">Lesson {i + 1}{q.videoTitle ? ` · ${q.videoTitle}` : ""}</p>
-                    <p className="text-sm font-semibold text-gray-900 leading-snug">{q.titleBn || q.title}</p>
-                    {q.titleBn && <p className="text-xs text-gray-500">{q.title}</p>}
+                    <p className="text-[11px] text-gray-400">পাঠ {bnNum(i + 1)}{q.videoTitle ? ` · ${q.videoTitle}` : ""}</p>
+                    <p className="text-sm font-semibold text-gray-900 leading-snug">{q.titleBn || bn(q.title)}</p>
                   </div>
                   {q.score !== null ? (
-                    <span className="text-sm font-bold text-emerald-700 whitespace-nowrap">{q.score} / {q.totalMarks} pts</span>
+                    <span className="text-sm font-bold text-emerald-700 whitespace-nowrap">{bnNum(q.score)} / {bnNum(q.totalMarks)} পয়েন্ট</span>
                   ) : (
-                    <Link to={`/courses/${c._id}/videos${q.video ? `?video=${q.video}` : ""}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 whitespace-nowrap"><PlayCircle className="w-4 h-4" />Take quiz / কুইজ দিন</Link>
+                    <Link to={`/courses/${c._id}/videos${q.video ? `?video=${q.video}` : ""}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 whitespace-nowrap"><PlayCircle className="w-4 h-4" />কুইজ দিন</Link>
                   )}
                 </li>
               ))}
@@ -257,7 +257,7 @@ export default function StudentPortal() {
       </header>
       <main className="max-w-6xl mx-auto px-4 py-6">
         <div className="mb-5 overflow-x-auto"><Tabs value={tab} onChange={setTab} tabs={[
-          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "Quiz / কুইজ" },
+          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "কুইজ" },
         ]} /></div>
         {tab === "home" && (dash.loading ? <Spinner /> : dash.error ? <ErrorBox error={dash.error} /> : <Home d={dash.data} />)}
         {tab === "fees" && <Fees />}

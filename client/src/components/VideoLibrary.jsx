@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PlayCircle, Video, ClipboardCheck } from "lucide-react";
 import { cx } from "./ui";
 import LessonQuiz from "./LessonQuiz";
+import { bnNum } from "../lib/bangla";
 import { ytThumb, ytEmbed } from "../lib/youtube";
 
 // Player + lesson list for the course videos a signed-in student can watch.
@@ -53,9 +54,9 @@ export default function VideoLibrary({ courses = [], showCourseTitle = true, ini
           <p className="px-4 py-3 border-b border-gray-100 text-sm font-bold text-gray-800 flex items-center gap-2"><Video className="w-4 h-4 text-indigo-600" />Lessons · {videos.length}</p>
           {quizzed.length > 0 && quizzed[0].quiz.my?.enrolled && (
             <div className="px-4 py-3 border-b border-gray-100 bg-emerald-50/60">
-              <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5"><ClipboardCheck className="w-3.5 h-3.5" />Quiz points / কুইজ পয়েন্ট</p>
-              <p className="text-sm text-gray-800"><span className="text-lg font-bold">{points}</span> / 1000 points · <span className="font-semibold">{examMarks}</span> of 10 exam marks / ১০০০-এর মধ্যে {points} পয়েন্ট · পরীক্ষার ১০ নম্বরের মধ্যে {examMarks}</p>
-              <p className="text-[11px] text-gray-500">{taken} of {quizzed.length} quizzes taken. 100 points = 1 mark in the final exam (10 marks for 1000 points). / {quizzed.length}টির মধ্যে {taken}টি কুইজ দেওয়া হয়েছে। ১০০ পয়েন্ট = ফাইনাল পরীক্ষায় ১ নম্বর (১০০০ পয়েন্টে ১০ নম্বর)।</p>
+              <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5"><ClipboardCheck className="w-3.5 h-3.5" />কুইজ পয়েন্ট</p>
+              <p className="text-sm text-gray-800">১০০০-এর মধ্যে <span className="text-lg font-bold">{bnNum(points)}</span> পয়েন্ট · পরীক্ষার ১০ নম্বরের মধ্যে <span className="font-semibold">{bnNum(examMarks)}</span></p>
+              <p className="text-[11px] text-gray-500">{bnNum(quizzed.length)}টির মধ্যে {bnNum(taken)}টি কুইজ দেওয়া হয়েছে। ১০০ পয়েন্ট = ফাইনাল পরীক্ষায় ১ নম্বর (১০০০ পয়েন্টে ১০ নম্বর)।</p>
             </div>
           )}
           <ol className="max-h-[32rem] overflow-y-auto divide-y divide-gray-50">
@@ -69,7 +70,7 @@ export default function VideoLibrary({ courses = [], showCourseTitle = true, ini
                       {active && <span className="absolute inset-0 bg-indigo-900/50 flex items-center justify-center"><PlayCircle className="w-6 h-6 text-white" /></span>}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] text-gray-400">Lesson {i + 1}{v.quiz && <span className="ml-1.5 inline-flex items-center gap-0.5 text-emerald-600 font-semibold"><ClipboardCheck className="w-3 h-3" />Quiz / কুইজ</span>}</span>
+                      <span className="block text-[11px] text-gray-400">Lesson {i + 1}{v.quiz && <span className="ml-1.5 inline-flex items-center gap-0.5 text-emerald-600 font-semibold"><ClipboardCheck className="w-3 h-3" />কুইজ</span>}</span>
                       <span className={cx("block text-sm font-semibold leading-snug line-clamp-2", active ? "text-indigo-700" : "text-gray-800")}>{v.title}</span>
                     </span>
                   </button>
