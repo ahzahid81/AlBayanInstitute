@@ -92,7 +92,7 @@ export default function Quizzes() {
                   {q.titleBn && <p className="text-sm text-gray-500">{q.titleBn}</p>}
                   <p className="text-xs text-indigo-600 font-semibold mt-0.5">{q.course ? q.course.name : "No course (general)"}{q.video ? ` · Video: ${q.video.title || "removed"}` : ""}</p>
                   <p className="text-xs text-gray-500 mt-1">
-                    {q.bankSize > q.questionCount ? `${q.questionCount} random of ${q.bankSize} questions` : `${q.questionCount} questions`} · {q.totalMarks} marks{q.video ? " · lesson quiz" : ""} · {q.timeLimit ? `${q.timeLimit} min` : "no time limit"} · one try
+                    {q.bankSize > q.questionCount ? `${q.questionCount} random of ${q.bankSize} questions` : `${q.questionCount} questions`} · {q.totalMarks} marks{q.video ? " · lesson quiz" : ""}{q.autoUpdate ? " · updates itself from the question bank" : ""} · {q.timeLimit ? `${q.timeLimit} min` : "no time limit"} · one try
                   </p>
                   <p className="text-xs text-gray-500 mt-1">{q.attempts} taken</p>
                 </div>

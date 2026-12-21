@@ -31,6 +31,9 @@ const quizSchema = new mongoose.Schema(
     isPublished: { type: Boolean, default: false },
     questions: { type: [questionSchema], default: [] },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher", default: null },
+    // A ready-made quiz (data/quizBank.js) that updates itself when its bank changes.
+    template: { type: String, default: null },
+    templateHash: { type: String, default: "" },
   },
   { timestamps: true }
 );

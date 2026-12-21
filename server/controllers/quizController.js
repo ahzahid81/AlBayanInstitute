@@ -7,6 +7,7 @@ const Enrollment = require("../models/Enrollment");
 const CourseVideo = require("../models/CourseVideo");
 const { buildFromTemplate, templateList } = require("../data/quizBank");
 const { wrap, fail } = require("../utils/http");
+const { ensureLessonQuizzesSynced, templateHash } = require("../utils/quizSync");
 
 const GRACE_MS = 2 * 60 * 1000; // a slow connection may submit a little after the timer ends
 
@@ -108,6 +109,7 @@ const readQuiz = (body = {}) => {
 /* ---------------- ADMIN ---------------- */
 
 const listQuizzes = wrap(async (req, res) => {
+  await ensureLessonQuizzesSynced();
   const quizzes = await Quiz.find().populate("course", "name nameBn").populate("video", "title").sort({ createdAt: -1 }).lean();
   const stats = await QuizAttempt.aggregate([
     { $match: { status: "Submitted" } },
@@ -120,6 +122,7 @@ const listQuizzes = wrap(async (req, res) => {
     createdAt: q.createdAt,
     attempts: map[q._id.toString()]?.attempts || 0,
     passed: map[q._id.toString()]?.passed || 0,
+    autoUpdate: Boolean(q.template),
   })));
 });
 
@@ -164,6 +167,8 @@ const listTemplates = wrap(async (req, res) => res.json(templateList()));
 const createFromTemplate = wrap(async (req, res) => {
   const data = buildFromTemplate(req.body.template);
   if (!data) return fail(res, 400, "Choose a ready-made quiz");
+  // A lesson quiz remembers its template, so it updates when the bank changes.
+  if (data.lesson) Object.assign(data, { template: req.body.template, templateHash: templateHash(req.body.template) });
   let course = null;
   if (req.body.course) {
     if (!mongoose.isValidObjectId(req.body.course)) return fail(res, 400, "Choose a course");
@@ -405,6 +410,7 @@ const studentCertificate = wrap(async (req, res) => {
 // keyed by video id. Used by the student portal's video list.
 const lessonQuizzesFor = async (student, videoIds) => {
   if (!videoIds.length) return {};
+  await ensureLessonQuizzesSynced();
   const quizzes = await Quiz.find({ video: { $in: videoIds }, isPublished: true }).sort({ createdAt: 1 }).lean();
   if (!quizzes.length) return {};
   const attempts = await QuizAttempt.find({ student: student._id, quiz: { $in: quizzes.map((q) => q._id) }, status: "Submitted" })
@@ -430,7 +436,11 @@ const lessonQuizzesFor = async (student, videoIds) => {
   return out;
 };
 
-const loadLessonQuiz = async (id) => (mongoose.isValidObjectId(id) ? Quiz.findOne({ _id: id, isPublished: true, video: { $ne: null } }) : null);
+const loadLessonQuiz = async (id) => {
+  if (!mongoose.isValidObjectId(id)) return null;
+  await ensureLessonQuizzesSynced();
+  return Quiz.findOne({ _id: id, isPublished: true, video: { $ne: null } });
+};
 
 // Right answers of a finished attempt, so the student can learn from it.
 const reviewOf = (quiz, attempt) => attemptQuestions(quiz, attempt).map((q, i) => ({
@@ -521,6 +531,7 @@ const marksFor = (points) => Math.min(QUIZ_EXAM_MARKS, Math.round((points / (POI
 const lessonQuizzesOf = async (courseIds, onlyPublished) => {
   const filter = { course: { $in: courseIds }, video: { $ne: null } };
   if (onlyPublished) filter.isPublished = true;
+  await ensureLessonQuizzesSynced();
   const quizzes = await Quiz.find(filter).select("course video title titleBn isPublished questionsPerAttempt questions.marks").populate("video", "title order createdAt").lean();
   return quizzes
     .map((q) => ({ _id: q._id, course: String(q.course), video: q.video?._id || null, videoTitle: q.video?.title || "", order: q.video?.order ?? 9999, title: q.title, titleBn: q.titleBn, isPublished: q.isPublished, totalMarks: attemptMarks(q) }))
