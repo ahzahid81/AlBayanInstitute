@@ -37,6 +37,7 @@ const admissionRoutes = require("./routes/admissionRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const courseVideoRoutes = require("./routes/courseVideoRoutes");
 const quizRoutes = require("./routes/quizRoutes");
+const progressReportRoutes = require("./routes/progressReportRoutes");
 const onlinePaymentRoutes = require("./routes/onlinePaymentRoutes");
 
 
@@ -127,6 +128,8 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/course-videos", courseVideoRoutes);
 
 app.use("/api/quizzes", quizRoutes);
+
+app.use("/api/progress-report", progressReportRoutes);
 
 app.use("/api/online-payments", onlinePaymentRoutes);
 

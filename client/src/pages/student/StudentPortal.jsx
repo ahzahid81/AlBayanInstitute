@@ -5,8 +5,9 @@ import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
 import { bn, bnNum } from "../../lib/bangla";
 import StudentHomework from "./StudentHomework";
-import MobilePay from "../../components/MobilePay";
+import ProgressReport from "../../components/ProgressReport";
 import NotificationBell from "../../components/NotificationBell";
+import MobilePay from "../../components/MobilePay";
 import { Card, Badge, StatusBadge, Spinner, ErrorBox, Empty, Tabs, Table, fmtDate, money, scheduleText, fileUrl, errMsg } from "../../components/ui";
 
 function usePortal(path, enabled = true) {
@@ -242,6 +243,13 @@ function Quizzes() {
   );
 }
 
+function Report() {
+  const { data, loading, error } = usePortal("/progress-report/me");
+  if (loading) return <Spinner />;
+  if (error) return <ErrorBox error={error} />;
+  return <ProgressReport data={data} />;
+}
+
 export default function StudentPortal() {
   const navigate = useNavigate();
   const hasSession = Boolean(localStorage.getItem("studentToken") && localStorage.getItem("student"));
@@ -275,7 +283,7 @@ export default function StudentPortal() {
       </header>
       <main className="max-w-6xl mx-auto px-4 py-6">
         <div className="mb-5 overflow-x-auto"><Tabs value={tab} onChange={setTab} tabs={[
-          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "homework", label: "Homework" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "কুইজ" },
+          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "homework", label: "Homework" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "কুইজ" }, { value: "report", label: "Progress report" },
         ]} /></div>
         {tab === "home" && (dash.loading ? <Spinner /> : dash.error ? <ErrorBox error={dash.error} /> : <Home d={dash.data} />)}
         {tab === "fees" && <Fees />}
@@ -285,6 +293,7 @@ export default function StudentPortal() {
         {tab === "homework" && <Homework />}
         {tab === "videos" && <Videos />}
         {tab === "quizzes" && <Quizzes />}
+        {tab === "report" && <Report />}
       </main>
     </div>
   );

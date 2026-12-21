@@ -50,6 +50,7 @@ import Exams from "./pages/exams/Exams";
 import MarksEntry from "./pages/exams/MarksEntry";
 import ExamResults from "./pages/exams/ExamResults";
 import ReportCardPage from "./pages/exams/ReportCardPage";
+import ProgressReportPage from "./pages/students/ProgressReportPage";
 import AdmitCards from "./pages/exams/AdmitCards";
 import ExamAttendance from "./pages/exam/ExamAttendance";
 import Orders from "./pages/orders/Orders";
@@ -141,6 +142,7 @@ function App() {
           <Route path="/students/signups" element={<Only roles={ADMIN}><SignupRequests /></Only>} />
           <Route path="/students/:id" element={<Only roles={OFFICE}><StudentDetails /></Only>} />
           <Route path="/students/:id/edit" element={<Only roles={OFFICE}><StudentForm /></Only>} />
+          <Route path="/students/:id/progress-report" element={<Only roles={OFFICE}><ProgressReportPage /></Only>} />
 
           <Route path="/finance/collect" element={<Only roles={OFFICE}><CollectPayment /></Only>} />
           <Route path="/finance/online" element={<Only roles={OFFICE}><OnlinePayments /></Only>} />

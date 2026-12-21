@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Pencil, Wallet, KeyRound, Trash2, Plus, Phone, Mail, MapPin, Receipt, ArrowLeft, Printer } from "lucide-react";
+import { Pencil, Wallet, KeyRound, Trash2, Plus, Phone, Mail, MapPin, Receipt, ArrowLeft, Printer, FileBarChart } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import StudentFees from "../../components/StudentFees";
@@ -83,6 +83,7 @@ export default function StudentDetails() {
           </div>
           <div className="flex flex-wrap gap-2 print:hidden">
             {isOffice && <Button icon={Wallet} onClick={() => navigate(`/finance/collect?student=${id}`)}>Collect fee</Button>}
+            {isOffice && <Button variant="secondary" icon={FileBarChart} onClick={() => navigate(`/students/${id}/progress-report`)}>Progress report</Button>}
             {isOffice && <Button variant="secondary" icon={Pencil} onClick={() => navigate(`/students/${id}/edit`)}>Edit</Button>}
             {isOffice && <Button variant="ghost" icon={KeyRound} onClick={resetPassword} title="Reset password" />}
             {isAdmin && <Button variant="ghost" icon={Trash2} className="text-red-600" onClick={remove} title="Delete" />}
