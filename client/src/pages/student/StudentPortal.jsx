@@ -5,6 +5,7 @@ import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
 import { bn, bnNum } from "../../lib/bangla";
 import StudentHomework from "./StudentHomework";
+import MobilePay from "../../components/MobilePay";
 import NotificationBell from "../../components/NotificationBell";
 import { Card, Badge, StatusBadge, Spinner, ErrorBox, Empty, Tabs, Table, fmtDate, money, scheduleText, fileUrl, errMsg } from "../../components/ui";
 
@@ -86,6 +87,7 @@ function Fees() {
   if (error) return <ErrorBox error={error} />;
   return (
     <div className="space-y-5">
+      <MobilePay enrollments={data.enrollments} />
       {data.enrollments.map((e) => (
         <Card key={`${e.courseName}${e.batchName}`} padded={false} title={`${e.courseName} · ${e.batchName}`} actions={<span className="text-sm">Due: <b className={e.totalDue ? "text-red-600" : "text-emerald-600"}>{money(e.totalDue)}</b></span>}>
           <div className="overflow-x-auto">
