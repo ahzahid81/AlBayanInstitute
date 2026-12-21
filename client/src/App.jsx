@@ -40,6 +40,7 @@ import PaymentHistory from "./pages/finance/PaymentHistory";
 import PaymentReceipt from "./pages/finance/PaymentReceipt";
 import InstituteStatement from "./pages/finance/InstituteStatement";
 import FinanceReports from "./pages/finance/FinanceReports";
+import OnlinePayments from "./pages/finance/OnlinePayments";
 import DailyAttendance from "./pages/attendance/DailyAttendance";
 import AttendanceReport from "./pages/attendance/AttendanceReport";
 import AttendanceManage from "./pages/attendance/AttendanceManage";
@@ -142,6 +143,7 @@ function App() {
           <Route path="/students/:id/edit" element={<Only roles={OFFICE}><StudentForm /></Only>} />
 
           <Route path="/finance/collect" element={<Only roles={OFFICE}><CollectPayment /></Only>} />
+          <Route path="/finance/online" element={<Only roles={OFFICE}><OnlinePayments /></Only>} />
           <Route path="/finance/payments" element={<Only roles={OFFICE}><PaymentHistory /></Only>} />
           <Route path="/finance/statement" element={<Only roles={OFFICE}><InstituteStatement /></Only>} />
           <Route path="/finance/reports" element={<Only roles={OFFICE}><FinanceReports /></Only>} />

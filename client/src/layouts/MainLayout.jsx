@@ -37,6 +37,7 @@ import {
   UserCheck,
   ClipboardCheck,
   Trophy,
+  Smartphone,
 } from "lucide-react";
 
 const ALL = ["admin", "teacher", "account-manager"];
@@ -73,6 +74,7 @@ const navGroups = [
     label: "Finance",
     items: [
       { name: "Collect Payment", path: "/finance/collect", icon: Wallet, roles: OFFICE },
+      { name: "Online Payments", path: "/finance/online", icon: Smartphone, roles: OFFICE },
       { name: "Payment History", path: "/finance/payments", icon: Receipt, roles: OFFICE },
       { name: "Institute Statement", path: "/finance/statement", icon: Landmark, roles: OFFICE },
       { name: "Finance Reports", path: "/finance/reports", icon: BarChart3, roles: OFFICE },

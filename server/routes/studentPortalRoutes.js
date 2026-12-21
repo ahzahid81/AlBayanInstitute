@@ -11,6 +11,7 @@ const {
 } = require("../controllers/studentPortalController");
 const { getStudentVideos } = require("../controllers/courseVideoController");
 const { getMyApplications } = require("../controllers/admissionController");
+const { getNotifications, markNotificationsRead } = require("../controllers/notificationController");
 const { lessonQuiz, startLessonQuiz, submitLessonQuiz, myQuizPoints } = require("../controllers/quizController");
 
 router.get("/dashboard", protectStudent, getDashboard);
@@ -25,5 +26,8 @@ router.get("/lesson-quizzes/:id", protectStudent, lessonQuiz);
 router.post("/lesson-quizzes/:id/start", protectStudent, startLessonQuiz);
 router.post("/lesson-quizzes/:id/submit", protectStudent, submitLessonQuiz);
 router.get("/enroll-requests", protectStudent, getMyApplications);
+// Notification bell (homework, videos, quizzes, enrollment).
+router.get("/notifications", protectStudent, getNotifications);
+router.post("/notifications/read", protectStudent, markNotificationsRead);
 
 module.exports = router;

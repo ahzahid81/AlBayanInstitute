@@ -5,6 +5,7 @@ import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
 import { bn, bnNum } from "../../lib/bangla";
 import StudentHomework from "./StudentHomework";
+import NotificationBell from "../../components/NotificationBell";
 import { Card, Badge, StatusBadge, Spinner, ErrorBox, Empty, Tabs, Table, fmtDate, money, scheduleText, fileUrl, errMsg } from "../../components/ui";
 
 function usePortal(path, enabled = true) {
@@ -258,7 +259,10 @@ export default function StudentPortal() {
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" aria-hidden="true" />
         <div className="relative max-w-6xl mx-auto px-4 py-5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3"><img src="/AlBayanLogo.png" alt="" className="w-10 h-10 bg-white rounded-xl p-1 shadow-lg shadow-black/20" /><div><p className="font-bold leading-tight">Al Bayan Institute</p><p className="text-xs text-white/80">Student portal</p></div></Link>
-          <button onClick={logout} className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 ring-1 ring-white/20 backdrop-blur hover:bg-white/20 text-sm font-semibold transition"><LogOut className="w-4 h-4" />Log out</button>
+          <div className="flex items-center gap-2">
+            <NotificationBell onOpen={(t) => { if (t) setTab(t); }} />
+            <button onClick={logout} className="inline-flex items-center gap-2 whitespace-nowrap px-3 py-2 rounded-xl bg-white/10 ring-1 ring-white/20 backdrop-blur hover:bg-white/20 text-sm font-semibold transition"><LogOut className="w-4 h-4" />Log out</button>
+          </div>
         </div>
         {s && (
           <div className="relative max-w-6xl mx-auto px-4 pb-7 flex items-center gap-4">
