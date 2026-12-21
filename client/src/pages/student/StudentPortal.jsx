@@ -250,16 +250,20 @@ export default function StudentPortal() {
   const s = dash.data?.student;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-gradient-to-r from-indigo-700 to-emerald-600 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-3"><img src="/AlBayanLogo.png" alt="" className="w-10 h-10 bg-white rounded-xl p-1" /><div><p className="font-bold leading-tight">Al Bayan Institute</p><p className="text-xs text-white/80">Student portal</p></div></Link>
-          <button onClick={logout} className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-semibold"><LogOut className="w-4 h-4" />Log out</button>
+    <div className="min-h-screen app-canvas">
+      <header className="relative overflow-hidden bg-gradient-to-br from-indigo-800 via-indigo-700 to-purple-900 text-white">
+        <span className="pointer-events-none absolute inset-0 opacity-[0.08] dots-gold" aria-hidden="true" />
+        <span className="pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-amber-300/15 blur-3xl" aria-hidden="true" />
+        <span className="pointer-events-none absolute -bottom-28 -left-20 w-80 h-80 rounded-full bg-indigo-400/25 blur-3xl" aria-hidden="true" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" aria-hidden="true" />
+        <div className="relative max-w-6xl mx-auto px-4 py-5 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-3"><img src="/AlBayanLogo.png" alt="" className="w-10 h-10 bg-white rounded-xl p-1 shadow-lg shadow-black/20" /><div><p className="font-bold leading-tight">Al Bayan Institute</p><p className="text-xs text-white/80">Student portal</p></div></Link>
+          <button onClick={logout} className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 ring-1 ring-white/20 backdrop-blur hover:bg-white/20 text-sm font-semibold transition"><LogOut className="w-4 h-4" />Log out</button>
         </div>
         {s && (
-          <div className="max-w-6xl mx-auto px-4 pb-6 flex items-center gap-4">
-            {s.photo ? <img src={fileUrl(s.photo)} alt="" className="w-16 h-16 rounded-2xl object-cover ring-4 ring-white/30" /> : <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-2xl font-bold">{s.name?.[0]}</div>}
-            <div><p className="text-sm text-white/80">Assalamu alaikum</p><h1 className="text-2xl font-bold">{s.name}</h1><p className="text-sm text-white/80 flex items-center gap-2"><span className="font-mono">{s.studentId}</span><Phone className="w-3 h-3" />{s.mobile}</p></div>
+          <div className="relative max-w-6xl mx-auto px-4 pb-7 flex items-center gap-4">
+            {s.photo ? <img src={fileUrl(s.photo)} alt="" className="w-16 h-16 rounded-2xl object-cover ring-4 ring-white/25 shadow-xl shadow-black/20" /> : <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/25 to-white/10 ring-1 ring-white/30 shadow-xl shadow-black/20 flex items-center justify-center text-2xl font-bold">{s.name?.[0]}</div>}
+            <div><p className="text-sm text-amber-200/90">Assalamu alaikum</p><h1 className="text-2xl font-bold">{s.name}</h1><p className="text-sm text-white/80 flex items-center gap-2"><span className="font-mono">{s.studentId}</span><Phone className="w-3 h-3" />{s.mobile}</p></div>
           </div>
         )}
       </header>

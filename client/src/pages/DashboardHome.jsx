@@ -5,7 +5,7 @@ import { PageHeader, Card, Button, StatCard, Spinner, ErrorBox, Badge, Empty, us
 function BatchToday({ b }) {
   const a = b.attendance || {};
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4">
+    <div className="rounded-2xl border border-gray-200/70 bg-white p-4 shadow-sm shadow-gray-900/[0.03] transition duration-200 hover:shadow-md hover:-translate-y-0.5 hover:border-indigo-100">
       <div className="flex justify-between gap-2">
         <div className="min-w-0"><p className="text-xs text-indigo-600 font-semibold truncate">{b.course}</p><Link to={`/academics/batches/${b._id}`} className="font-bold text-gray-900 truncate block">{b.name}</Link></div>
         {b.classToday ? <Badge color="indigo">Class today</Badge> : <Badge>No class</Badge>}
@@ -55,13 +55,13 @@ export default function DashboardHome() {
 
       {(c.newApplications > 0 || c.openOrders > 0) && (
         <div className="grid sm:grid-cols-2 gap-3">
-          {c.newApplications > 0 && <Link to="/academics/admissions" className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3"><Inbox className="w-5 h-5 text-blue-600" /><span className="text-sm"><b>{c.newApplications}</b> new enrollment request{c.newApplications > 1 ? "s" : ""} from the website, waiting for approval</span></Link>}
-          {c.openOrders > 0 && <Link to="/orders" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3"><Package className="w-5 h-5 text-amber-600" /><span className="text-sm"><b>{c.openOrders}</b> book order{c.openOrders > 1 ? "s" : ""} to process</span></Link>}
+          {c.newApplications > 0 && <Link to="/academics/admissions" className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-white px-4 py-3 transition hover:shadow-md hover:-translate-y-0.5"><Inbox className="w-5 h-5 text-blue-600" /><span className="text-sm"><b>{c.newApplications}</b> new enrollment request{c.newApplications > 1 ? "s" : ""} from the website, waiting for approval</span></Link>}
+          {c.openOrders > 0 && <Link to="/orders" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white px-4 py-3 transition hover:shadow-md hover:-translate-y-0.5"><Package className="w-5 h-5 text-amber-600" /><span className="text-sm"><b>{c.openOrders}</b> book order{c.openOrders > 1 ? "s" : ""} to process</span></Link>}
         </div>
       )}
 
       {currentUser().role === "admin" && (
-        <Link to="/admin/quiz-points" className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3"><Trophy className="w-5 h-5 text-emerald-600" /><span className="text-sm"><b>Quiz points</b>: see every student's lesson quiz points and the exam marks they earn</span></Link>
+        <Link to="/admin/quiz-points" className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white px-4 py-3 transition hover:shadow-md hover:-translate-y-0.5"><Trophy className="w-5 h-5 text-emerald-600" /><span className="text-sm"><b>Quiz points</b>: see every student's lesson quiz points and the exam marks they earn</span></Link>
       )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -92,7 +92,7 @@ export default function DashboardHome() {
                 {data.studentsPerCourse.map((x) => (
                   <li key={x.course}>
                     <div className="flex justify-between text-sm"><span className="truncate">{x.name}</span><b>{x.students}</b></div>
-                    <div className="h-1.5 bg-gray-100 rounded-full mt-1"><div className="h-full bg-indigo-500 rounded-full" style={{ width: `${(x.students / maxCourse) * 100}%` }} /></div>
+                    <div className="h-1.5 bg-gray-100 rounded-full mt-1"><div className="h-full bar-brand rounded-full" style={{ width: `${(x.students / maxCourse) * 100}%` }} /></div>
                   </li>
                 ))}
               </ul>

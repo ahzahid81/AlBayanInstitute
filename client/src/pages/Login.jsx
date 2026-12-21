@@ -37,7 +37,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen auth-backdrop flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background decorations */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full translate-x-1/2 translate-y-1/2 blur-3xl" />
@@ -45,7 +45,7 @@ const Login = () => {
 
       {/* Card */}
       <div className="relative w-full max-w-md">
-        <div className="bg-white/10 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 md:p-10 shadow-2xl">
+        <div className="accent-top bg-white/10 backdrop-blur-2xl border border-white/15 rounded-3xl p-8 md:p-10 shadow-2xl shadow-black/30 ring-1 ring-inset ring-white/5">
           {/* Logo */}
           <div className="text-center mb-8">
             <div className="w-20 h-20 mx-auto mb-5 rounded-3xl bg-white shadow-lg shadow-black/20 ring-1 ring-white/40 flex items-center justify-center"><img src={logo} alt="Al Bayan Institute" className="w-14 h-14 object-contain" /></div>
@@ -107,7 +107,7 @@ const Login = () => {
             {/* Button */}
             <button
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 disabled:opacity-50 text-white py-3 rounded-xl font-semibold text-sm transition-all shadow-xl shadow-indigo-500/20"
+              className="w-full flex items-center justify-center gap-2 btn-shine bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 ring-1 ring-inset ring-white/15 disabled:opacity-50 text-white py-3 rounded-xl font-semibold text-sm transition-all shadow-xl shadow-indigo-500/20"
             >
               {loading ? (
                 <>

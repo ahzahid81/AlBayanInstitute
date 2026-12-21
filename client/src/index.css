@@ -281,3 +281,60 @@
 .card-glow:hover::before {
   opacity: 1;
 }
+
+/* ===== Design polish (shared) ===== */
+
+/* Soft warm canvas behind the admin panel and the student portal */
+.app-canvas {
+  background-color: var(--color-gray-50);
+  background-image:
+    radial-gradient(60rem 28rem at 100% -10%, rgb(184 32 37 / 0.045), transparent 70%),
+    radial-gradient(40rem 22rem at 0% 0%, rgb(252 211 77 / 0.05), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Faint gold dot grid used on dark brand panels */
+.dots-gold {
+  background-image: radial-gradient(circle at 1px 1px, rgb(252 211 77 / 0.9) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Sign-in screens: brand red backdrop with soft light and a dot grid */
+.auth-backdrop {
+  background:
+    radial-gradient(40rem 30rem at 15% 10%, rgb(237 90 95 / 0.28), transparent 60%),
+    radial-gradient(36rem 28rem at 90% 95%, rgb(252 211 77 / 0.14), transparent 60%),
+    linear-gradient(135deg, var(--color-indigo-950), var(--color-indigo-800) 55%, var(--color-purple-900));
+}
+.auth-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 0);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  pointer-events: none;
+}
+
+/* A thin red-to-gold line along the top of a card */
+.accent-top {
+  position: relative;
+}
+.accent-top::after {
+  content: "";
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: 0;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, var(--color-indigo-500), rgb(252 211 77), transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Progress bars: a gentle brand gradient */
+.bar-brand {
+  background: linear-gradient(90deg, var(--color-indigo-600), var(--color-indigo-400));
+}

@@ -169,8 +169,8 @@ const MainLayout = () => {
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
-        <div className="w-11 h-11 rounded-2xl bg-white ring-1 ring-gray-200 shadow-sm flex items-center justify-center flex-shrink-0">
+      <div className="relative flex items-center gap-3 px-5 py-5 border-b border-gray-100 bg-gradient-to-b from-indigo-50/60 to-white">
+        <div className="w-11 h-11 rounded-2xl bg-white ring-1 ring-indigo-100 shadow-md shadow-indigo-900/5 flex items-center justify-center flex-shrink-0">
           <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
         </div>
         <div className="min-w-0">
@@ -209,7 +209,7 @@ const MainLayout = () => {
                     onClick={() => setSidebarOpen(false)}
                     className={`group relative flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? "bg-gradient-to-r from-indigo-50 to-indigo-50/40 text-indigo-700 ring-1 ring-indigo-100 shadow-xs"
+                        ? "bg-gradient-to-r from-indigo-50 via-indigo-50/70 to-white text-indigo-700 ring-1 ring-indigo-100 shadow-sm shadow-indigo-600/5"
                         : "text-gray-600 hover:bg-gray-100/70 hover:text-gray-900"
                     }`}
                   >
@@ -264,16 +264,16 @@ const MainLayout = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen app-canvas">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200/80 z-30 flex-col">
+      <aside className="hidden md:flex fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200/70 shadow-[4px_0_24px_-20px_rgb(28_26_24/0.3)] z-30 flex-col">
         {sidebarContent}
       </aside>
 
       {/* Main Content Area */}
       <div className="md:ml-64 flex flex-col min-h-screen">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 bg-white/75 backdrop-blur-xl border-b border-gray-200/80">
+        <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-200/70 shadow-[0_1px_0_0_rgb(255_255_255/0.6),0_8px_24px_-18px_rgb(28_26_24/0.25)]">
           <div className="flex items-center justify-between px-4 md:px-6 py-3">
             <div className="flex items-center gap-3">
               <button

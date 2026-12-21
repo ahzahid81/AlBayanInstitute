@@ -111,6 +111,8 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] opacity-[0.35] [mask-image:linear-gradient(to_bottom,black,transparent)]"
           style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgb(184 32 37 / 0.18) 1px, transparent 0)", backgroundSize: "26px 26px" }}
         />
+        <Ornament className="pointer-events-none hidden md:block absolute left-[6%] top-40 w-40 h-40 text-indigo-200/35" strokeWidth={0.6} />
+        <Ornament className="pointer-events-none hidden md:block absolute right-[7%] top-64 w-28 h-28 text-amber-300/35" strokeWidth={0.7} />
         <div className="relative max-w-4xl mx-auto text-center animate-hero">
           <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white ring-1 ring-indigo-100 shadow-sm text-xs font-semibold text-indigo-700 uppercase tracking-wider">
             <span className="relative flex w-1.5 h-1.5">
@@ -150,9 +152,9 @@ export default function LandingPage() {
                 { icon: GraduationCap, text: "Experienced teachers" },
                 { icon: Heart, text: "Learning with adab" },
               ].map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-3 rounded-2xl p-2.5 -m-0.5 hover:bg-indigo-50/60 transition">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 ring-1 ring-indigo-100 flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-5 h-5 text-indigo-600" strokeWidth={1.8} />
+                <div key={text} className="group flex items-center gap-3 rounded-2xl p-3 bg-white ring-1 ring-gray-200/70 shadow-sm shadow-gray-900/[0.03] hover:ring-indigo-200 hover:shadow-md hover:-translate-y-0.5 transition duration-300">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 ring-1 ring-indigo-100 flex items-center justify-center flex-shrink-0 transition duration-300 group-hover:bg-indigo-600 group-hover:ring-indigo-600">
+                    <Icon className="w-5 h-5 text-indigo-600 transition-colors duration-300 group-hover:text-white" strokeWidth={1.8} />
                   </div>
                   <span className="text-sm font-semibold text-gray-700">{text}</span>
                 </div>
@@ -386,7 +388,8 @@ export default function LandingPage() {
               { icon: BookOpen, title: "Daily Report", tagline: "Every lesson, captured the same day.", desc: "What was taught in every class, posted by the teacher the same day." },
               { icon: BadgeCheck, title: "Admit Card", tagline: "Ready, even on exam morning.", desc: "Admit cards printed per batch before each exam." },
             ].map(({ icon: Icon, title, tagline, desc }) => (
-              <div key={title} className="card-glow group bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+              <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="w-14 h-14 rounded-xl bg-indigo-50 ring-1 ring-indigo-100 text-indigo-600 flex items-center justify-center mb-5 transition duration-300 group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600 group-hover:shadow-lg group-hover:shadow-indigo-600/25">
                   <Icon className="w-7 h-7" strokeWidth={1.8} />
                 </div>
@@ -425,9 +428,11 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="relative bg-gray-950 text-gray-400">
+      <footer className="relative overflow-hidden bg-gradient-to-b from-gray-950 to-[#1a0a0b] text-gray-400">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-        <div className="max-w-7xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.04] dots-gold" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-40 -right-24 w-[30rem] h-[30rem] rounded-full bg-indigo-700/15 blur-3xl" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div>
             <div className="flex items-center gap-3">
@@ -502,7 +507,7 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="border-t border-white/5">
+        <div className="relative border-t border-white/5">
           <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
             <p className="text-xs text-gray-500">
@@ -561,7 +566,7 @@ function GalleryCarousel({ photos }) {
     <div className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="overflow-hidden">
         <div
-          className="flex transition-transform duration-700 ease-out"
+          className={`flex transition-transform duration-700 ease-out ${maxIndex === 0 ? "justify-center" : ""}`}
           style={{ transform: `translateX(-${effIndex * (100 / visible)}%)` }}
         >
           {photos.map((p) => (
