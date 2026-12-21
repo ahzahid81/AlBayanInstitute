@@ -44,6 +44,7 @@ import DailyAttendance from "./pages/attendance/DailyAttendance";
 import AttendanceReport from "./pages/attendance/AttendanceReport";
 import AttendanceManage from "./pages/attendance/AttendanceManage";
 import ClassLog from "./pages/classlog/ClassLog";
+import Homework from "./pages/classlog/Homework";
 import Exams from "./pages/exams/Exams";
 import MarksEntry from "./pages/exams/MarksEntry";
 import ExamResults from "./pages/exams/ExamResults";
@@ -151,6 +152,7 @@ function App() {
           <Route path="/attendance/manage" element={<Only roles={ADMIN}><AttendanceManage /></Only>} />
           <Route path="/class-log" element={<ClassLog />} />
           <Route path="/class-log/new" element={<ClassLog />} />
+          <Route path="/homework" element={<Homework />} />
 
           <Route path="/exams" element={<Exams />} />
           <Route path="/exams/marks" element={<MarksEntry />} />

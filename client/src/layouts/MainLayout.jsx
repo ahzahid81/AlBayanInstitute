@@ -18,6 +18,7 @@ import {
   ChevronDown,
   User,
   BookOpen,
+  NotebookPen,
   BarChart3,
   CheckSquare,
   ClipboardList,
@@ -47,6 +48,7 @@ const navGroups = [
       { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, roles: ALL },
       { name: "Daily Attendance", path: "/attendance/daily", icon: CheckSquare, roles: ALL },
       { name: "Class Log", path: "/class-log", icon: BookOpen, roles: ALL },
+      { name: "Homework", path: "/homework", icon: NotebookPen, roles: ALL },
     ],
   },
   {

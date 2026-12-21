@@ -90,8 +90,8 @@ export default function ClassLog() {
         </Card>
         <div className="lg:col-span-3 space-y-4">
           <Card>
-            <div className="grid sm:grid-cols-3 gap-3">
-              <Select value={filter.batch} onChange={(e) => setFilter((f) => ({ ...f, batch: e.target.value }))} placeholder="All my batches" options={(batches.data || []).map((b) => ({ value: b._id, label: `${b.course?.name} — ${b.name}` }))} />
+            <div className="grid sm:grid-cols-4 gap-3">
+              <Select className="sm:col-span-2" value={filter.batch} onChange={(e) => setFilter((f) => ({ ...f, batch: e.target.value }))} placeholder="All my batches" options={(batches.data || []).map((b) => ({ value: b._id, label: `${b.course?.name} — ${b.name}` }))} />
               <Input type="date" value={filter.from} onChange={(e) => setFilter((f) => ({ ...f, from: e.target.value }))} />
               <Input type="date" value={filter.to} onChange={(e) => setFilter((f) => ({ ...f, to: e.target.value }))} />
             </div>

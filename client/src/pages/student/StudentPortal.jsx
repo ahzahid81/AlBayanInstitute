@@ -4,6 +4,7 @@ import { BarChart3, BookOpen, LogOut, Clock, Users, MapPin, Receipt, Phone, Vide
 import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
 import { bn, bnNum } from "../../lib/bangla";
+import StudentHomework from "./StudentHomework";
 import { Card, Badge, StatusBadge, Spinner, ErrorBox, Empty, Tabs, Table, fmtDate, money, scheduleText, fileUrl, errMsg } from "../../components/ui";
 
 function usePortal(path, enabled = true) {
@@ -176,6 +177,13 @@ function Diary() {
   );
 }
 
+function Homework() {
+  const { data, loading, error } = usePortal("/student-portal/diary");
+  if (loading) return <Spinner />;
+  if (error) return <ErrorBox error={error} />;
+  return <StudentHomework reports={data.reports} />;
+}
+
 function Videos() {
   const { data, loading, error } = usePortal("/student-portal/videos");
   if (loading) return <Spinner />;
@@ -257,13 +265,14 @@ export default function StudentPortal() {
       </header>
       <main className="max-w-6xl mx-auto px-4 py-6">
         <div className="mb-5 overflow-x-auto"><Tabs value={tab} onChange={setTab} tabs={[
-          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "কুইজ" },
+          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "homework", label: "Homework" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "কুইজ" },
         ]} /></div>
         {tab === "home" && (dash.loading ? <Spinner /> : dash.error ? <ErrorBox error={dash.error} /> : <Home d={dash.data} />)}
         {tab === "fees" && <Fees />}
         {tab === "attendance" && <Attendance />}
         {tab === "results" && <Results />}
         {tab === "diary" && <Diary />}
+        {tab === "homework" && <Homework />}
         {tab === "videos" && <Videos />}
         {tab === "quizzes" && <Quizzes />}
       </main>
