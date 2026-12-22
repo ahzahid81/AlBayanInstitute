@@ -61,11 +61,11 @@ export default function LandingPage() {
 
       {/* Header */}
       <header className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b transition-all duration-300 ${scrolled ? "bg-white/90 border-gray-200/80 shadow-[0_6px_24px_-12px_rgb(28_26_24/0.18)]" : "bg-white/70 border-transparent"}`}>
-        <div className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 transition-all duration-300 ${scrolled ? "py-2.5" : "py-4"}`}>
-          <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain flex-shrink-0 drop-shadow-sm" />
+        <div className={`max-w-7xl mx-auto px-4 max-[359px]:px-3 sm:px-6 flex items-center justify-between gap-3 max-[359px]:gap-2 transition-all duration-300 ${scrolled ? "py-2.5" : "py-4"}`}>
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 max-[359px]:w-8 sm:w-10 sm:h-10 object-contain flex-shrink-0 drop-shadow-sm" />
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-gray-900 leading-tight truncate">Al Bayan Institute</h1>
+              <h1 className="text-[15px] sm:text-xl font-bold tracking-tight text-gray-900 leading-tight max-[359px]:text-[13px] sm:truncate">Al Bayan Institute</h1>
             </div>
           </Link>
           <nav className="hidden md:flex items-center gap-1">
@@ -75,16 +75,16 @@ export default function LandingPage() {
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Link
               to="/student-login"
-              className="px-3 sm:px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 rounded-xl transition whitespace-nowrap"
+              className="px-2 max-[359px]:px-1.5 sm:px-4 py-2 text-[13px] sm:text-sm font-semibold text-indigo-600 hover:bg-indigo-50 rounded-xl transition whitespace-nowrap"
             >
               Student Login
             </Link>
             <Link
               to="/login"
-              className="px-4 sm:px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-600/20 whitespace-nowrap"
+              className="px-3 max-[359px]:px-2 sm:px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-[13px] sm:text-sm font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-600/20 whitespace-nowrap"
             >
               Staff Login
             </Link>
@@ -409,17 +409,17 @@ export default function LandingPage() {
           <SectionHeading eyebrow="Contact" title="Get in Touch" text="We would love to hear from you — for admission, information, or a visit." />
           <Reveal className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Phone, label: "Phone", value: "+880 1733-235384", color: "text-emerald-600 bg-emerald-50" },
-              { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
+              { icon: Phone, label: "Phone", value: "+880 1733-235384", href: "tel:+8801733235384", color: "text-emerald-600 bg-emerald-50" },
+              { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", href: "mailto:sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
               { icon: MapPin, label: "Address", value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
-            ].map(({ icon: Icon, label, value, color }) => (
-              <div key={label} className="card-glow group flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
+            ].map(({ icon: Icon, label, value, href, color }) => (
+              <div key={label} className="card-glow group relative flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 ${color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{label}</p>
-                  <p className="text-gray-800 font-semibold mt-1 break-words">{value}</p>
+                  <p className="text-gray-800 font-semibold mt-1 break-words">{href ? <a href={href} className="after:absolute after:inset-0">{value}</a> : value}</p>
                 </div>
               </div>
             ))}
@@ -489,10 +489,10 @@ export default function LandingPage() {
             <h3 className="text-white text-sm font-bold uppercase tracking-wider">Contact</h3>
             <ul className="mt-5 space-y-3 text-sm">
               <li className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" /> +880 1733-235384
+                <Phone className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" /> <a href="tel:+8801733235384" className="hover:text-white transition">+880 1733-235384</a>
               </li>
               <li className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" /> sayeedmd1980@gmail.com
+                <Mail className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" /> <a href="mailto:sayeedmd1980@gmail.com" className="hover:text-white transition">sayeedmd1980@gmail.com</a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" /> Subidbazar, Sylhet

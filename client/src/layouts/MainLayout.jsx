@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import StudentSearch from "../components/StudentSearch";
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { Spinner } from "../components/ui";
 const logo = "/AlBayanLogo.png";
 import {
   LayoutDashboard,
@@ -336,7 +337,7 @@ const MainLayout = () => {
 
         {/* Page Content */}
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-          <Outlet />
+          <Suspense fallback={<Spinner />}><Outlet /></Suspense>
         </main>
       </div>
 

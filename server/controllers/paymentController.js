@@ -14,6 +14,7 @@ const { createLedgerEntry } = require("./studentLedgerController");
 const { computeDues, monthKey, onceKey, MONTHS } = require("../services/feeEngine");
 const { runInTxn } = require("../utils/txn");
 const { fail, wrap, escapeRegex } = require("../utils/http");
+const { isMobileMoney, cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
 
 // Receipt number: ABI-2026-000001
 const generateReceiptNo = async () => {
@@ -45,6 +46,11 @@ const collectPayment = wrap(async (req, res) => {
   if (!Array.isArray(b.items) || b.items.length === 0) return fail(res, 400, "No fee item selected.");
   if (b.paymentMethod && b.paymentMethod !== "Cash" && !String(b.transactionId || "").trim()) {
     return fail(res, 400, `Transaction ID is required for ${b.paymentMethod} payments.`);
+  }
+  if (isMobileMoney(b.paymentMethod)) {
+    b.transactionId = cleanTrxId(b.transactionId);
+    const use = await findTrxUse(b.transactionId);
+    if (use) return fail(res, 409, trxUsedMessage(b.transactionId, use));
   }
 
   const { dueItems } = await computeDues([studentInfo._id]);
@@ -242,6 +248,11 @@ const updatePayment = wrap(async (req, res) => {
   if (payment.isVoided) return fail(res, 400, "Cannot edit a canceled receipt.");
   ["paymentMethod", "senderNumber", "transactionId", "bankName", "bankBranch", "chequeNo", "referenceNo", "manualReceiptNo", "remarks", "receivedBy", "receiveDate"]
     .forEach((k) => { if (req.body[k] !== undefined) payment[k] = req.body[k]; });
+  if (isMobileMoney(payment.paymentMethod) && (payment.isModified("transactionId") || payment.isModified("paymentMethod"))) {
+    payment.transactionId = cleanTrxId(payment.transactionId);
+    const use = await findTrxUse(payment.transactionId, { payment: payment._id });
+    if (use) return fail(res, 409, trxUsedMessage(payment.transactionId, use));
+  }
   await payment.save();
   res.json({ success: true, message: "Payment updated successfully.", payment: await Payment.findById(payment._id).populate("receivedBy", "name") });
 });

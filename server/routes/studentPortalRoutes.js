@@ -9,12 +9,15 @@ const {
   getPaymentInfo,
   getDailyDiary,
 } = require("../controllers/studentPortalController");
+const { changeStudentPassword } = require("../controllers/authController");
+const { passwordLimiter } = require("../middlewares/security");
 const { getStudentVideos } = require("../controllers/courseVideoController");
 const { getMyApplications } = require("../controllers/admissionController");
 const { getNotifications, markNotificationsRead } = require("../controllers/notificationController");
 const { lessonQuiz, startLessonQuiz, submitLessonQuiz, myQuizPoints } = require("../controllers/quizController");
 
 router.get("/dashboard", protectStudent, getDashboard);
+router.post("/password", passwordLimiter, protectStudent, changeStudentPassword);
 router.get("/attendance", protectStudent, getAttendance);
 router.get("/results", protectStudent, getResults);
 router.get("/payments", protectStudent, getPaymentInfo);

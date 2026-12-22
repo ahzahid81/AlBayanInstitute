@@ -8,6 +8,7 @@ import StudentHomework from "./StudentHomework";
 import ProgressReport from "../../components/ProgressReport";
 import NotificationBell from "../../components/NotificationBell";
 import MobilePay from "../../components/MobilePay";
+import ChangePassword from "../../components/ChangePassword";
 import { Card, Badge, StatusBadge, Spinner, ErrorBox, Empty, Tabs, Table, fmtDate, money, scheduleText, fileUrl, errMsg } from "../../components/ui";
 
 function usePortal(path, enabled = true) {
@@ -53,6 +54,7 @@ function Home({ d }) {
           <ul className="divide-y divide-gray-50">{d.recentResults.map((r) => <li key={r._id} className="flex justify-between py-2 text-sm"><span>{r.exam?.examName}</span><span><b>{r.totalObtained}/{r.totalFullMarks}</b> · GPA {Number(r.gpa || 0).toFixed(2)} <StatusBadge status={r.status} /></span></li>)}</ul>
         </Card>
       )}
+      <ChangePassword />
     </div>
   );
 }
@@ -249,7 +251,7 @@ export default function StudentPortal() {
   const dash = usePortal("/student-portal/dashboard", hasSession);
   useEffect(() => { if (!hasSession) navigate("/student-login"); }, [hasSession, navigate]);
   const logout = () => { localStorage.removeItem("studentToken"); localStorage.removeItem("student"); window.location.href = "/"; };
-  if (!hasSession) return null;
+  if (!hasSession) return <Spinner />;
   const s = dash.data?.student;
 
   return (

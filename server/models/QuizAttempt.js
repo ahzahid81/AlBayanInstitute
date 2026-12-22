@@ -6,7 +6,10 @@ const quizAttemptSchema = new mongoose.Schema(
   {
     quiz: { type: mongoose.Schema.Types.ObjectId, ref: "Quiz", required: true, index: true },
     student: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true, index: true },
-    status: { type: String, enum: ["InProgress", "Submitted"], default: "InProgress" },
+    // Cancelled: the admin gave the student another try, so this one no longer counts.
+    status: { type: String, enum: ["InProgress", "Submitted", "Cancelled"], default: "InProgress" },
+    cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher", default: null },
+    cancelledAt: { type: Date, default: null },
     questionIds: { type: [mongoose.Schema.Types.ObjectId], default: [] }, // the questions this student got, in order
     answers: { type: [Number], default: [] }, // chosen option per question, -1 = skipped
     score: { type: Number, default: 0 },

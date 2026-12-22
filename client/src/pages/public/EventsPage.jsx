@@ -69,7 +69,7 @@ export default function EventsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0" />
-            <span className="text-lg font-bold text-gray-900 truncate">Al Bayan Institute</span>
+            <span className="text-base sm:text-lg font-bold text-gray-900 leading-tight">Al Bayan Institute</span>
           </Link>
           <Link
             to="/student-login"

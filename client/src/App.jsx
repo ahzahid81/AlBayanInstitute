@@ -1,73 +1,78 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { getSettings } from "./services/settingsCache";
-
-import MainLayout from "./layouts/MainLayout";
+import lazyPage from "./lib/lazyPage";
+import { Spinner } from "./components/ui";
+import PageError from "./components/PageError";
 import ProtectedRoute from "./components/ProtectedRoute";
 import StaffOrStudentRoute from "./components/StaffOrStudentRoute";
 import AuthRedirect from "./components/AuthRedirect";
+import LandingPage from "./pages/public/LandingPage";
+
+// Only the home page is in the first download. Every other page is fetched when
+// it is opened, so visitors do not download the office panel.
+const MainLayout = lazyPage(() => import("./layouts/MainLayout"));
 
 // Public website
-import LandingPage from "./pages/public/LandingPage";
-import EventsPage from "./pages/public/EventsPage";
-import EventDetails from "./pages/public/EventDetails";
-import AllGallery from "./pages/public/AllGallery";
-import CoursesPage from "./pages/public/CoursesPage";
-import OrderPage from "./pages/public/OrderPage";
-import TrackOrder from "./pages/public/TrackOrder";
-import Login from "./pages/Login";
-import StudentLogin from "./pages/student/StudentLogin";
-import StudentRegister from "./pages/student/StudentRegister";
-import StudentPortal from "./pages/student/StudentPortal";
-import CourseVideoPage from "./pages/student/CourseVideoPage";
+const EventsPage = lazyPage(() => import("./pages/public/EventsPage"));
+const EventDetails = lazyPage(() => import("./pages/public/EventDetails"));
+const AllGallery = lazyPage(() => import("./pages/public/AllGallery"));
+const CoursesPage = lazyPage(() => import("./pages/public/CoursesPage"));
+const OrderPage = lazyPage(() => import("./pages/public/OrderPage"));
+const TrackOrder = lazyPage(() => import("./pages/public/TrackOrder"));
+const Login = lazyPage(() => import("./pages/Login"));
+const StudentLogin = lazyPage(() => import("./pages/student/StudentLogin"));
+const StudentRegister = lazyPage(() => import("./pages/student/StudentRegister"));
+const StudentPortal = lazyPage(() => import("./pages/student/StudentPortal"));
+const CourseVideoPage = lazyPage(() => import("./pages/student/CourseVideoPage"));
 
 // Staff panel
-import DashboardHome from "./pages/DashboardHome";
-import Courses from "./pages/academics/Courses";
-import CourseForm from "./pages/academics/CourseForm";
-import CourseVideos from "./pages/academics/CourseVideos";
-import Batches from "./pages/academics/Batches";
-import BatchForm from "./pages/academics/BatchForm";
-import BatchDetail from "./pages/academics/BatchDetail";
-import Admissions from "./pages/academics/Admissions";
-import Students from "./pages/students/Students";
-import StudentForm from "./pages/students/StudentForm";
-import StudentDetails from "./pages/students/StudentDetails";
-import SignupRequests from "./pages/students/SignupRequests";
-import FeeSettings from "./pages/finance/FeeSettings";
-import CollectPayment from "./pages/finance/CollectPayment";
-import PaymentHistory from "./pages/finance/PaymentHistory";
-import PaymentReceipt from "./pages/finance/PaymentReceipt";
-import InstituteStatement from "./pages/finance/InstituteStatement";
-import FinanceReports from "./pages/finance/FinanceReports";
-import OnlinePayments from "./pages/finance/OnlinePayments";
-import DailyAttendance from "./pages/attendance/DailyAttendance";
-import AttendanceReport from "./pages/attendance/AttendanceReport";
-import AttendanceManage from "./pages/attendance/AttendanceManage";
-import ClassLog from "./pages/classlog/ClassLog";
-import Homework from "./pages/classlog/Homework";
-import Exams from "./pages/exams/Exams";
-import MarksEntry from "./pages/exams/MarksEntry";
-import ExamResults from "./pages/exams/ExamResults";
-import ReportCardPage from "./pages/exams/ReportCardPage";
-import ProgressReportPage from "./pages/students/ProgressReportPage";
-import AdmitCards from "./pages/exams/AdmitCards";
-import ExamAttendance from "./pages/exam/ExamAttendance";
-import Orders from "./pages/orders/Orders";
-import OrderDetail from "./pages/orders/OrderDetail";
-import OrderPrint from "./pages/orders/OrderPrint";
-import PhoneOrder from "./pages/orders/PhoneOrder";
-import Teachers from "./pages/Teachers";
-import TeacherEdit from "./pages/TeacherEdit";
-import Events from "./pages/admin/Events";
-import EventForm from "./pages/admin/EventForm";
-import Gallery from "./pages/admin/Gallery";
-import GalleryForm from "./pages/admin/GalleryForm";
-import SystemSettings from "./pages/settings/SystemSettings";
-import Quizzes from "./pages/admin/Quizzes";
-import QuizForm from "./pages/admin/QuizForm";
-import QuizResults from "./pages/admin/QuizResults";
-import QuizPoints from "./pages/admin/QuizPoints";
+const DashboardHome = lazyPage(() => import("./pages/DashboardHome"));
+const Courses = lazyPage(() => import("./pages/academics/Courses"));
+const CourseForm = lazyPage(() => import("./pages/academics/CourseForm"));
+const CourseVideos = lazyPage(() => import("./pages/academics/CourseVideos"));
+const Batches = lazyPage(() => import("./pages/academics/Batches"));
+const BatchForm = lazyPage(() => import("./pages/academics/BatchForm"));
+const BatchDetail = lazyPage(() => import("./pages/academics/BatchDetail"));
+const Admissions = lazyPage(() => import("./pages/academics/Admissions"));
+const Students = lazyPage(() => import("./pages/students/Students"));
+const StudentForm = lazyPage(() => import("./pages/students/StudentForm"));
+const StudentDetails = lazyPage(() => import("./pages/students/StudentDetails"));
+const SignupRequests = lazyPage(() => import("./pages/students/SignupRequests"));
+const FeeSettings = lazyPage(() => import("./pages/finance/FeeSettings"));
+const CollectPayment = lazyPage(() => import("./pages/finance/CollectPayment"));
+const PaymentHistory = lazyPage(() => import("./pages/finance/PaymentHistory"));
+const PaymentReceipt = lazyPage(() => import("./pages/finance/PaymentReceipt"));
+const InstituteStatement = lazyPage(() => import("./pages/finance/InstituteStatement"));
+const FinanceReports = lazyPage(() => import("./pages/finance/FinanceReports"));
+const OnlinePayments = lazyPage(() => import("./pages/finance/OnlinePayments"));
+const DailyAttendance = lazyPage(() => import("./pages/attendance/DailyAttendance"));
+const AttendanceReport = lazyPage(() => import("./pages/attendance/AttendanceReport"));
+const AttendanceManage = lazyPage(() => import("./pages/attendance/AttendanceManage"));
+const ClassLog = lazyPage(() => import("./pages/classlog/ClassLog"));
+const Homework = lazyPage(() => import("./pages/classlog/Homework"));
+const Exams = lazyPage(() => import("./pages/exams/Exams"));
+const MarksEntry = lazyPage(() => import("./pages/exams/MarksEntry"));
+const ExamResults = lazyPage(() => import("./pages/exams/ExamResults"));
+const ReportCardPage = lazyPage(() => import("./pages/exams/ReportCardPage"));
+const ProgressReportPage = lazyPage(() => import("./pages/students/ProgressReportPage"));
+const AdmitCards = lazyPage(() => import("./pages/exams/AdmitCards"));
+const ExamAttendance = lazyPage(() => import("./pages/exam/ExamAttendance"));
+const Orders = lazyPage(() => import("./pages/orders/Orders"));
+const OrderDetail = lazyPage(() => import("./pages/orders/OrderDetail"));
+const OrderPrint = lazyPage(() => import("./pages/orders/OrderPrint"));
+const PhoneOrder = lazyPage(() => import("./pages/orders/PhoneOrder"));
+const Teachers = lazyPage(() => import("./pages/Teachers"));
+const TeacherEdit = lazyPage(() => import("./pages/TeacherEdit"));
+const Events = lazyPage(() => import("./pages/admin/Events"));
+const EventForm = lazyPage(() => import("./pages/admin/EventForm"));
+const Gallery = lazyPage(() => import("./pages/admin/Gallery"));
+const GalleryForm = lazyPage(() => import("./pages/admin/GalleryForm"));
+const SystemSettings = lazyPage(() => import("./pages/settings/SystemSettings"));
+const Quizzes = lazyPage(() => import("./pages/admin/Quizzes"));
+const QuizForm = lazyPage(() => import("./pages/admin/QuizForm"));
+const QuizResults = lazyPage(() => import("./pages/admin/QuizResults"));
+const QuizPoints = lazyPage(() => import("./pages/admin/QuizPoints"));
 
 const ADMIN = ["admin"];
 const OFFICE = ["admin", "account-manager"];
@@ -104,6 +109,8 @@ function App() {
 
   return (
     <BrowserRouter>
+      <PageError>
+      <Suspense fallback={<Spinner />}>
       <Routes>
         {/* Public website */}
         <Route path="/" element={<LandingPage />} />
@@ -189,6 +196,8 @@ function App() {
 
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
+      </Suspense>
+      </PageError>
     </BrowserRouter>
   );
 }

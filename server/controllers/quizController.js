@@ -222,15 +222,35 @@ const deleteQuiz = wrap(async (req, res) => {
   res.json({ success: true, message: "Quiz deleted" });
 });
 
-// Results of one quiz: every submitted attempt, newest first.
+// Results of one quiz: every attempt that counts, newest first. Unfinished
+// ones are listed too, so the admin can give those students another try.
 const listAttempts = wrap(async (req, res) => {
   const quiz = await Quiz.findById(req.params.id).populate("course", "name nameBn").populate("video", "title").lean();
   if (!quiz) return fail(res, 404, "Quiz not found");
-  const attempts = await QuizAttempt.find({ quiz: quiz._id, status: "Submitted" })
-    .select("student studentName studentNameBn studentCode score totalMarks passMark passed certificateNo startedAt submittedAt")
-    .sort({ submittedAt: -1 })
+  const attempts = await QuizAttempt.find({ quiz: quiz._id, status: { $in: ["Submitted", "InProgress"] } })
+    .select("student status studentName studentNameBn studentCode score totalMarks passMark passed certificateNo startedAt submittedAt")
+    .populate("student", "name studentId")
+    .sort({ startedAt: -1 })
     .lean();
-  res.json({ quiz: summary(quiz), attempts });
+  res.json({
+    quiz: summary(quiz),
+    // An attempt whose time ran out has no saved name, so take it from the student.
+    attempts: attempts.map((a) => ({ ...a, student: a.student?._id || null, studentName: a.studentName || a.student?.name || "", studentCode: a.studentCode || a.student?.studentId || "" })),
+  });
+});
+
+// Another try for one student (a call, no internet, a dead phone). The old
+// attempt is kept in the database but no longer counts anywhere.
+const allowRetry = wrap(async (req, res) => {
+  const { id, attemptId } = req.params;
+  const attempt = await QuizAttempt.findOne({ _id: attemptId, quiz: id, status: { $in: ["Submitted", "InProgress"] } }).select("student certificateNo").lean();
+  if (!attempt) return fail(res, 404, "This result was not found. Refresh the page.");
+  if (attempt.certificateNo) return fail(res, 400, "A certificate was given for this result, so it cannot be taken again.");
+  await QuizAttempt.updateMany(
+    { quiz: id, student: attempt.student, status: { $in: ["Submitted", "InProgress"] } },
+    { $set: { status: "Cancelled", cancelledBy: req.user?._id || null, cancelledAt: new Date() } }
+  );
+  res.json({ success: true, message: "The student can take this quiz again." });
 });
 
 /* ---------------- PUBLIC ---------------- */
@@ -591,7 +611,7 @@ const quizPoints = wrap(async (req, res) => {
 });
 
 module.exports = {
-  listQuizzes, getQuiz, createQuiz, listTemplates, createFromTemplate, updateQuiz, setPublished, deleteQuiz, listAttempts,
+  listQuizzes, getQuiz, createQuiz, listTemplates, createFromTemplate, updateQuiz, setPublished, deleteQuiz, listAttempts, allowRetry,
   publicQuizzes, verifyCertificate,
   studentQuizList, studentQuiz, startQuiz, submitQuiz, studentCertificate,
   lessonQuizzesFor, lessonQuiz, startLessonQuiz, submitLessonQuiz,

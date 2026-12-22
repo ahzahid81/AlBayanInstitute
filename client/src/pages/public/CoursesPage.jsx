@@ -75,7 +75,7 @@ export default function CoursesPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <Link to="/" className="flex items-center gap-3 min-w-0">
               <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 object-contain flex-shrink-0 rounded-lg bg-white p-0.5" />
-              <span className="text-lg font-bold text-white truncate">Al Bayan Institute</span>
+              <span className="text-base sm:text-lg font-bold text-white leading-tight">Al Bayan Institute</span>
             </Link>
             <Link
               to="/student-login"

@@ -3,6 +3,7 @@ const Settings = require("../models/Settings");
 const { computeDues, monthKey, onceKey } = require("../services/feeEngine");
 const { collectPayment } = require("./paymentController");
 const { fail, wrap, escapeRegex } = require("../utils/http");
+const { findTrxUse } = require("../utils/trxId");
 
 // bKash / Nagad fee payments reported by students from the portal, and the
 // admin page that checks and approves them.
@@ -100,8 +101,10 @@ const submit = wrap(async (req, res) => {
     if (existing.status !== "Rejected" || String(existing.student) !== String(req.student._id)) {
       return fail(res, 409, "This Transaction ID was already submitted.");
     }
-    await existing.deleteOne();
   }
+  // Already on an office receipt or a book order.
+  if (await findTrxUse(transactionId)) return fail(res, 409, "This Transaction ID was already submitted.");
+  if (existing) await existing.deleteOne();
 
   const doc = await OnlinePayment.create({
     student: req.student._id,

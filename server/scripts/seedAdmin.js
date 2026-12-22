@@ -31,9 +31,9 @@ const main = async () => {
         name,
         email,
         password: hashedPassword,
-        plainPassword: password,
         role: "admin",
       },
+      $unset: { plainPassword: "" }, // left by older versions
     },
     { upsert: true, new: true, setDefaultsOnInsert: true }
   );

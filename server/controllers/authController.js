@@ -181,4 +181,26 @@ const registerStudent = async (req, res) => {
   }
 };
 
-module.exports = { registerTeacher, loginTeacher, loginStudent, registerStudent };
+// POST /api/student-portal/password  body: { currentPassword, newPassword }
+// A signed-in student changes their own password. Other devices are signed out;
+// this one gets a new token.
+const changeStudentPassword = async (req, res) => {
+  try {
+    const current = typeof req.body.currentPassword === "string" ? req.body.currentPassword : "";
+    const next = typeof req.body.newPassword === "string" ? req.body.newPassword : "";
+    if (next.length < MIN_STUDENT_PASSWORD || next.length > 100) {
+      return res.status(400).json({ message: `New password must be at least ${MIN_STUDENT_PASSWORD} characters. / নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।` });
+    }
+    const student = await Student.findById(req.student._id).select("+password");
+    // 400, not 401: the portal signs the student out on a 401.
+    if (!(await bcrypt.compare(current, student.password))) return res.status(400).json({ message: "Current password is wrong. / বর্তমান পাসওয়ার্ড ভুল।" });
+    if (current === next) return res.status(400).json({ message: "Choose a different new password. / আগেরটি থেকে আলাদা পাসওয়ার্ড দিন।" });
+    await Student.updateOne({ _id: student._id }, { $set: { password: await bcrypt.hash(next, 10), passwordChangedAt: new Date() } });
+    return res.json({ message: "Password changed. / পাসওয়ার্ড বদলানো হয়েছে।", token: sign({ id: student._id, role: "student" }) });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Could not change the password right now. Please try again." });
+  }
+};
+
+module.exports = { registerTeacher, loginTeacher, loginStudent, registerStudent, changeStudentPassword };

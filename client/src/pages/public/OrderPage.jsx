@@ -153,6 +153,8 @@ const T = {
     agree: "অর্ডার জমা দিয়ে আপনি নিচের ডেলিভারি ও বাতিল/রিফান্ড নীতিতে সম্মত হচ্ছেন।",
     fix: "লাল চিহ্নিত ঘরগুলো ঠিক করে আবার চেষ্টা করুন।",
     net: `ইন্টারনেট সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন, অথবা ${PHONE} নম্বরে কল করুন।`,
+    notSaved: `দুঃখিত, আপনার অর্ডারটি জমা হয়নি। আবার চেষ্টা করুন, অথবা নিচের বাটনে চেপে WhatsApp-এ অর্ডারটি পাঠান। প্রয়োজনে ${PHONE} নম্বরে কল করুন।`,
+    trxUsed: `এই ট্রানজেকশন আইডি আগে একবার ব্যবহার হয়েছে। আইডিটি মিলিয়ে দেখুন, অথবা ${PHONE} নম্বরে কল করুন।`,
     go: "অর্ডার নিশ্চিত করুন",
     sending: "জমা হচ্ছে...",
     secure: "আপনার তথ্য শুধু অর্ডার ও ডেলিভারির কাজে ব্যবহার হবে",
@@ -284,6 +286,8 @@ const T = {
     agree: "By placing the order you agree to the delivery and cancellation/refund policy below.",
     fix: "Please fix the fields marked in red and try again.",
     net: `Connection problem. Please try again, or call ${PHONE}.`,
+    notSaved: `Sorry, your order was not submitted. Please try again, or press the button below to send it on WhatsApp. For help call ${PHONE}.`,
+    trxUsed: `This transaction ID was already used. Please check it, or call ${PHONE}.`,
     go: "Confirm order",
     sending: "Submitting...",
     secure: "Your details are used only for this order and its delivery",
@@ -356,6 +360,20 @@ function makeOrderId() {
   return `AB${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 }
 
+// Saves the order. If the connection or the server fails, it tries again with
+// the same order number, which the server never saves twice.
+async function saveOrder(data) {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      return (await api.post("/public/orders", data, { timeout: 25000 })).data;
+    } catch (err) {
+      const status = err.response?.status || 0;
+      if (tries >= 3 || (status >= 400 && status < 500)) throw err;
+      await new Promise((r) => setTimeout(r, 1500 * tries));
+    }
+  }
+}
+
 const inputCls = (bad) =>
   `block w-full px-4 py-3 rounded-xl border-[1.5px] text-base font-medium bg-white text-gray-900 transition focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 ${
     bad ? "border-red-600 bg-red-50/50" : "border-gray-300"
@@ -375,6 +393,8 @@ export default function OrderPage() {
   const [formErr, setFormErr] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
+  const [failedWa, setFailedWa] = useState(""); // WhatsApp link of an order that could not be saved
+  const attemptRef = useRef({ key: "", oid: "", sheet: false }); // the order being sent; trying again keeps its number
   const refs = useRef({});
   const doneRef = useRef(null);
 
@@ -472,8 +492,11 @@ export default function OrderPage() {
       return;
     }
     setFormErr("");
+    setFailedWa("");
 
-    const oid = makeOrderId();
+    const key = JSON.stringify([v, qty]);
+    if (attemptRef.current.key !== key) attemptRef.current = { key, oid: makeOrderId(), sheet: false };
+    const oid = attemptRef.current.oid;
     const chosen = BOOKS.filter((b) => qty[b.id]);
     const items = chosen.map((b) => `${b.sbn} × ${qty[b.id]}`).join(", ");
     const data = {
@@ -512,18 +535,36 @@ export default function OrderPage() {
     if (!ORDER_ENDPOINT) window.open(wa, "_blank", "noopener");
 
     setSending(true);
-    // The institute database is the main record; the Google Sheet stays as a backup copy.
-    const results = await Promise.allSettled([
-      api.post("/public/orders", data),
-      ORDER_ENDPOINT ? fetch(ORDER_ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) }) : Promise.reject(new Error("no sheet")),
-    ]);
-    if (results.every((r) => r.status === "rejected")) {
-      setSending(false);
-      setFormErr(t.net);
+    // The order counts only when the institute database has it, because that is
+    // what the office sees. The Google Sheet is a backup copy.
+    let saved = null;
+    let error = null;
+    try {
+      saved = await saveOrder(data);
+    } catch (err) {
+      error = err;
+    }
+    const status = error?.response?.status || 0;
+    const refused = status >= 400 && status < 500; // the server said no, so there is no order to back up
+    if (saved?.orderNo) data.order_id = saved.orderNo;
+    if (ORDER_ENDPOINT && !refused && !attemptRef.current.sheet) {
+      attemptRef.current.sheet = true;
+      fetch(ORDER_ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams(data) }).catch(() => {});
+    }
+    setSending(false);
+    if (!saved?.orderNo) {
+      if (error?.response?.data?.code === "TRX_USED") {
+        setErrors({ trx: "used" });
+        setFormErr(t.trxUsed);
+        refs.current.trx?.focus();
+      } else if (refused && error.response.data?.message) {
+        setFormErr(error.response.data.message);
+      } else {
+        setFormErr(status ? t.notSaved : t.net);
+        setFailedWa(wa);
+      }
       return;
     }
-    if (results[0].status === "fulfilled" && results[0].value?.data?.orderNo) data.order_id = results[0].value.data.orderNo;
-    setSending(false);
     setDone({ oid: data.order_id, data, calc: c, chosen: chosen.map((b) => ({ ...b, q: qty[b.id] })), wa });
   }
 
@@ -545,7 +586,7 @@ export default function OrderPage() {
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain flex-shrink-0" />
-            <span className="text-lg font-bold text-gray-900 leading-tight truncate">Al Bayan Institute</span>
+            <span className="text-base sm:text-lg font-bold text-gray-900 leading-tight">Al Bayan Institute</span>
           </Link>
           <div role="group" aria-label="Language / ভাষা" className="inline-flex rounded-full bg-gray-100 p-1 gap-0.5 flex-shrink-0">
             {[
@@ -776,7 +817,7 @@ export default function OrderPage() {
                 <Field label={bkash ? t.payerB : t.payerI} req err={errors.payer && t.payerE}>
                   <input ref={(el) => (refs.current.payer = el)} value={f.payer} onChange={set("payer")} maxLength={60} autoComplete="off" inputMode={bkash ? "numeric" : "text"} placeholder={bkash ? "01XXXXXXXXX" : t.payerIP} aria-invalid={!!errors.payer} className={inputCls(errors.payer)} />
                 </Field>
-                <Field label={t.trx} req err={errors.trx && t.trxE}>
+                <Field label={t.trx} req err={errors.trx === true && t.trxE}>
                   <input ref={(el) => (refs.current.trx = el)} value={f.trx} onChange={set("trx")} maxLength={40} autoComplete="off" placeholder={t.trxP} aria-invalid={!!errors.trx} className={inputCls(errors.trx)} />
                 </Field>
               </div>
@@ -788,6 +829,11 @@ export default function OrderPage() {
                 {t.agree} <a href="#policy" className="text-indigo-700 font-semibold underline">{t.polH}</a>
               </p>
               <p role="alert" className="text-red-600 font-semibold text-center min-h-[22px] mt-2.5">{formErr}</p>
+              {failedWa && (
+                <a href={failedWa} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 my-2 px-6 py-3 rounded-full bg-green-600 text-white font-bold hover:bg-green-700">
+                  <MessageCircle className="w-5 h-5" /> {t.doneWaWa}
+                </a>
+              )}
               <button
                 type="submit"
                 disabled={sending}

@@ -37,6 +37,15 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: "Too many sign-in attempts. Please wait 15 minutes and try again." },
 });
+// A student changing their own password: only failed tries count.
+const passwordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Too many tries. Please wait 15 minutes and try again. / ১৫ মিনিট পর আবার চেষ্টা করুন।" },
+});
 // Public forms (admission applications, book orders).
 const publicFormLimiter = limiter(60, 20, "Too many submissions from this connection. Please try again later or call us.");
 // Order tracking lookups.
@@ -74,4 +83,4 @@ const errorHandler = (err, req, res, next) => {
   res.status(err?.status || 500).json({ message: err?.status && err.status < 500 ? err.message : "Something went wrong on the server." });
 };
 
-module.exports = { sanitize, headers, corsOptions, loginLimiter, publicFormLimiter, trackLimiter, apiLimiter, errorHandler };
+module.exports = { sanitize, headers, corsOptions, loginLimiter, passwordLimiter, publicFormLimiter, trackLimiter, apiLimiter, errorHandler };

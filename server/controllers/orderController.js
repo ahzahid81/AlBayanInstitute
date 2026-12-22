@@ -4,6 +4,7 @@ const Income = require("../models/Income");
 const Settings = require("../models/Settings");
 const { price, BOOKS, DELIVERY } = require("../config/orderCatalog");
 const { fail, wrap, pick, escapeRegex } = require("../utils/http");
+const { isMobileMoney, cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
 
 const makeOrderNo = () => {
   const d = new Date();
@@ -37,6 +38,12 @@ const createOrder = wrap(async (req, res) => {
     orderNo = makeOrderNo();
   }
 
+  // One bKash payment pays for one order. The page shows its own message for this code.
+  const transactionId = cleanTrxId(txt(b.trx, 60));
+  if (isMobileMoney(b.payment) && (await findTrxUse(transactionId))) {
+    return fail(res, 409, "This TrxID was already used for another payment. Please check it, or call the office.", { code: "TRX_USED" });
+  }
+
   const order = await Order.create({
     orderNo,
     lang: b.lang === "en" ? "en" : "bn",
@@ -55,7 +62,7 @@ const createOrder = wrap(async (req, res) => {
     total: calc.total,
     paymentMethod: txt(b.payment, 60),
     payer: txt(b.payer, 60),
-    transactionId: txt(b.trx, 60).toUpperCase(),
+    transactionId,
     note: txt(b.note, 1000),
     source: txt(b.source, 80) || "website",
     history: [{ status: "New", note: "Order placed on the website" }],
@@ -140,6 +147,11 @@ const verifyPayment = wrap(async (req, res) => {
   const order = await Order.findById(req.params.id);
   if (!order) return fail(res, 404, "Order not found.");
   if (order.paymentStatus === "Verified") return fail(res, 400, "Payment is already verified.");
+  // Orders placed before the TrxID check may share one: record its money only once.
+  if (isMobileMoney(order.paymentMethod)) {
+    const use = await findTrxUse(order.transactionId, { order: order._id, bookedOnly: true });
+    if (use) return fail(res, 409, trxUsedMessage(order.transactionId, use));
+  }
   const settings = await Settings.getSettings();
   const accountFor = (method) => {
     const m = String(method || "");

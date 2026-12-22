@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { SITE_NAME } from "../seo/config";
+import { SITE_NAME, SITE_URL, SHARE_IMAGE } from "../seo/config";
 
 function setMeta(attr, key, content) {
   if (typeof document === "undefined" || !content) return null;
@@ -71,6 +71,8 @@ export default function SEO({
   jsonLd,
 }) {
   const jsonLdKey = JSON.stringify(jsonLd);
+  // The logo alone is replaced by the share picture; other pictures of this site get their full address.
+  const picture = !image || image === "/AlBayanLogo.png" ? SHARE_IMAGE : image.startsWith("/") ? `${SITE_URL}${image}` : image;
 
   useEffect(() => {
     const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
@@ -95,16 +97,12 @@ export default function SEO({
       setMeta("property", "og:type", type),
       setMeta("property", "og:url", url),
       setMeta("property", "og:site_name", SITE_NAME),
-      setMeta("property", "og:image", image),
+      setMeta("property", "og:image", picture),
       setMeta("property", "og:image:alt", imageAlt),
-      setMeta(
-        "name",
-        "twitter:card",
-        image ? "summary_large_image" : "summary"
-      ),
+      setMeta("name", "twitter:card", "summary_large_image"),
       setMeta("name", "twitter:title", fullTitle),
       setMeta("name", "twitter:description", description),
-      setMeta("name", "twitter:image", image),
+      setMeta("name", "twitter:image", picture),
       setCanonical(url),
       setJsonLd(jsonLd),
     ].filter(Boolean);
@@ -120,7 +118,7 @@ export default function SEO({
     keywords,
     type,
     url,
-    image,
+    picture,
     imageAlt,
     noindex,
     jsonLdKey,
