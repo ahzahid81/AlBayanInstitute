@@ -83,7 +83,7 @@ export function ProgressReportSheet({ data }) {
 
         <div className="grid grid-cols-4 gap-2.5 mt-4">
           <Tile icon={CalendarCheck} label="Attendance" value={<span className={attendance.total ? tone(attendance.percentage) : ""}>{attendance.total ? `${attendance.percentage}%` : "—"}</span>} sub={`${attendance.present + attendance.late} of ${attendance.total} classes`} />
-          <Tile icon={Star} label="Quiz points" value={quiz.totalPoints} sub={quiz.courses.length ? `${Math.round(quiz.courses.reduce((t, c) => t + c.marks, 0) * 100) / 100} exam marks` : "No quizzes yet"} />
+          <Tile icon={Star} label="Quiz points" value={quiz.totalPoints} sub={quiz.courses.length ? `Quizzes taken: ${quiz.courses.reduce((t, c) => t + c.taken, 0)}` : "No quizzes yet"} />
           <Tile icon={NotebookPen} label="Homework" value={homework.total} sub="given since joining" />
           <Tile icon={GraduationCap} label="Exams" value={examSummary.count ? `${examSummary.averagePercentage}%` : "—"} sub={examSummary.count ? `average of ${examSummary.count} exam${examSummary.count > 1 ? "s" : ""}` : "No published results"} />
         </div>
@@ -110,14 +110,13 @@ export function ProgressReportSheet({ data }) {
           ) : <None>Not enrolled in any course yet.</None>}
         </Section>
 
-        <Section title="Lesson quiz points" icon={Star} note={`${quiz.pointsForFull} points = ${quiz.examMarks} final-exam marks`}>
+        <Section title="Lesson quiz points" icon={Star}>
           {quiz.courses.length ? quiz.courses.map((c) => (
             <div key={c._id} className="mb-3 last:mb-0">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-[13px] font-semibold">{c.name}{c.nameBn ? ` · ${c.nameBn}` : ""}</p>
-                <p className="text-[13px]"><span className="font-bold text-gray-900">{c.points}</span><span className="text-gray-500"> / {quiz.pointsForFull} points · </span><span className="font-bold text-emerald-700">{c.marks}</span><span className="text-gray-500"> / {quiz.examMarks} marks</span></p>
+                <p className="text-[13px]"><span className="font-bold text-gray-900">{c.points}</span><span className="text-gray-500"> points</span></p>
               </div>
-              <div className="mt-1 h-2 rounded-full bg-gray-100 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500" style={{ width: `${Math.min(100, (c.points / quiz.pointsForFull) * 100)}%` }} /></div>
               {c.quizzes.length > 0 && (
                 <table className="w-full text-[12px] mt-1.5">
                   <tbody>

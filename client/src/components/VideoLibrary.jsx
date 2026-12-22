@@ -14,11 +14,10 @@ export default function VideoLibrary({ courses = [], showCourseTitle = true, ini
   if (!course) return null;
   const videos = course.videos || [];
   const current = videos.find((v) => v._id === videoId) || videos[0];
-  // The student's lesson quiz points in this course (they count toward the final exam).
+  // The student's lesson quiz points in this course. How points turn into exam
+  // marks is not shown to students (user's rule).
   const quizzed = videos.filter((v) => v.quiz);
   const points = quizzed.reduce((s, v) => s + (v.quiz.my?.bestScore || 0), 0);
-  // 1000 points = the full 10 quiz marks of the final exam (100 points = 1 mark).
-  const examMarks = Math.min(10, Math.round(points) / 100);
   const taken = quizzed.filter((v) => v.quiz.my?.attempts > 0).length;
 
   return (
@@ -55,8 +54,8 @@ export default function VideoLibrary({ courses = [], showCourseTitle = true, ini
           {quizzed.length > 0 && quizzed[0].quiz.my?.enrolled && (
             <div className="px-4 py-3 border-b border-gray-100 bg-emerald-50/60">
               <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5"><ClipboardCheck className="w-3.5 h-3.5" />কুইজ পয়েন্ট</p>
-              <p className="text-sm text-gray-800">১০০০-এর মধ্যে <span className="text-lg font-bold">{bnNum(points)}</span> পয়েন্ট · পরীক্ষার ১০ নম্বরের মধ্যে <span className="font-semibold">{bnNum(examMarks)}</span></p>
-              <p className="text-[11px] text-gray-500">{bnNum(quizzed.length)}টির মধ্যে {bnNum(taken)}টি কুইজ দেওয়া হয়েছে। ১০০ পয়েন্ট = ফাইনাল পরীক্ষায় ১ নম্বর (১০০০ পয়েন্টে ১০ নম্বর)।</p>
+              <p className="text-sm text-gray-800"><span className="text-lg font-bold">{bnNum(points)}</span> পয়েন্ট</p>
+              <p className="text-[11px] text-gray-500">{bnNum(quizzed.length)}টির মধ্যে {bnNum(taken)}টি কুইজ দেওয়া হয়েছে।</p>
             </div>
           )}
           <ol className="max-h-[32rem] overflow-y-auto divide-y divide-gray-50">

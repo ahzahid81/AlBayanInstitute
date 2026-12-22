@@ -196,30 +196,22 @@ function Videos() {
   return <VideoLibrary courses={data.courses} />;
 }
 
-// The student's lesson quizzes and points. 1000 points = the full 10 quiz
-// marks of the final exam (100 points = 1 mark). Only signed-in students see this.
+// The student's lesson quizzes and points. How points turn into exam marks is
+// not shown to students (user's rule).
 function Quizzes() {
   const { data, loading, error } = usePortal("/student-portal/quiz-points");
   if (loading) return <Spinner />;
   if (error) return <ErrorBox error={error} />;
   if (!data.courses.length) return <Card><Empty icon={ClipboardCheck} title="এখনো কোনো কুইজ নেই" text="আপনার কোর্সের ভিডিওতে কুইজ যোগ হলে এখানে দেখা যাবে।" /></Card>;
-  const full = data.pointsForFull;
   return (
     <div className="space-y-5">
       {data.courses.map((c) => {
-        const pct = Math.min(100, (c.points / full) * 100);
         return (
           <Card key={c._id}>
             <p className="text-xs text-indigo-600 font-semibold">{c.name}{c.nameBn ? ` · ${c.nameBn}` : ""}</p>
-            <div className="mt-1 flex items-end justify-between gap-3 flex-wrap">
-              <p className="text-sm text-gray-600">কুইজ পয়েন্ট</p>
-              <p className="text-sm text-gray-600">পরীক্ষার নম্বর: <span className="text-lg font-bold text-emerald-700">{bnNum(c.marks)}</span> / {bnNum(data.examMarks)}</p>
-            </div>
-            <p className="text-3xl font-bold text-gray-900">{bnNum(c.points)} <span className="text-base font-semibold text-gray-400">/ {bnNum(full)}</span></p>
-            <div className="mt-2 h-3 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={c.points} aria-valuemin={0} aria-valuemax={full}>
-              <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all" style={{ width: `${pct}%` }} />
-            </div>
-            <p className="mt-1.5 text-xs text-gray-500">{bnNum(c.quizzes.length)}টির মধ্যে {bnNum(c.taken)}টি কুইজ দেওয়া হয়েছে · ১০০ পয়েন্ট = ফাইনাল পরীক্ষায় ১ নম্বর</p>
+            <p className="mt-1 text-sm text-gray-600">কুইজ পয়েন্ট</p>
+            <p className="text-3xl font-bold text-gray-900">{bnNum(c.points)}</p>
+            <p className="mt-1.5 text-xs text-gray-500">{bnNum(c.quizzes.length)}টির মধ্যে {bnNum(c.taken)}টি কুইজ দেওয়া হয়েছে</p>
             <ul className="mt-4 divide-y divide-gray-100 border-t border-gray-100">
               {c.quizzes.map((q, i) => (
                 <li key={q._id} className="py-3 flex items-center gap-3">
