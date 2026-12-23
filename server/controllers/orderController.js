@@ -290,26 +290,40 @@ const getCatalog = wrap(async (req, res) => {
 
 module.exports = { createOrder, getOrders, getOrder, updateOrder, updateOrderItems, bulkStatus, verifyPayment, refundOrder, deleteOrder, exportOrders, getCatalog };
 
-// Public: track an order by order number + phone (both must match).
+// Public: track orders by mobile number or by order number; either one is enough.
+// Anyone who knows the number can look, so the answer leaves out the name,
+// phone, address, note, amounts and payment details.
+const TRACK_LIMIT = 10;
 const trackOrder = wrap(async (req, res) => {
-  const orderNo = String(req.query.orderNo || "").trim();
-  const phone = String(req.query.phone || "").replace(/[^\d]/g, "");
-  if (!orderNo || phone.length < 11) return fail(res, 400, "Order number and phone are required.");
-  const o = await Order.findOne({ orderNo: new RegExp(`^${escapeRegex(orderNo)}$`, "i"), phone }).lean();
-  if (!o) return fail(res, 404, "No order found with that number and phone.");
+  const { q, orderNo, phone } = req.query;
+  const text = String(q || orderNo || phone || "").trim().slice(0, 60);
+  const digits = text.replace(/[^\d]/g, "");
+  const code = text.replace(/[^a-z\d]/gi, "");
+  // Spaces and dashes do not matter, in what was typed or in what was saved.
+  const loose = (s) => [...s].join("[\\s-]*");
+
+  let filter;
+  if (!/[a-z]/i.test(text) && /^(0?0?880|0)?1[3-9]\d{8}$/.test(digits)) {
+    filter = { phone: new RegExp(`^\\+?(0?0?880|0)?[\\s-]*${loose(digits.slice(-10))}$`) };
+  } else if (/[a-z]/i.test(code) && code.length >= 8) {
+    filter = { orderNo: new RegExp(`^${loose(code)}$`, "i") };
+  } else {
+    return fail(res, 400, "Enter the mobile number or the order number.");
+  }
+  const found = await Order.find(filter).sort({ createdAt: -1 }).limit(TRACK_LIMIT).lean();
+  if (!found.length) return fail(res, 404, "No order found.");
   res.json({
-    orderNo: o.orderNo,
-    name: o.name,
-    createdAt: o.createdAt,
-    items: o.items,
-    total: o.total,
-    status: o.status,
-    paymentStatus: o.paymentStatus,
-    courier: o.courier,
-    trackingNo: o.trackingNo,
-    shippedAt: o.shippedAt,
-    deliveredAt: o.deliveredAt,
-    history: (o.history || []).map((h) => ({ status: h.status, at: h.at })),
+    orders: found.map((o) => ({
+      orderNo: o.orderNo,
+      createdAt: o.createdAt,
+      items: (o.items || []).map((i) => ({ title: i.title, qty: i.qty })),
+      status: o.status,
+      pickup: /অফিস/.test(o.deliveryMethod) || o.courier === "Office pickup",
+      courier: o.courier,
+      trackingNo: o.trackingNo,
+      shippedAt: o.shippedAt,
+      deliveredAt: o.deliveredAt,
+    })),
   });
 });
 

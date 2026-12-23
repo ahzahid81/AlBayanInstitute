@@ -1,126 +1,172 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Package, Search, CheckCircle2, Circle, Truck, XCircle, Phone } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { CheckCircle2, ClipboardCheck, PackageCheck, Phone, Search, ShoppingCart, Store, Truck, XCircle } from "lucide-react";
 import api from "../../services/api";
 import SEO from "../../components/SEO";
-import { statusLabel } from "../../components/ui";
+import OrderHeader from "../../components/OrderHeader";
+import { PHONE, PHONE_TEL, bnNum, cleanPhone, heading, isMobile, toEnDigits, useOrderLang } from "./orderShared";
 
-const STEPS = [
-  { key: "New", bn: "অর্ডার গ্রহণ", en: "Order received" },
-  { key: "Confirmed", bn: "নিশ্চিত", en: "Confirmed" },
-  { key: "Packed", bn: "প্যাক করা হয়েছে", en: "Packed" },
-  { key: "Shipped", bn: "কুরিয়ারে পাঠানো", en: "Shipped" },
-  { key: "Delivered", bn: "ডেলিভারি সম্পন্ন", en: "Delivered" },
-];
-const tk = (n) => "৳" + Number(n || 0).toLocaleString("en-IN");
-const fmt = (d) => (d ? new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "");
+const T = {
+  bn: {
+    seo: "অর্ডার ট্র্যাক করুন",
+    order: "বই অর্ডার",
+    h1: "আপনার বই এখন কোথায়?",
+    label: "মোবাইল নম্বর অথবা অর্ডার নম্বর লিখুন",
+    ph: "01XXXXXXXXX",
+    go: "দেখুন",
+    wait: "খোঁজা হচ্ছে...",
+    short: "১১ সংখ্যার মোবাইল নম্বর অথবা পুরো অর্ডার নম্বর লিখুন।",
+    none: "এই নম্বরে কোনো অর্ডার পাওয়া যায়নি। অর্ডারের সময় যে মোবাইল নম্বর দিয়েছিলেন সেটি লিখুন।",
+    many: "অনেকবার খোঁজা হয়েছে। কয়েক মিনিট পর আবার চেষ্টা করুন।",
+    fail: "এখন দেখা যাচ্ছে না। একটু পর আবার চেষ্টা করুন।",
+    found: (n) => `${bnNum(n)}টি অর্ডার পাওয়া গেছে`,
+    oid: "অর্ডার নম্বর",
+    help: "প্রশ্ন আছে? কল করুন",
+    tracking: "কুরিয়ার ট্র্যাকিং নম্বর",
+    steps: ["অর্ডার পেয়েছি", "প্রস্তুত হচ্ছে", "পাঠানো হয়েছে", "পৌঁছে গেছে"],
+    pickupSteps: ["অর্ডার পেয়েছি", "প্রস্তুত হচ্ছে", "বই প্রস্তুত", "বুঝে নিয়েছেন"],
+    say: ["আপনার অর্ডার পেয়েছি। শীঘ্রই ফোন করে নিশ্চিত করব।", "অর্ডার নিশ্চিত হয়েছে। বই প্রস্তুত করা হচ্ছে।", "বই কুরিয়ারে পাঠানো হয়েছে।", "বই পৌঁছে গেছে। জাযাকাল্লাহু খাইরান!"],
+    pickupSay: ["আপনার অর্ডার পেয়েছি। শীঘ্রই ফোন করে নিশ্চিত করব।", "অর্ডার নিশ্চিত হয়েছে। বই প্রস্তুত করা হচ্ছে।", "বই প্রস্তুত। অফিস থেকে নিয়ে যেতে পারেন।", "আপনি বই বুঝে নিয়েছেন। জাযাকাল্লাহু খাইরান!"],
+    Cancelled: "অর্ডারটি বাতিল হয়েছে।",
+    Returned: "অর্ডারটি ফেরত এসেছে।",
+  },
+  en: {
+    seo: "Track your order",
+    order: "Order books",
+    h1: "Where are your books?",
+    label: "Enter your mobile number or order number",
+    ph: "01XXXXXXXXX",
+    go: "Track",
+    wait: "Looking...",
+    short: "Enter an 11-digit mobile number or the full order number.",
+    none: "No order found. Enter the mobile number you gave when ordering.",
+    many: "Too many searches. Please try again in a few minutes.",
+    fail: "Could not check right now. Please try again shortly.",
+    found: (n) => `${n} orders found`,
+    oid: "Order number",
+    help: "Questions? Call",
+    tracking: "Courier tracking number",
+    steps: ["Received", "Preparing", "Sent", "Delivered"],
+    pickupSteps: ["Received", "Preparing", "Ready", "Collected"],
+    say: ["We have your order and will call soon to confirm it.", "Your order is confirmed. We are preparing the books.", "Your books have been sent by courier.", "Your books have been delivered. JazakAllahu khairan!"],
+    pickupSay: ["We have your order and will call soon to confirm it.", "Your order is confirmed. We are preparing the books.", "Your books are ready to collect from the office.", "You have collected your books. JazakAllahu khairan!"],
+    Cancelled: "This order was canceled.",
+    Returned: "This order was returned.",
+  },
+};
+
+// The office works with five statuses; the customer sees four simple steps.
+const STEP = { New: 0, Confirmed: 1, Packed: 1, Shipped: 2, Delivered: 3 };
+const PICKUP_STEP = { ...STEP, Packed: 2 };
+
+// Whatever was typed, as a mobile number or an order number. Empty if it is neither.
+const readQuery = (s) => {
+  const phone = cleanPhone(s);
+  if (isMobile(phone) && !/[a-z]/i.test(s)) return phone;
+  const no = toEnDigits(s).trim();
+  return /[a-z]/i.test(no) && no.replace(/[^a-z\d]/gi, "").length >= 8 ? no : "";
+};
 
 export default function TrackOrder() {
   const [params] = useSearchParams();
-  const [orderNo, setOrderNo] = useState(params.get("order") || "");
-  const [phone, setPhone] = useState(params.get("phone") || "");
-  const [order, setOrder] = useState(null);
-  const [error, setError] = useState("");
+  const [lang, switchLang] = useOrderLang();
+  const [text, setText] = useState(params.get("q") || params.get("order") || params.get("phone") || "");
+  const [orders, setOrders] = useState([]);
+  const [error, setError] = useState(""); // a key of T
   const [loading, setLoading] = useState(false);
-  const [en, setEn] = useState(() => localStorage.getItem("ab-lang") === "en");
+  const t = T[lang];
+  const en = lang === "en";
 
   const track = async (e) => {
     e?.preventDefault();
-    const mobile = phone.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, "").replace(/^880/, "0");
-    if (!orderNo.trim() || mobile.length < 11) {
-      setError(en ? "Enter your order number and the mobile number used for the order." : "অর্ডার নম্বর ও অর্ডারের মোবাইল নম্বর লিখুন।");
-      return;
-    }
+    const q = readQuery(text);
+    setOrders([]);
+    setError(q ? "" : "short");
+    if (!q) return;
     setLoading(true);
-    setError("");
     try {
-      const r = await api.get(`/public/orders/track?orderNo=${encodeURIComponent(orderNo.trim())}&phone=${mobile}`);
-      setOrder(r.data.order || r.data);
+      const { data } = await api.get("/public/orders/track", { params: { q } });
+      setOrders(data.orders);
     } catch (err) {
-      setOrder(null);
-      setError(err.response?.status === 404 ? (en ? "No order found with this number and mobile." : "এই নম্বর ও মোবাইলে কোনো অর্ডার পাওয়া যায়নি।") : (en ? "Could not check right now. Please try again." : "এখন দেখা যাচ্ছে না, আবার চেষ্টা করুন।"));
+      setError({ 404: "none", 400: "short", 429: "many" }[err.response?.status] || "fail");
     } finally {
       setLoading(false);
     }
   };
 
+  // Links from the order page already carry the number.
   useEffect(() => {
-    if (params.get("order") && params.get("phone")) track();
+    if (text) track();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const stopped = order && ["Cancelled", "Returned"].includes(order.status);
-  const stepIdx = order ? STEPS.findIndex((s) => s.key === order.status) : -1;
-
   return (
-    <div className="relative min-h-screen bg-stone-100 text-gray-900 overflow-hidden" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>
-      <SEO title="Track Order | Al Bayan Institute" description="Track your Al Bayan book order." />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-indigo-50 to-transparent" aria-hidden="true" />
-      <header className="relative bg-white/90 backdrop-blur-xl border-b border-gray-200/80">
-        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 font-bold"><img src="/AlBayanLogo.png" alt="" className="w-9 h-9" />Al Bayan Institute</Link>
-          <div className="flex items-center gap-2 text-sm">
-            <button onClick={() => { setEn(!en); try { localStorage.setItem("ab-lang", en ? "bn" : "en"); } catch { /* blocked */ } }} className="px-3 py-1.5 rounded-full border border-gray-300 font-semibold hover:border-indigo-300 hover:text-indigo-700 transition">{en ? "বাংলা" : "English"}</button>
-            <Link to="/order" className="px-3 py-1.5 rounded-full bg-indigo-600 text-white font-semibold shadow-sm shadow-indigo-600/25 hover:bg-indigo-700 transition">{en ? "Order books" : "বই অর্ডার"}</Link>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-stone-100 text-gray-900 pb-10" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>
+      <SEO title="Track Order | Al Bayan Institute" description="Track your Al Bayan book order with your mobile number or order number." />
+      <OrderHeader lang={lang} onLang={switchLang} to="/order" label={t.order} icon={ShoppingCart} />
 
-      <main className="relative max-w-3xl mx-auto px-4 py-10">
-        <Link to="/" className="group inline-flex items-center gap-1 text-sm text-gray-500 hover:text-indigo-700 transition mb-5"><ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />{en ? "Home" : "হোম"}</Link>
-        <h1 className="text-3xl font-extrabold text-indigo-800 flex items-center gap-3"><span className="w-12 h-12 rounded-2xl bg-white ring-1 ring-indigo-100 shadow-sm flex items-center justify-center flex-shrink-0"><Package className="w-6 h-6" /></span>{en ? "Track your order" : "অর্ডার ট্র্যাক করুন"}</h1>
-        <p className="text-gray-600 mt-3">{en ? "Enter the order number you received and your mobile number." : "অর্ডারের সময় পাওয়া নম্বর এবং আপনার মোবাইল নম্বর লিখুন।"}</p>
-
-        <form onSubmit={track} className="mt-6 bg-white rounded-2xl p-5 shadow-lg shadow-gray-900/5 ring-1 ring-gray-200/70 grid sm:grid-cols-[1fr_1fr_auto] gap-3">
-          <input value={orderNo} onChange={(e) => setOrderNo(e.target.value)} placeholder={en ? "Order no, e.g. AB261217-X4K2" : "অর্ডার নং, যেমন AB261217-X4K2"} className="px-4 py-3 rounded-xl border-[1.5px] border-gray-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/15 outline-none transition font-mono" />
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder={en ? "Mobile, 01XXXXXXXXX" : "মোবাইল, ০১XXXXXXXXX"} className="px-4 py-3 rounded-xl border-[1.5px] border-gray-300 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/15 outline-none transition" />
-          <button disabled={loading} className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 text-white font-bold shadow-md shadow-indigo-600/25 hover:bg-indigo-700 transition active:scale-[0.98] disabled:opacity-60"><Search className="w-4 h-4" />{loading ? "..." : en ? "Track" : "দেখুন"}</button>
+      <main className="max-w-2xl mx-auto px-3.5 pt-6">
+        <form onSubmit={track} className="bg-white rounded-2xl px-4 sm:px-6 py-6 shadow-sm border border-gray-100">
+          <h1 className="text-3xl font-extrabold leading-tight" style={heading}>{t.h1}</h1>
+          <label className="block mt-3">
+            <span className="block text-[17px] text-gray-700 mb-2">{t.label}</span>
+            <input value={text} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder={t.ph} maxLength={40} autoComplete="tel" aria-invalid={!!error} className="block w-full px-4 py-4 rounded-xl border-[1.5px] border-gray-300 text-xl font-bold placeholder:text-gray-400 placeholder:font-normal outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10" />
+          </label>
+          <button disabled={loading} className="mt-3 w-full h-14 rounded-xl bg-indigo-600 text-white text-xl font-extrabold inline-flex items-center justify-center gap-2 hover:bg-indigo-700 transition active:scale-[0.99] disabled:opacity-70" style={heading}>
+            <Search className="w-5 h-5" /> {loading ? t.wait : t.go}
+          </button>
+          {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 border border-red-200 px-3.5 py-3 text-red-700 font-semibold">{t[error]}</p>}
         </form>
-        {error && <p className="mt-4 text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
 
-        {order && (
-          <section className="mt-6 bg-white rounded-2xl p-6 shadow-lg shadow-gray-900/5 ring-1 ring-gray-200/70 animate-fade-up">
-            <div className="flex flex-wrap justify-between gap-3">
-              <div><p className="text-sm text-gray-500">{en ? "Order" : "অর্ডার"}</p><p className="font-mono font-bold text-lg">{order.orderNo}</p><p className="text-sm text-gray-500">{fmt(order.createdAt)}</p></div>
-              <div className="text-right"><p className="text-sm text-gray-500">{en ? "Total" : "মোট"}</p><p className="font-bold text-2xl text-indigo-700">{tk(order.total)}</p><p className="text-sm">{order.paymentStatus === "Verified" ? <span className="text-emerald-700 font-semibold">{en ? "Payment verified" : "পেমেন্ট যাচাই হয়েছে"}</span> : <span className="text-amber-700">{en ? "Payment being checked" : "পেমেন্ট যাচাই চলছে"}</span>}</p></div>
-            </div>
+        <div aria-live="polite">
+          {orders.length > 1 && <p className="mt-5 px-1 font-bold text-gray-700">{t.found(orders.length)}</p>}
+          {orders.map((o) => <OrderCard key={o.orderNo} o={o} t={t} en={en} />)}
+        </div>
 
-            {stopped ? (
-              <div className="mt-6 flex items-center gap-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-red-800"><XCircle className="w-6 h-6" /><b>{order.status === "Cancelled" ? (en ? "This order was canceled." : "অর্ডারটি বাতিল হয়েছে।") : (en ? "This order was returned." : "অর্ডারটি ফেরত এসেছে।")}</b></div>
-            ) : (
-              <ol className="mt-6 grid grid-cols-5 gap-1">
-                {STEPS.map((s, i) => {
-                  const done = i <= stepIdx;
-                  return (
-                    <li key={s.key} className="text-center">
-                      <div className={`h-1.5 rounded-full mb-2 transition-colors ${done ? "bg-gradient-to-r from-emerald-400 to-emerald-600" : "bg-gray-200"}`} />
-                      {done ? <CheckCircle2 className="w-6 h-6 mx-auto text-emerald-600" /> : <Circle className="w-6 h-6 mx-auto text-gray-300" />}
-                      <p className={`text-xs mt-1 ${done ? "font-bold text-gray-900" : "text-gray-400"}`}>{en ? s.en : s.bn}</p>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-
-            {(order.courier || order.trackingNo) && (
-              <div className="mt-6 rounded-xl bg-indigo-50 px-4 py-3 flex items-center gap-3"><Truck className="w-5 h-5 text-indigo-700" /><span>{order.courier}{order.trackingNo ? <> · {en ? "Tracking" : "ট্র্যাকিং"}: <b className="font-mono">{order.trackingNo}</b></> : null}</span></div>
-            )}
-
-            {order.items?.length > 0 && (
-              <ul className="mt-6 divide-y divide-gray-100 text-sm">{order.items.map((it) => <li key={it.code} className="flex justify-between py-2"><span>{it.title}</span><b>× {it.qty}</b></li>)}</ul>
-            )}
-
-            {order.history?.length > 0 && (
-              <div className="mt-6">
-                <p className="font-bold mb-2">{en ? "Updates" : "আপডেট"}</p>
-                <ul className="space-y-2 text-sm">{[...order.history].reverse().map((h, i) => <li key={i} className="flex gap-3"><span className="text-gray-400 whitespace-nowrap">{fmt(h.at || h.date)}</span><span><b>{statusLabel(h.status)}</b>{h.note ? ` · ${h.note}` : ""}</span></li>)}</ul>
-              </div>
-            )}
-          </section>
-        )}
-
-        <p className="mt-8 text-sm text-gray-600 flex items-center gap-2"><Phone className="w-4 h-4" />{en ? "Questions? Call or WhatsApp" : "প্রশ্ন থাকলে কল বা হোয়াটসঅ্যাপ করুন"} <a className="font-bold text-indigo-700" href="tel:+8801733235384">01733-235384</a></p>
+        <a href={`tel:${PHONE_TEL}`} className="mt-5 flex items-center justify-center gap-2 py-2 text-[15px] text-gray-700">
+          <Phone className="w-4 h-4 text-indigo-700" /> {t.help} <b className="text-indigo-700">{PHONE}</b>
+        </a>
       </main>
     </div>
+  );
+}
+
+function OrderCard({ o, t, en }) {
+  const num = (n) => (en ? String(n) : bnNum(n));
+  const date = (d) => (d ? new Date(d).toLocaleDateString(en ? "en-GB" : "bn-BD", { day: "numeric", month: "long" }) : "");
+  const stopped = o.status === "Cancelled" || o.status === "Returned";
+  const at = (o.pickup ? PICKUP_STEP : STEP)[o.status] ?? 0;
+  const steps = o.pickup ? t.pickupSteps : t.steps;
+  const Icon = stopped ? XCircle : [ClipboardCheck, PackageCheck, o.pickup ? Store : Truck, CheckCircle2][at];
+  const dates = [o.createdAt, null, o.shippedAt, o.deliveredAt];
+
+  return (
+    <section className="mt-3 bg-white rounded-2xl px-4 sm:px-6 py-5 shadow-sm border border-gray-100">
+      <div className="flex items-center gap-3">
+        <span className={`w-14 h-14 rounded-2xl grid place-items-center flex-shrink-0 ${stopped ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}><Icon className="w-7 h-7" /></span>
+        <h2 className="text-xl font-extrabold leading-snug" style={heading}>{stopped ? t[o.status] : (o.pickup ? t.pickupSay : t.say)[at]}</h2>
+      </div>
+
+      {!stopped && (
+        <ol className="mt-5 grid grid-cols-4 gap-1.5">
+          {steps.map((name, i) => (
+            <li key={name} aria-current={i === at ? "step" : undefined} className="text-center">
+              <span className={`block h-2 rounded-full ${i <= at ? "bg-green-600" : "bg-gray-200"}`} aria-hidden="true" />
+              <span className={`block mt-1.5 text-sm leading-tight ${i === at ? "font-bold text-green-700" : i < at ? "text-gray-700" : "text-gray-500"}`}>{name}</span>
+              {i <= at && dates[i] && <span className="block text-[13px] text-gray-500">{date(dates[i])}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {!stopped && !o.pickup && (o.courier || o.trackingNo) && (
+        <p className="mt-4 rounded-xl bg-stone-100 px-3.5 py-3 text-[15px]">
+          <b>{o.courier}</b>{o.trackingNo && <>{o.courier && <br />}{t.tracking}: <b className="select-all break-all">{o.trackingNo}</b></>}
+        </p>
+      )}
+
+      <p className="mt-4 pt-3 border-t border-gray-100 text-[15px] text-gray-700">{(o.items || []).map((i) => `${i.title} × ${num(i.qty)}`).join(", ")}</p>
+      <p className="mt-1 text-sm text-gray-500">{t.oid}: <span className="font-semibold">{o.orderNo}</span></p>
+    </section>
   );
 }
