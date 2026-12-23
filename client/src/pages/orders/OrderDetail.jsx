@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Package, ArrowLeft, BadgeCheck, Undo2, Save, Tag, ClipboardList, FileText, Phone, MessageCircle, Trash2 } from "lucide-react";
+import { Package, ArrowLeft, BadgeCheck, Undo2, Save, Tag, ClipboardList, FileText, Phone, MessageCircle, Trash2, Pencil } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { Card, Button, Field, Input, Select, Textarea, Spinner, ErrorBox, Badge, StatusBadge, Modal, useFetch, money, fmtDateTime, errMsg, currentUser, statusLabel } from "../../components/ui";
@@ -14,6 +14,7 @@ export default function OrderDetail() {
   const [form, setForm] = useState(null);
   const [verify, setVerify] = useState(null);
   const [refund, setRefund] = useState(null);
+  const [edit, setEdit] = useState(null); // admin: books, delivery and payment details
   const [busy, setBusy] = useState(false);
   const { data: o, loading, error, reload } = useFetch(`/orders/${id}`);
   const settings = useFetch("/settings");
@@ -31,6 +32,22 @@ export default function OrderDetail() {
   const doRefund = async () => {
     setBusy(true);
     try { const r = await api.post(`/orders/${id}/refund`, refund); say(r.data.message); setRefund(null); reload(); } catch (e) { say(errMsg(e), "error"); } finally { setBusy(false); }
+  };
+  const openEdit = async () => {
+    try {
+      const r = await api.get("/book-catalog");
+      const books = [...r.data.books, ...o.items.filter((i) => !r.data.books.some((b) => b.code === i.code))].map((b) => ({ code: b.code, title: b.title }));
+      const delivery = [...new Set([...r.data.delivery.map((d) => d.value), o.deliveryMethod].filter(Boolean))];
+      setEdit({ books, options: delivery, qty: Object.fromEntries(o.items.map((i) => [i.code, i.qty])), delivery: o.deliveryMethod, paymentMethod: o.paymentMethod, payer: o.payer || "", transactionId: o.transactionId || "" });
+    } catch (e) { say(errMsg(e), "error"); }
+  };
+  const saveEdit = async () => {
+    setBusy(true);
+    try {
+      const { qty, delivery, paymentMethod, payer, transactionId } = edit;
+      const r = await api.put(`/orders/${id}/items`, { qty, delivery, paymentMethod, payer, transactionId });
+      say(r.data.message); setEdit(null); reload();
+    } catch (e) { say(errMsg(e), "error"); } finally { setBusy(false); }
   };
   const remove = async () => {
     if (!window.confirm("Delete this order? Use this only for spam or test orders.")) return;
@@ -65,7 +82,7 @@ export default function OrderDetail() {
 
       <div className="grid lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
-          <Card title="Books">
+          <Card title="Books" actions={isAdmin && o.paymentStatus === "Unverified" && !closed && <Button size="sm" variant="secondary" icon={Pencil} onClick={openEdit}>Edit order</Button>}>
             <table className="w-full text-sm">
               <thead><tr className="text-xs text-gray-500 uppercase text-left"><th className="py-2">Book</th><th className="py-2 text-right">Qty</th><th className="py-2 text-right">Price</th><th className="py-2 text-right">Amount</th></tr></thead>
               <tbody>
@@ -129,6 +146,26 @@ export default function OrderDetail() {
         </div>
       </div>
 
+      <Modal open={!!edit} onClose={() => setEdit(null)} title="Edit order"
+        footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Cancel</Button><Button icon={Save} loading={busy} onClick={saveEdit}>Save</Button></>}>
+        {edit && <div className="space-y-4">
+          <div className="space-y-2">
+            {edit.books.map((b) => (
+              <div key={b.code} className="flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold">{b.title}</span>
+                <Input type="number" min="0" className="!w-24 text-center" aria-label={b.title} value={edit.qty[b.code] ?? ""} onChange={(e) => setEdit((x) => ({ ...x, qty: { ...x.qty, [b.code]: e.target.value } }))} />
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500">The total is worked out again when you save. Books already in the order keep their price, unless the 10-copy discount starts or stops.</p>
+          <Field label="Delivery"><Select value={edit.delivery} onChange={(e) => setEdit((x) => ({ ...x, delivery: e.target.value }))} options={edit.options} /></Field>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Payment method"><Select value={edit.paymentMethod} onChange={(e) => setEdit((x) => ({ ...x, paymentMethod: e.target.value }))} options={[...new Set([o.paymentMethod, "Cash on delivery", "bKash", "Bank", "Cash at office"].filter(Boolean))]} /></Field>
+            <Field label="Sender"><Input value={edit.payer} onChange={(e) => setEdit((x) => ({ ...x, payer: e.target.value }))} /></Field>
+            <Field label="TrxID"><Input value={edit.transactionId} onChange={(e) => setEdit((x) => ({ ...x, transactionId: e.target.value }))} /></Field>
+          </div>
+        </div>}
+      </Modal>
       <Modal open={!!verify} onClose={() => setVerify(null)} title="Verify payment"
         footer={<><Button variant="secondary" onClick={() => setVerify(null)}>Cancel</Button><Button variant="success" icon={BadgeCheck} loading={busy} onClick={doVerify}>Verify and record income</Button></>}>
         {verify && <div className="space-y-3">

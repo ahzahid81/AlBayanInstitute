@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { UserCheck, Check, X, Phone, Mail, MapPin, Link2, Copy } from "lucide-react";
+import { UserCheck, Check, X, Phone, Mail, MapPin, Link2, Copy, Pencil, Trash2 } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Card, Button, Badge, Spinner, Empty, ErrorBox, Tabs, useFetch, fmtDate, fmtDateTime, errMsg, fileUrl } from "../../components/ui";
@@ -48,6 +48,20 @@ export default function SignupRequests() {
     try {
       const res = await api.put(`/students/signups/${s._id}/${action}`);
       setToast({ message: res.data.message, type: "success" });
+      reload();
+    } catch (e) {
+      setToast({ message: errMsg(e), type: "error" });
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const remove = async (s) => {
+    if (!window.confirm(`Delete the sign-up of ${s.name} (${s.studentId})? This cannot be undone.`)) return;
+    setBusy(s._id + "delete");
+    try {
+      await api.delete(`/students/${s._id}`);
+      setToast({ message: "Sign-up deleted", type: "success" });
       reload();
     } catch (e) {
       setToast({ message: errMsg(e), type: "error" });
@@ -127,6 +141,8 @@ export default function SignupRequests() {
                   {tab !== "Rejected" && (
                     <Button variant="secondary" icon={X} loading={busy === s._id + "reject"} onClick={() => decide(s, "reject")}>Not a student</Button>
                   )}
+                  <Link to={`/students/${s._id}/edit`}><Button className="w-full" variant="ghost" icon={Pencil}>Edit</Button></Link>
+                  {tab !== "Approved" && <Button variant="ghost" icon={Trash2} className="text-red-500" loading={busy === s._id + "delete"} onClick={() => remove(s)}>Delete</Button>}
                 </div>
               </div>
             </Card>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BarChart3, Download, Printer, Eye, EyeOff, FileText } from "lucide-react";
+import { BarChart3, Download, Printer, Eye, EyeOff, FileText, Pencil, Trash2 } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Card, Button, Select, Spinner, ErrorBox, Empty, StatusBadge, StatCard, useFetch, errMsg, currentUser } from "../../components/ui";
@@ -22,6 +22,11 @@ export default function ExamResults() {
 
   const publish = async (flag) => {
     try { const r = await api.post(`/exams/${exam}/results/publish`, { published: flag, batch }); setToast({ message: r.data.message, type: "success" }); data.reload(); } catch (e) { setToast({ message: errMsg(e), type: "error" }); }
+  };
+
+  const remove = async (r) => {
+    if (!window.confirm(`Delete the result of ${r.studentName}? The marks are removed and can be entered again.`)) return;
+    try { const res = await api.delete(`/exams/${exam}/results/${r._id}`); setToast({ message: res.data.message, type: "success" }); data.reload(); } catch (e) { setToast({ message: errMsg(e), type: "error" }); }
   };
 
   const exportXlsx = async () => {
@@ -87,7 +92,7 @@ export default function ExamResults() {
                         <td className="px-3 py-2 text-right">{r.percentage}%</td>
                         <td className="px-3 py-2">{Number(r.gpa || 0).toFixed(2)} <span className="text-xs text-gray-500">{r.grade}</span></td>
                         <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
-                        <td className="px-3 py-2 text-right print:hidden"><Link to={`/exams/${exam}/report-card/${r.student?._id || r.student}`}><Button size="sm" variant="ghost" icon={FileText}>Card</Button></Link></td>
+                        <td className="px-3 py-2 text-right whitespace-nowrap print:hidden"><Link to={`/exams/${exam}/report-card/${r.student?._id || r.student}`}><Button size="sm" variant="ghost" icon={FileText}>Card</Button></Link>{isAdmin && <><Link to={`/exams/marks?exam=${exam}${r.batch ? `&batch=${r.batch}` : ""}`}><Button size="sm" variant="ghost" icon={Pencil} title="Edit marks" /></Link><Button size="sm" variant="ghost" icon={Trash2} title="Delete result" className="text-red-500" onClick={() => remove(r)} /></>}</td>
                       </tr>
                     );
                   })}

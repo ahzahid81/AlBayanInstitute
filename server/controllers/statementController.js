@@ -553,25 +553,37 @@ const addExpense = async (req, res) => {
   }
 };
 
-// Attach a voucher number / update the shop voucher line on an expense.
+// Edit an expense. The office may add the shop's voucher number; every other
+// field changes the account book, so only an admin can edit it.
 const updateExpense = async (req, res) => {
   try {
-    const { supportingVoucher } = req.body;
     const expense = await Expense.findById(req.params.id);
     if (!expense) {
       return res.status(404).json({ success: false, message: "Expense not found." });
     }
+    const body = req.body || {};
+    const adminFields = ["account", "category", "description", "paidTo", "amount", "date", "course", "batch"];
+    if (req.user?.role !== "admin" && adminFields.some((k) => body[k] !== undefined)) {
+      return res.status(403).json({ success: false, message: "Only an admin can edit an expense. You can add the voucher number." });
+    }
+    if (body.account !== undefined && !String(body.account || "").trim()) {
+      return res.status(400).json({ success: false, message: "Please select an account." });
+    }
+    if (body.amount !== undefined) {
+      const amt = Number(body.amount);
+      if (!(amt > 0)) return res.status(400).json({ success: false, message: "Expense amount must be greater than 0." });
+      expense.amount = amt;
+    }
+    ["account", "category", "description", "paidTo", "supportingVoucher"].forEach((k) => { if (body[k] !== undefined) expense[k] = String(body[k] || "").trim(); });
+    if (body.date) expense.date = parseTxDate(body.date);
+    if (body.course !== undefined) expense.course = body.course || null;
+    if (body.batch !== undefined) expense.batch = body.batch || null;
     expense.hasVoucher = true;
     expense.voucherNo = expense.voucherNo || (await generateVoucherNo());
-    if (supportingVoucher !== undefined) expense.supportingVoucher = String(supportingVoucher || "").trim();
     await expense.save();
 
     const payload = await buildPayload(await getCurrentPeriod());
-    return res.json({
-      success: true,
-      message: `Voucher ${expense.voucherNo} attached.`,
-      ...payload,
-    });
+    return res.json({ success: true, message: "Expense updated.", ...payload });
   } catch (error) {
     console.log(error);
     return res.status(500).json({ success: false, message: error.message });
@@ -594,41 +606,52 @@ const deleteExpense = async (req, res) => {
 // FUND TRANSFERS
 // ============================================
 
+// Check a transfer form; gives { data } to save or { error }.
+const readTransfer = ({ fromAccount, toAccount, amount, charge, chargeAccount, note }) => {
+  const from = String(fromAccount || "").trim();
+  const to = String(toAccount || "").trim();
+  if (!from || !to) return { error: "Please select source and destination accounts." };
+  if (from === to) return { error: "Source and destination accounts must be different." };
+  const amt = Number(amount || 0);
+  if (!(amt > 0)) return { error: "Transfer amount must be greater than 0." };
+  const chg = Number(charge || 0);
+  if (!(chg >= 0)) return { error: "Charge cannot be negative." };
+  return { data: { fromAccount: from, toAccount: to, amount: amt, charge: chg, chargeAccount: String(chargeAccount || "").trim() || from, note: String(note || "").trim() } };
+};
+
 const addFundTransfer = async (req, res) => {
   try {
-    const { fromAccount, toAccount, amount, charge, chargeAccount, note, date } = req.body;
-
-    if (!String(fromAccount || "").trim() || !String(toAccount || "").trim()) {
-      return res.status(400).json({ success: false, message: "Please select source and destination accounts." });
-    }
-    if (fromAccount === toAccount) {
-      return res.status(400).json({ success: false, message: "Source and destination accounts must be different." });
-    }
-    const amt = Number(amount || 0);
-    if (!(amt > 0)) {
-      return res.status(400).json({ success: false, message: "Transfer amount must be greater than 0." });
-    }
-    const chg = Number(charge || 0);
-    if (chg < 0) {
-      return res.status(400).json({ success: false, message: "Charge cannot be negative." });
-    }
-    const chgAcct = String(chargeAccount || fromAccount).trim() || fromAccount;
+    const { data, error } = readTransfer(req.body || {});
+    if (error) return res.status(400).json({ success: false, message: error });
 
     const settings = await Settings.getSettings();
     await FundTransfer.create({
-      fromAccount: String(fromAccount).trim(),
-      toAccount: String(toAccount).trim(),
-      amount: amt,
-      charge: chg,
-      chargeAccount: chgAcct,
-      note: String(note || "").trim(),
-      date: parseTxDate(date),
+      ...data,
+      date: parseTxDate(req.body.date),
       academicSession: settings.currentSession,
       createdBy: req.user?._id || null,
     });
 
     const payload = await buildPayload(await getCurrentPeriod());
     return res.status(201).json({ success: true, message: "Fund moved.", ...payload });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const updateFundTransfer = async (req, res) => {
+  try {
+    const transfer = await FundTransfer.findById(req.params.id);
+    if (!transfer) return res.status(404).json({ success: false, message: "Transfer not found." });
+    const { data, error } = readTransfer(req.body || {});
+    if (error) return res.status(400).json({ success: false, message: error });
+    Object.assign(transfer, data);
+    if (req.body.date) transfer.date = parseTxDate(req.body.date);
+    await transfer.save();
+
+    const payload = await buildPayload(await getCurrentPeriod());
+    return res.json({ success: true, message: "Transfer updated.", ...payload });
   } catch (error) {
     console.log(error);
     return res.status(500).json({ success: false, message: error.message });
@@ -777,6 +800,7 @@ module.exports = {
   updateExpense,
   deleteExpense,
   addFundTransfer,
+  updateFundTransfer,
   deleteFundTransfer,
   resetAccount,
 };

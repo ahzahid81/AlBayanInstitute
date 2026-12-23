@@ -14,16 +14,16 @@ const cleanTrxId = (v) => String(v || "").replace(/\s+/g, "").toUpperCase();
 const trxRegex = (id) => new RegExp(`^\\s*${[...id].map(escapeRegex).join("\\s*")}\\s*$`, "i");
 
 // Where a TrxID is already used, or null.
-//   order / payment: the record being saved now, which does not count
+//   order / payment / online: the record being saved now, which does not count
 //   bookedOnly: count only money that was already recorded as received
-const findTrxUse = async (trxId, { order = null, payment = null, bookedOnly = false } = {}) => {
+const findTrxUse = async (trxId, { order = null, payment = null, online: self = null, bookedOnly = false } = {}) => {
   const id = cleanTrxId(trxId);
   if (!id) return null;
   const transactionId = trxRegex(id);
   const [receipt, online, sale] = await Promise.all([
     Payment.findOne({ transactionId, isVoided: false, _id: { $ne: payment } }).select("receiptNo").lean(),
     // Approved ones are counted by their receipt.
-    bookedOnly ? null : OnlinePayment.findOne({ transactionId, status: "Pending" }).select("studentId").lean(),
+    bookedOnly ? null : OnlinePayment.findOne({ transactionId, status: "Pending", _id: { $ne: self } }).select("studentId").lean(),
     // A canceled order whose money was never recorded does not block its TrxID.
     Order.findOne({
       transactionId,

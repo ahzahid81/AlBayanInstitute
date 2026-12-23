@@ -35,6 +35,7 @@ const batchRoutes = require("./routes/batchRoutes");
 const enrollmentRoutes = require("./routes/enrollmentRoutes");
 const admissionRoutes = require("./routes/admissionRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const bookCatalogRoutes = require("./routes/bookCatalogRoutes");
 const courseVideoRoutes = require("./routes/courseVideoRoutes");
 const quizRoutes = require("./routes/quizRoutes");
 const progressReportRoutes = require("./routes/progressReportRoutes");
@@ -124,6 +125,8 @@ app.use("/api/enrollments", enrollmentRoutes);
 app.use("/api/admissions", admissionRoutes);
 
 app.use("/api/orders", orderRoutes);
+
+app.use("/api/book-catalog", bookCatalogRoutes);
 
 app.use("/api/course-videos", courseVideoRoutes);
 

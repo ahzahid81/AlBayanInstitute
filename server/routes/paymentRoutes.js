@@ -8,7 +8,7 @@ const c = require("../controllers/paymentController");
 router.post("/collect", ...finance, c.collectPayment);
 router.get("/history/:studentId", ...office, c.getStudentPaymentHistory);
 router.get("/all", ...finance, c.getAllPayments);
-router.put("/:paymentId", ...finance, c.updatePayment);
+router.put("/:paymentId", ...admin, c.updatePayment);
 router.get("/receipt/:paymentId", protectStaffOrStudent, c.getPaymentReceipt);
 router.get("/admit-card/eligible", ...office, c.getEligibleStudentsForAdmitCards);
 router.get("/admit-card/:studentId", ...office, c.checkAdmitCardEligibility);

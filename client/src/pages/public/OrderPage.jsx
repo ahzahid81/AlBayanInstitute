@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import SEO from "../../components/SEO";
 import api from "../../services/api";
+import { fileUrl } from "../../components/ui";
 
 const logo = "/AlBayanLogo.png";
 
@@ -39,12 +40,13 @@ const BKASH = "01727723883";
 const BANK_ACCOUNT = "20503090200199202";
 const BULK = 10; // copies in total for the 30% price
 
+// Shown until the list saved by the admin (Books and Prices) arrives, or if it cannot be loaded.
 const BOOKS = [
-  { id: "k1", bn: "কায়েদাতুল বায়ান কিডস-১", en: "Qayedatul Bayan Kids 1", sbn: "কিডস-১", sen: "Kids 1", full: 230, d20: 184, d30: 161 },
-  { id: "k2", bn: "কায়েদাতুল বায়ান কিডস-২", en: "Qayedatul Bayan Kids 2", sbn: "কিডস-২", sen: "Kids 2", full: 210, d20: 168, d30: 147 },
-  { id: "k3", bn: "কায়েদাতুল বায়ান কিডস-৩", en: "Qayedatul Bayan Kids 3", sbn: "কিডস-৩", sen: "Kids 3", full: 190, d20: 152, d30: 133 },
-  { id: "k4", bn: "কায়েদাতুল বায়ান কিডস-৪", en: "Qayedatul Bayan Kids 4", sbn: "কিডস-৪", sen: "Kids 4", full: 175, d20: 140, d30: 123 },
-  { id: "tj", bn: "তাজভীদুল বায়ান", en: "Tajweedul Bayan", sbn: "তাজভীদুল বায়ান", sen: "Tajweedul Bayan", full: 220, d20: 176, d30: 154 },
+  { id: "k1", cover: "/order/k1.jpg", bn: "কায়েদাতুল বায়ান কিডস-১", en: "Qayedatul Bayan Kids 1", sbn: "কিডস-১", sen: "Kids 1", full: 230, d20: 184, d30: 161 },
+  { id: "k2", cover: "/order/k2.jpg", bn: "কায়েদাতুল বায়ান কিডস-২", en: "Qayedatul Bayan Kids 2", sbn: "কিডস-২", sen: "Kids 2", full: 210, d20: 168, d30: 147 },
+  { id: "k3", cover: "/order/k3.jpg", bn: "কায়েদাতুল বায়ান কিডস-৩", en: "Qayedatul Bayan Kids 3", sbn: "কিডস-৩", sen: "Kids 3", full: 190, d20: 152, d30: 133 },
+  { id: "k4", cover: "/order/k4.jpg", bn: "কায়েদাতুল বায়ান কিডস-৪", en: "Qayedatul Bayan Kids 4", sbn: "কিডস-৪", sen: "Kids 4", full: 175, d20: 140, d30: 123 },
+  { id: "tj", cover: "/order/tj.jpg", bn: "তাজভীদুল বায়ান", en: "Tajweedul Bayan", sbn: "তাজভীদুল বায়ান", sen: "Tajweedul Bayan", full: 220, d20: 176, d30: 154 },
 ];
 
 // Values are stored in Bangla so every order looks the same in the sheet.
@@ -53,6 +55,10 @@ const DELIVERY = [
   { value: "সিলেট শহরের বাইরে কুরিয়ার", fee: 120, icon: Package, bn: "সিলেট শহরের বাইরে", en: "Outside Sylhet city" },
   { value: "অফিস থেকে সংগ্রহ", fee: 0, icon: Store, bn: "অফিস থেকে নেব", en: "Pick up from office" },
 ];
+const fromCatalog = (b) => ({
+  id: b.code, bn: b.title, en: b.titleEn || b.title, sbn: b.shortBn || b.title, sen: b.shortEn || b.titleEn || b.title,
+  cover: fileUrl(b.cover), full: b.full, d20: b.d20, d30: b.d30,
+});
 const PERSONAL = "ব্যক্তিগত";
 const INSTITUTION = "মাদ্রাসা/প্রতিষ্ঠান";
 const BKASH_PAY = "বিকাশ";
@@ -105,7 +111,7 @@ const T = {
     less: "এক কপি কমান",
     more: "এক কপি বাড়ান",
     copiesOf: "কপি সংখ্যা",
-    set: "＋ পুরো সেট যোগ করুন (৫টি বই, একটি করে)",
+    set: (n) => `＋ পুরো সেট যোগ করুন (${n}টি বই, একটি করে)`,
     nudge: (n) => <>আর মাত্র <b>{bnNum(n)} কপি</b> যোগ করলেই সব বইয়ে ৩০% ছাড় পাবেন!</>,
     yay: (s) => `মাশাআল্লাহ! আপনি ৩০% ছাড় পাচ্ছেন, সাশ্রয় ${s}`,
     sC: "মোট কপি",
@@ -238,7 +244,7 @@ const T = {
     less: "One less",
     more: "One more",
     copiesOf: "copies",
-    set: "＋ Add the full set (5 books, one each)",
+    set: (n) => `＋ Add the full set (${n} books, one each)`,
     nudge: (n) => <>Add just <b>{n} more {n === 1 ? "copy" : "copies"}</b> to get 30% off every book!</>,
     yay: (s) => `MashaAllah! You get 30% off and save ${s}`,
     sC: "Total copies",
@@ -388,7 +394,9 @@ const EMPTY = { type: PERSONAL, institution: "", name: "", phone: "", address: "
 export default function OrderPage() {
   const [lang, setLang] = useState(initialLang);
   const [f, setF] = useState(EMPTY);
-  const [qty, setQty] = useState(() => Object.fromEntries(BOOKS.map((b) => [b.id, 0])));
+  const [qty, setQty] = useState({}); // copies per book id
+  const [catalog, setCatalog] = useState({ books: BOOKS, delivery: DELIVERY });
+  const { books, delivery } = catalog;
   const [errors, setErrors] = useState({});
   const [formErr, setFormErr] = useState("");
   const [sending, setSending] = useState(false);
@@ -397,6 +405,14 @@ export default function OrderPage() {
   const attemptRef = useRef({ key: "", oid: "", sheet: false }); // the order being sent; trying again keeps its number
   const refs = useRef({});
   const doneRef = useRef(null);
+
+  useEffect(() => {
+    api.get("/public/orders/catalog").then(({ data }) => {
+      if (!Array.isArray(data?.books)) return;
+      const fee = Object.fromEntries((data.delivery || []).map((d) => [d.value, d.fee]));
+      setCatalog({ books: data.books.map(fromCatalog), delivery: DELIVERY.map((d) => ({ ...d, fee: fee[d.value] ?? d.fee })) });
+    }).catch(() => {});
+  }, []);
 
   const t = T[lang];
   const en = lang === "en";
@@ -439,14 +455,14 @@ export default function OrderPage() {
   };
 
   const c = useMemo(() => {
-    const copies = BOOKS.reduce((s, b) => s + qty[b.id], 0);
+    const copies = books.reduce((s, b) => s + (qty[b.id] || 0), 0);
     const bulk = copies >= BULK;
-    const full = BOOKS.reduce((s, b) => s + qty[b.id] * b.full, 0);
-    const books = BOOKS.reduce((s, b) => s + qty[b.id] * (bulk ? b.d30 : b.d20), 0);
-    const fee = DELIVERY.find((d) => d.value === f.delivery).fee;
+    const full = books.reduce((s, b) => s + (qty[b.id] || 0) * b.full, 0);
+    const booksTotal = books.reduce((s, b) => s + (qty[b.id] || 0) * (bulk ? b.d30 : b.d20), 0);
+    const fee = delivery.find((d) => d.value === f.delivery).fee;
     const del = copies ? fee : 0;
-    return { copies, bulk, full, books, del, total: books + del, pct: bulk ? 30 : 20 };
-  }, [qty, f.delivery]);
+    return { copies, bulk, full, books: booksTotal, del, total: booksTotal + del, pct: bulk ? 30 : 20 };
+  }, [qty, f.delivery, books, delivery]);
 
   const set = (k) => (e) => {
     const v = e.target.value;
@@ -458,7 +474,7 @@ export default function OrderPage() {
     setErrors((p) => ({ ...p, books: false }));
   };
   const addSet = () => {
-    setQty((p) => Object.fromEntries(BOOKS.map((b) => [b.id, clampQty(p[b.id] + 1)])));
+    setQty((p) => Object.fromEntries(books.map((b) => [b.id, clampQty((p[b.id] || 0) + 1)])));
     setErrors((p) => ({ ...p, books: false }));
   };
 
@@ -497,8 +513,8 @@ export default function OrderPage() {
     const key = JSON.stringify([v, qty]);
     if (attemptRef.current.key !== key) attemptRef.current = { key, oid: makeOrderId(), sheet: false };
     const oid = attemptRef.current.oid;
-    const chosen = BOOKS.filter((b) => qty[b.id]);
-    const items = chosen.map((b) => `${b.sbn} × ${qty[b.id]}`).join(", ");
+    const chosen = books.filter((b) => (qty[b.id] || 0));
+    const items = chosen.map((b) => `${b.sbn} × ${(qty[b.id] || 0)}`).join(", ");
     const data = {
       order_id: oid,
       lang,
@@ -508,7 +524,7 @@ export default function OrderPage() {
       phone,
       address: v.address,
       delivery: v.delivery,
-      ...Object.fromEntries(BOOKS.map((b) => [b.id, qty[b.id]])),
+      ...Object.fromEntries(books.map((b) => [b.id, (qty[b.id] || 0)])),
       copies: c.copies,
       discount: c.pct + "%",
       full: c.full,
@@ -565,7 +581,7 @@ export default function OrderPage() {
       }
       return;
     }
-    setDone({ oid: data.order_id, data, calc: c, chosen: chosen.map((b) => ({ ...b, q: qty[b.id] })), wa });
+    setDone({ oid: data.order_id, data, calc: c, chosen: chosen.map((b) => ({ ...b, q: (qty[b.id] || 0) })), wa });
   }
 
   return (
@@ -628,13 +644,13 @@ export default function OrderPage() {
         <p className="mt-2 mx-auto max-w-md text-sm text-indigo-100/90">{t.by}</p>
 
         <div className="flex justify-center items-end mt-5 mx-auto h-32 sm:h-40 max-w-md" aria-hidden="true">
-          {["k1", "k2", "tj", "k3", "k4"].map((id, i) => {
+          {[0, 1, 4, 2, 3].map((n) => books[n]).filter((b) => b?.cover).map((b, i) => {
             const rot = [-16, -8, 0, 8, 16][i];
             const y = [10, 2, 0, 2, 10][i];
             return (
               <img
-                key={id}
-                src={`/order/${id}.jpg`}
+                key={b.id}
+                src={b.cover}
                 alt=""
                 className={`${i === 2 ? "w-20 sm:w-28 z-10" : "w-16 sm:w-24"} aspect-[360/509] object-cover rounded-[4px_8px_8px_4px] border-2 border-white shadow-2xl -mx-2.5 sm:-mx-3.5 origin-bottom`}
                 style={{ transform: `rotate(${rot}deg) translateY(${y}px)` }}
@@ -671,7 +687,7 @@ export default function OrderPage() {
               </tr>
             </thead>
             <tbody>
-              {BOOKS.map((b) => (
+              {books.map((b) => (
                 <tr key={b.id} className="border-t border-gray-100">
                   <td className="py-2.5 pr-1 font-semibold">{en ? b.sen : b.sbn}</td>
                   <td className="py-2.5 px-1 text-right whitespace-nowrap"><s className="text-gray-400">{tk(b.full)}</s></td>
@@ -715,7 +731,7 @@ export default function OrderPage() {
               <div className="mt-4">
                 <span className="block font-semibold text-[15px] mb-1.5">{t.dlv}</span>
                 <div className="grid grid-cols-1 min-[421px]:grid-cols-3 gap-2.5" role="radiogroup">
-                  {DELIVERY.map((d) => (
+                  {delivery.map((d) => (
                     <Choice
                       key={d.value}
                       name="delivery"
@@ -736,35 +752,39 @@ export default function OrderPage() {
             <Card>
               <StepHead n={2} title={t.s2} sub={t.s2p} num={num} />
               <div>
-                {BOOKS.map((b) => (
+                {books.map((b, i) => (
                   <div key={b.id} className="flex items-center gap-3 py-3 border-t first:border-t-0 border-gray-100">
-                    <img src={`/order/${b.id}.jpg`} alt={en ? `${b.en} ${t.cover}` : `${b.bn} ${t.cover}`} width="58" height="82" loading="lazy" className="w-[58px] aspect-[360/509] object-cover rounded-[3px_7px_7px_3px] shadow-md bg-gray-100 flex-shrink-0" />
+                    {b.cover ? (
+                      <img src={b.cover} alt={en ? `${b.en} ${t.cover}` : `${b.bn} ${t.cover}`} width="58" height="82" loading="lazy" className="w-[58px] aspect-[360/509] object-cover rounded-[3px_7px_7px_3px] shadow-md bg-gray-100 flex-shrink-0" />
+                    ) : (
+                      <span className="w-[58px] aspect-[360/509] rounded-[3px_7px_7px_3px] shadow-md bg-indigo-50 text-indigo-300 grid place-items-center flex-shrink-0"><BookOpen className="w-6 h-6" /></span>
+                    )}
                     <div className="flex-1 min-w-0">
                       <div className="font-bold leading-snug">{en ? b.en : b.bn}</div>
                       <div className="text-[13.5px] text-gray-500">
                         <s>{tk(b.full)}</s> <b className="text-gray-900">{tk(b.d20)}</b> · {t.tenPlus} {tk(b.d30)}
                       </div>
                     </div>
-                    <div className={`flex items-center rounded-xl overflow-hidden border-[1.5px] flex-shrink-0 ${qty[b.id] ? "border-indigo-600" : "border-gray-200"}`}>
-                      <button type="button" onClick={() => setBook(b.id, qty[b.id] - 1)} aria-label={`${en ? b.en : b.bn}: ${t.less}`} className="w-9 h-10 bg-indigo-50 text-indigo-700 text-xl font-bold active:bg-indigo-100">−</button>
+                    <div className={`flex items-center rounded-xl overflow-hidden border-[1.5px] flex-shrink-0 ${(qty[b.id] || 0) ? "border-indigo-600" : "border-gray-200"}`}>
+                      <button type="button" onClick={() => setBook(b.id, (qty[b.id] || 0) - 1)} aria-label={`${en ? b.en : b.bn}: ${t.less}`} className="w-9 h-10 bg-indigo-50 text-indigo-700 text-xl font-bold active:bg-indigo-100">−</button>
                       <input
-                        ref={b.id === "k1" ? (el) => (refs.current.books = el) : undefined}
+                        ref={i === 0 ? (el) => (refs.current.books = el) : undefined}
                         type="number"
                         min="0"
                         max="5000"
                         inputMode="numeric"
-                        value={qty[b.id]}
+                        value={(qty[b.id] || 0)}
                         onChange={(e) => setBook(b.id, e.target.value)}
                         aria-label={`${en ? b.en : b.bn} ${t.copiesOf}`}
                         className="w-11 h-10 text-center font-bold text-[17px] border-0 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
-                      <button type="button" onClick={() => setBook(b.id, qty[b.id] + 1)} aria-label={`${en ? b.en : b.bn}: ${t.more}`} className="w-9 h-10 bg-indigo-50 text-indigo-700 text-xl font-bold active:bg-indigo-100">+</button>
+                      <button type="button" onClick={() => setBook(b.id, (qty[b.id] || 0) + 1)} aria-label={`${en ? b.en : b.bn}: ${t.more}`} className="w-9 h-10 bg-indigo-50 text-indigo-700 text-xl font-bold active:bg-indigo-100">+</button>
                     </div>
                   </div>
                 ))}
               </div>
               <button type="button" onClick={addSet} className="w-full mt-3 py-2.5 rounded-xl border-[1.5px] border-dashed border-indigo-600 text-indigo-700 font-bold hover:bg-indigo-50 transition">
-                {t.set}
+                {t.set(num(books.length))}
               </button>
 
               <div aria-live="polite">

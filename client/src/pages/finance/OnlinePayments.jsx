@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Smartphone, Check, X, Settings2, Search, Receipt, Save } from "lucide-react";
+import { Smartphone, Check, X, Settings2, Search, Receipt, Save, Pencil, Trash2 } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { PageHeader, Card, Button, Field, Input, Select, Spinner, ErrorBox, Empty, StatCard, StatusBadge, Badge, Modal, Tabs, useFetch, money, fmtDateTime, errMsg, cx } from "../../components/ui";
+import { PageHeader, Card, Button, Field, Input, Select, Spinner, ErrorBox, Empty, StatCard, StatusBadge, Badge, Modal, Tabs, useFetch, money, fmtDateTime, errMsg, cx, currentUser } from "../../components/ui";
 
 // bKash / Nagad fee payments that students reported from the portal.
 // Check the TrxID in the bKash/Nagad account, then approve (makes a normal
@@ -55,6 +55,8 @@ export default function OnlinePayments() {
   const [toast, setToast] = useState(null);
   const [approving, setApproving] = useState(null);
   const [rejecting, setRejecting] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const isAdmin = currentUser().role === "admin";
   const [showAccounts, setShowAccounts] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -76,6 +78,19 @@ export default function OnlinePayments() {
       await api.post(`/online-payments/${rejecting._id}/reject`, { reason: rejecting.reason });
       setToast({ message: "Payment rejected", type: "success" }); setRejecting(null); reload();
     } catch (e) { setToast({ message: errMsg(e), type: "error" }); } finally { setBusy(false); }
+  };
+
+  const saveEdit = async () => {
+    setBusy(true);
+    try {
+      const { method, senderNumber, transactionId, note } = editing;
+      const r = await api.put(`/online-payments/${editing._id}`, { method, senderNumber, transactionId, note });
+      setToast({ message: r.data.message, type: "success" }); setEditing(null); reload();
+    } catch (e) { setToast({ message: errMsg(e), type: "error" }); } finally { setBusy(false); }
+  };
+  const remove = async (r) => {
+    if (!window.confirm(`Delete the ${money(r.amount)} payment from ${r.studentName}? The student will no longer see it.`)) return;
+    try { const res = await api.delete(`/online-payments/${r._id}`); setToast({ message: res.data.message, type: "success" }); reload(); } catch (e) { setToast({ message: errMsg(e), type: "error" }); }
   };
 
   return (
@@ -132,6 +147,12 @@ export default function OnlinePayments() {
                       {r.payment && <Link to={`/payment/receipt/${r.payment}`} className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600"><Receipt className="w-4 h-4" />{r.receiptNo}</Link>}
                     </div>
                   )}
+                  {isAdmin && r.status !== "Approved" && (
+                    <div className="flex gap-1">
+                      {r.status === "Pending" && <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing({ ...r, note: r.note || "" })}>Edit</Button>}
+                      <Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => remove(r)}>Delete</Button>
+                    </div>
+                  )}
                   {r.reviewedBy?.name && <p className="text-xs text-gray-400">by {r.reviewedBy.name}</p>}
                 </div>
               </div>
@@ -148,6 +169,18 @@ export default function OnlinePayments() {
             <div className="rounded-xl bg-gray-50 p-3"><ul>{approving.items.map((i, n) => <li key={n} className="flex justify-between"><span>{itemName(i)}</span><span>{money(i.dueAmount)}</span></li>)}</ul></div>
             {Number(approving.received) > approving.amount && <Badge color="amber">More than the fees selected; only {money(approving.amount)} will be recorded.</Badge>}
           </div>
+        </Modal>
+      )}
+
+      {editing && (
+        <Modal open onClose={() => setEditing(null)} title="Edit payment" footer={<><Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button><Button icon={Save} loading={busy} onClick={saveEdit}>Save</Button></>}>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label="Method"><Select value={editing.method} onChange={(e) => setEditing((x) => ({ ...x, method: e.target.value }))} options={["bKash", "Nagad"]} /></Field>
+            <Field label="Sent from"><Input inputMode="numeric" value={editing.senderNumber} onChange={(e) => setEditing((x) => ({ ...x, senderNumber: e.target.value }))} /></Field>
+            <Field label="TrxID"><Input value={editing.transactionId} onChange={(e) => setEditing((x) => ({ ...x, transactionId: e.target.value }))} /></Field>
+            <Field label="Note"><Input value={editing.note} onChange={(e) => setEditing((x) => ({ ...x, note: e.target.value }))} /></Field>
+          </div>
+          <p className="mt-3 text-xs text-gray-500">The amount can be corrected when you approve the payment.</p>
         </Modal>
       )}
 

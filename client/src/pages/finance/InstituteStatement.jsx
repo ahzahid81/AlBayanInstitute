@@ -32,7 +32,10 @@ export default function InstituteStatement() {
       const body = { account: tx.account, category: tx.category, description: tx.description, amount: tx.amount, date: tx.date, course: tx.course || null, batch: tx.batch || null };
       if (tx.kind === "income") Object.assign(body, { receivedFrom: tx.party, voucherNo: tx.voucher });
       else Object.assign(body, { paidTo: tx.party, supportingVoucher: tx.voucher });
-      if (tx._id) await api.put(`/statement/${tx.kind}/${tx._id}`, body);
+      // The office may only add the voucher number to a saved expense.
+      const voucherOnly = tx._id && tx.kind === "expense" && !isAdmin;
+      if (voucherOnly) await api.put(`/statement/expense/${tx._id}`, { supportingVoucher: tx.voucher });
+      else if (tx._id) await api.put(`/statement/${tx.kind}/${tx._id}`, body);
       else await api.post(`/statement/${tx.kind}`, body);
       say(tx.kind === "income" ? "Income saved" : "Expense saved");
       setTx(null);
@@ -51,7 +54,7 @@ export default function InstituteStatement() {
 
   const saveTransfer = async () => {
     setBusy(true);
-    try { await api.post("/statement/fund-transfer", transfer); say("Transfer saved"); setTransfer(null); reload(); } catch (e) { say(errMsg(e), "error"); } finally { setBusy(false); }
+    try { await (transfer._id ? api.put(`/statement/fund-transfer/${transfer._id}`, transfer) : api.post("/statement/fund-transfer", transfer)); say("Transfer saved"); setTransfer(null); reload(); } catch (e) { say(errMsg(e), "error"); } finally { setBusy(false); }
   };
   const removeTransfer = async (t) => {
     if (!window.confirm("Delete this transfer?")) return;
@@ -94,6 +97,7 @@ export default function InstituteStatement() {
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   const t = data.totals || {};
   const courseName = (row) => [row.course?.name, row.batch?.name].filter(Boolean).join(" · ");
+  const locked = !!tx?._id && tx.kind === "expense" && !isAdmin;
   const batchOpts = batches.filter((b) => !tx?.course || b.course?._id === tx.course);
 
   return (
@@ -167,7 +171,7 @@ export default function InstituteStatement() {
           { key: "note", label: "Note" },
           { key: "charge", label: "Charge", className: "text-right", render: (r) => (r.charge ? money(r.charge) : "—") },
           { key: "amount", label: "Amount", className: "text-right", render: (r) => <b>{money(r.amount)}</b> },
-          { key: "a", label: "", className: "text-right", render: (r) => <Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTransfer(r)} /> },
+          { key: "a", label: "", className: "text-right", render: (r) => <div className="flex justify-end gap-1">{isAdmin && <Button size="sm" variant="ghost" icon={Pencil} title="Edit" onClick={() => setTransfer({ _id: r._id, fromAccount: r.fromAccount, toAccount: r.toAccount, amount: r.amount, charge: r.charge || "", chargeAccount: r.chargeAccount === r.fromAccount ? "" : r.chargeAccount || "", note: r.note || "", date: toInputDate(r.date) })} />}<Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTransfer(r)} /></div> },
         ]} />}
         {tab === "history" && <Table rows={data.history || []} columns={[
           { key: "periodStart", label: "Started", render: (r) => fmtDate(r.periodStart) },
@@ -180,27 +184,28 @@ export default function InstituteStatement() {
       <Modal open={!!tx} onClose={() => setTx(null)} title={`${tx?._id ? "Edit" : "New"} ${tx?.kind === "income" ? "income" : "expense"}`}
         footer={<><Button variant="secondary" onClick={() => setTx(null)}>Cancel</Button><Button icon={Save} loading={busy} onClick={saveTx}>Save</Button></>}>
         {tx && <div className="space-y-3">
+          {locked && <p className="text-sm text-gray-600">Only an admin can edit an expense. You can add the voucher number.</p>}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Amount (৳)" required><Input type="number" min="0" value={tx.amount} onChange={(e) => setTx((x) => ({ ...x, amount: e.target.value }))} /></Field>
-            <Field label="Date"><Input type="date" value={tx.date} onChange={(e) => setTx((x) => ({ ...x, date: e.target.value }))} /></Field>
-            <Field label="Category"><Select value={tx.category} onChange={(e) => setTx((x) => ({ ...x, category: e.target.value }))} options={(tx.kind === "income" ? data.incomeCategories : data.expenseCategories) || []} /></Field>
-            <Field label={tx.kind === "income" ? "Received into" : "Paid from"}><Select value={tx.account} onChange={(e) => setTx((x) => ({ ...x, account: e.target.value }))} options={methods} /></Field>
+            <Field label="Amount (৳)" required><Input type="number" min="0" value={tx.amount} disabled={locked} onChange={(e) => setTx((x) => ({ ...x, amount: e.target.value }))} /></Field>
+            <Field label="Date"><Input type="date" value={tx.date} disabled={locked} onChange={(e) => setTx((x) => ({ ...x, date: e.target.value }))} /></Field>
+            <Field label="Category"><Select value={tx.category} disabled={locked} onChange={(e) => setTx((x) => ({ ...x, category: e.target.value }))} options={(tx.kind === "income" ? data.incomeCategories : data.expenseCategories) || []} /></Field>
+            <Field label={tx.kind === "income" ? "Received into" : "Paid from"}><Select value={tx.account} disabled={locked} onChange={(e) => setTx((x) => ({ ...x, account: e.target.value }))} options={methods} /></Field>
           </div>
-          <Field label="Details"><Input value={tx.description} onChange={(e) => setTx((x) => ({ ...x, description: e.target.value }))} /></Field>
+          <Field label="Details"><Input value={tx.description} disabled={locked} onChange={(e) => setTx((x) => ({ ...x, description: e.target.value }))} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label={tx.kind === "income" ? "Received from" : "Paid to"}><Input value={tx.party} onChange={(e) => setTx((x) => ({ ...x, party: e.target.value }))} /></Field>
+            <Field label={tx.kind === "income" ? "Received from" : "Paid to"}><Input value={tx.party} disabled={locked} onChange={(e) => setTx((x) => ({ ...x, party: e.target.value }))} /></Field>
             <Field label="Voucher no."><Input value={tx.voucher} onChange={(e) => setTx((x) => ({ ...x, voucher: e.target.value }))} /></Field>
           </div>
           <Field label="Course / batch (optional)" hint="Only for course-wise reports. The money still belongs to the institute.">
             <div className="grid grid-cols-2 gap-3">
-              <Select value={tx.course} onChange={(e) => setTx((x) => ({ ...x, course: e.target.value, batch: "" }))} placeholder="Whole institute" options={courses.map((c) => ({ value: c._id, label: c.name }))} />
-              <Select value={tx.batch} onChange={(e) => setTx((x) => ({ ...x, batch: e.target.value }))} placeholder="Any batch" options={batchOpts.map((b) => ({ value: b._id, label: b.name }))} disabled={!tx.course} />
+              <Select value={tx.course} disabled={locked} onChange={(e) => setTx((x) => ({ ...x, course: e.target.value, batch: "" }))} placeholder="Whole institute" options={courses.map((c) => ({ value: c._id, label: c.name }))} />
+              <Select value={tx.batch} onChange={(e) => setTx((x) => ({ ...x, batch: e.target.value }))} placeholder="Any batch" options={batchOpts.map((b) => ({ value: b._id, label: b.name }))} disabled={locked || !tx.course} />
             </div>
           </Field>
         </div>}
       </Modal>
 
-      <Modal open={!!transfer} onClose={() => setTransfer(null)} title="Move money between accounts"
+      <Modal open={!!transfer} onClose={() => setTransfer(null)} title={transfer?._id ? "Edit transfer" : "Move money between accounts"}
         footer={<><Button variant="secondary" onClick={() => setTransfer(null)}>Cancel</Button><Button icon={Save} loading={busy} onClick={saveTransfer}>Save</Button></>}>
         {transfer && <div className="grid grid-cols-2 gap-3">
           <Field label="From"><Select value={transfer.fromAccount} onChange={(e) => setTransfer((x) => ({ ...x, fromAccount: e.target.value }))} options={methods} /></Field>

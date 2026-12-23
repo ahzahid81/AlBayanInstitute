@@ -1,5 +1,6 @@
 const AdmissionApplication = require("../models/AdmissionApplication");
 const Student = require("../models/Student");
+const Batch = require("../models/Batch");
 const bcrypt = require("bcryptjs");
 const { generatePassword } = require("../utils/password");
 const { generateStudentId, enrollStudent } = require("./studentController");
@@ -138,6 +139,41 @@ const admitApplication = wrap(async (req, res) => {
   res.json({ success: true, message: "Student admitted.", student, enrollment, password, warning });
 });
 
+// Admin: read the request form (a phone or walk-in request, or a correction).
+const readRequest = async (body) => {
+  const data = pick(body, ["name", "mobile", "email", "gender", "age", "address", "course", "batch", "message", "quranTilawat", "arabicLevel"]);
+  Object.keys(data).forEach((k) => { data[k] = String(data[k] ?? "").trim().slice(0, k === "message" ? 1000 : 300); });
+  if (!data.name || data.name.length < 2) return { error: "Please write the name." };
+  data.mobile = String(data.mobile || "").replace(/[^\d+]/g, "");
+  if (data.mobile.replace(/\D/g, "").length < 10) return { error: "Please write a valid mobile number." };
+  if (data.gender && !["Male", "Female"].includes(data.gender)) return { error: "Choose a valid gender." };
+  data.course = data.course || null;
+  data.batch = data.batch || null;
+  if (data.batch) {
+    const batch = await Batch.findById(data.batch).select("course").lean();
+    if (!batch || String(batch.course) !== String(data.course)) return { error: "This batch does not belong to the chosen course." };
+  }
+  return { data };
+};
+
+const createApplication = wrap(async (req, res) => {
+  const { data, error } = await readRequest(req.body || {});
+  if (error) return fail(res, 400, error);
+  const application = await AdmissionApplication.create({ ...data, handledBy: req.user?._id });
+  res.status(201).json({ success: true, message: "Request added.", application });
+});
+
+const editApplication = wrap(async (req, res) => {
+  const app = await AdmissionApplication.findById(req.params.id);
+  if (!app) return fail(res, 404, "Application not found.");
+  if (app.student) return fail(res, 400, "This person is already admitted. Edit the student's profile instead.");
+  const { data, error } = await readRequest(req.body || {});
+  if (error) return fail(res, 400, error);
+  Object.assign(app, data, { handledBy: req.user?._id });
+  await app.save();
+  res.json({ success: true, message: "Request saved.", application: app });
+});
+
 const deleteApplication = wrap(async (req, res) => {
   await AdmissionApplication.findByIdAndDelete(req.params.id);
   res.json({ success: true });
@@ -155,4 +191,4 @@ const getMyApplications = wrap(async (req, res) => {
   res.json(list);
 });
 
-module.exports = { getMyApplications, submitApplication, getApplications, updateApplication, admitApplication, deleteApplication };
+module.exports = { getMyApplications, submitApplication, getApplications, createApplication, editApplication, updateApplication, admitApplication, deleteApplication };

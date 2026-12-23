@@ -15,6 +15,7 @@ router.post("/expense", ...finance, c.addExpense);
 router.put("/expense/:id", ...finance, c.updateExpense);
 router.delete("/expense/:id", ...finance, c.deleteExpense);
 router.post("/fund-transfer", ...finance, c.addFundTransfer);
+router.put("/fund-transfer/:id", protect, authorizeRoles("admin"), c.updateFundTransfer);
 router.delete("/fund-transfer/:id", ...finance, c.deleteFundTransfer);
 router.post("/reset", protect, authorizeRoles("admin"), c.resetAccount);
 

@@ -214,6 +214,13 @@ const publishResults = wrap(async (req, res) => {
   res.json({ success: true, message: `Results ${req.body.published ? "published" : "unpublished"} for ${r.modifiedCount} student(s).`, modifiedCount: r.modifiedCount });
 });
 
+// Admin: remove one student's marks for this exam. They can be entered again.
+const deleteResult = wrap(async (req, res) => {
+  const gone = await ExamResult.findOneAndDelete({ _id: req.params.resultId, exam: req.params.examId });
+  if (!gone) return fail(res, 404, "Result not found.");
+  res.json({ success: true, message: `Result of ${gone.studentName} deleted.` });
+});
+
 const exportResults = wrap(async (req, res) => {
   const exam = await ExamSetting.findById(req.params.examId).populate("course", "name").lean();
   if (!exam) return fail(res, 404, "Exam not found.");
@@ -237,4 +244,4 @@ const exportResults = wrap(async (req, res) => {
   res.send(XLSX.write(wb, { bookType: "xlsx", type: "buffer" }));
 });
 
-module.exports = { getStudentsForMarks, saveMarks, getResults, getResult, publishResults, exportResults, normalizeAbsent };
+module.exports = { getStudentsForMarks, saveMarks, getResults, getResult, publishResults, deleteResult, exportResults, normalizeAbsent };

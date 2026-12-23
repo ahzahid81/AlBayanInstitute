@@ -2,7 +2,8 @@ const XLSX = require("xlsx");
 const Order = require("../models/Order");
 const Income = require("../models/Income");
 const Settings = require("../models/Settings");
-const { price, BOOKS, DELIVERY } = require("../config/orderCatalog");
+const BookCatalog = require("../models/BookCatalog");
+const { price, BULK } = require("../config/orderCatalog");
 const { fail, wrap, pick, escapeRegex } = require("../utils/http");
 const { isMobileMoney, cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
 
@@ -25,9 +26,11 @@ const createOrder = wrap(async (req, res) => {
   if (phone.length < 11) return fail(res, 400, "A valid mobile number is required.");
   if (address.length < 5) return fail(res, 400, "Address is required.");
 
+  // Books hidden a moment ago still count: the customer may have paid already.
+  const catalog = await BookCatalog.getCatalog();
   const qty = {};
-  BOOKS.forEach((bk) => { qty[bk.code] = b[bk.code] ?? b.items?.[bk.code] ?? 0; });
-  const calc = price(qty, b.delivery);
+  catalog.books.forEach((bk) => { qty[bk.code] = b[bk.code] ?? b.items?.[bk.code] ?? 0; });
+  const calc = price(qty, b.delivery, catalog);
   if (!calc.copies) return fail(res, 400, "Please choose at least one book.");
 
   let orderNo = txt(b.order_id || b.orderNo, 40).replace(/[^\w-]/g, "") || makeOrderNo();
@@ -43,6 +46,10 @@ const createOrder = wrap(async (req, res) => {
   if (isMobileMoney(b.payment) && (await findTrxUse(transactionId))) {
     return fail(res, 409, "This TrxID was already used for another payment. Please check it, or call the office.", { code: "TRX_USED" });
   }
+
+  // The page was open while the admin changed a price: tell the office.
+  const seenTotal = Number(b.total) || 0;
+  const seen = seenTotal && seenTotal !== calc.total ? `. The customer saw a total of ৳${seenTotal}` : "";
 
   const order = await Order.create({
     orderNo,
@@ -65,7 +72,7 @@ const createOrder = wrap(async (req, res) => {
     transactionId,
     note: txt(b.note, 1000),
     source: txt(b.source, 80) || "website",
-    history: [{ status: "New", note: "Order placed on the website" }],
+    history: [{ status: "New", note: `Order placed on the website${seen}` }],
   });
   res.status(201).json({ success: true, orderNo: order.orderNo, total: order.total });
 });
@@ -128,6 +135,47 @@ const updateOrder = wrap(async (req, res) => {
   }
   await order.save();
   res.json({ success: true, order });
+});
+
+// Admin: change the books, delivery or payment details of an order whose money
+// is not recorded yet. Books already in the order keep the price the customer
+// was given, unless the order moves into or out of the 10-copy discount.
+const updateOrderItems = wrap(async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) return fail(res, 404, "Order not found.");
+  if (order.paymentStatus !== "Unverified") return fail(res, 400, "The payment is already recorded, so the books and payment details cannot be changed.");
+  if (["Cancelled", "Returned"].includes(order.status)) return fail(res, 400, "This order is closed.");
+
+  const catalog = await BookCatalog.getCatalog();
+  const old = Object.fromEntries(order.items.map((i) => [i.code, i]));
+  // A book deleted from the list can stay in the order it was bought in.
+  const gone = order.items.filter((i) => !catalog.books.some((bk) => bk.code === i.code)).map((i) => ({ code: i.code, title: i.title, full: i.fullPrice, d20: i.unitPrice, d30: i.unitPrice }));
+  const delivery = catalog.delivery.map((d) => ({ value: d.value, fee: d.value === order.deliveryMethod ? order.deliveryFee : d.fee }));
+  if (!delivery.some((d) => d.value === order.deliveryMethod)) delivery.push({ value: order.deliveryMethod, fee: order.deliveryFee });
+  const wasBulk = order.copies >= BULK;
+  const sent = req.body.qty && typeof req.body.qty === "object" ? req.body.qty : Object.fromEntries(order.items.map((i) => [i.code, i.qty]));
+  const books = [...catalog.books.map((bk) => {
+    const o = old[bk.code];
+    if (!o) return bk;
+    return { code: bk.code, title: o.title, full: o.fullPrice, d20: wasBulk ? bk.d20 : o.unitPrice, d30: wasBulk ? o.unitPrice : bk.d30 };
+  }), ...gone];
+  const calc = price(sent, req.body.delivery || order.deliveryMethod, { books, delivery });
+  if (!calc.copies) return fail(res, 400, "Please keep at least one book.");
+
+  const pay = pick(req.body, ["paymentMethod", "payer", "transactionId"]);
+  Object.assign(order, pay);
+  if (isMobileMoney(order.paymentMethod)) {
+    order.transactionId = cleanTrxId(order.transactionId);
+    if (order.isModified("transactionId") || order.isModified("paymentMethod")) {
+      const use = await findTrxUse(order.transactionId, { order: order._id });
+      if (use) return fail(res, 409, trxUsedMessage(order.transactionId, use));
+    }
+  }
+  const before = order.total;
+  Object.assign(order, calc);
+  order.history.push({ status: order.status, note: before === calc.total ? "Order details edited" : `Order edited: total ৳${before} to ৳${calc.total}`, by: req.user?._id || null });
+  await order.save();
+  res.json({ success: true, message: "Order updated.", order });
 });
 
 const bulkStatus = wrap(async (req, res) => {
@@ -235,9 +283,12 @@ const exportOrders = wrap(async (req, res) => {
   res.send(buf);
 });
 
-const getCatalog = (req, res) => res.json({ books: BOOKS, delivery: DELIVERY, statuses: Order.STATUSES });
+const getCatalog = wrap(async (req, res) => {
+  const { books, delivery } = await BookCatalog.getCatalog();
+  res.json({ books: books.filter((b) => b.active), delivery, statuses: Order.STATUSES });
+});
 
-module.exports = { createOrder, getOrders, getOrder, updateOrder, bulkStatus, verifyPayment, refundOrder, deleteOrder, exportOrders, getCatalog };
+module.exports = { createOrder, getOrders, getOrder, updateOrder, updateOrderItems, bulkStatus, verifyPayment, refundOrder, deleteOrder, exportOrders, getCatalog };
 
 // Public: track an order by order number + phone (both must match).
 const trackOrder = wrap(async (req, res) => {

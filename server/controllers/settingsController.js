@@ -1,4 +1,9 @@
 const Settings = require("../models/Settings");
+const Income = require("../models/Income");
+const Expense = require("../models/Expense");
+
+// Past records keep a category by its name, so a rename has to reach them too.
+const CATEGORY_MODEL = { incomeCategories: Income, expenseCategories: Expense };
 
 const ARRAY_KEYS = [
   "expenseCategories",
@@ -101,10 +106,20 @@ exports.updateSettingItem = async (req, res) => {
     if (list.includes(name)) {
       return res.status(400).json({ message: "Item already exists" });
     }
+    const old = list[idx];
+    // Receipts, balances and online payments are tied to the account by its name.
+    if (key === "paymentMethods") {
+      return res.status(400).json({ message: "A payment account cannot be renamed. Add a new one instead." });
+    }
+    if (key === "incomeCategories" && old === "Book Sales") {
+      return res.status(400).json({ message: "Book orders are recorded under Book Sales, so it cannot be renamed." });
+    }
     list[idx] = name;
+    if (key === "academicSessions" && settings.currentSession === old) settings.currentSession = name;
 
     settings.markModified(key);
     await settings.save();
+    if (CATEGORY_MODEL[key]) await CATEGORY_MODEL[key].updateMany({ category: old }, { $set: { category: name } });
     res.json(settings);
   } catch (error) {
     res.status(500).json({ message: error.message });

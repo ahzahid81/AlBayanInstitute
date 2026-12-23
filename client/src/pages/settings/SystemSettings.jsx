@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Settings, Save, Plus, Trash2, Building2 } from "lucide-react";
+import { Settings, Save, Plus, Trash2, Building2, Pencil } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { invalidate } from "../../services/resources";
@@ -27,13 +27,20 @@ function ListEditor({ k, title, help, items, onChange, onToast }) {
     if (!window.confirm(`Remove "${items[i]}"?`)) return;
     try { const r = await api.delete(`/settings/${k}/${i}`); onChange(r.data); } catch (e) { onToast({ message: errMsg(e), type: "error" }); }
   };
+  // An account cannot be renamed: receipts and balances are tied to its name.
+  const canRename = (x) => k !== "paymentMethods" && !(k === "incomeCategories" && x === "Book Sales");
+  const rename = async (i) => {
+    const name = window.prompt(k === "academicSessions" ? "New name (records already saved keep the old one):" : "New name (saved records change too):", items[i])?.trim();
+    if (!name || name === items[i]) return;
+    try { const r = await api.put(`/settings/${k}/${i}`, { name }); onChange(r.data); } catch (e) { onToast({ message: errMsg(e), type: "error" }); }
+  };
   return (
     <Card title={title}>
       <p className="text-sm text-gray-500 mb-4">{help}</p>
       <div className="flex gap-2 mb-4"><Input value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Add new" /><Button icon={Plus} onClick={add}>Add</Button></div>
       <div className="flex flex-wrap gap-2">
         {(items || []).map((x, i) => (
-          <span key={x} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-sm">{x}<button onClick={() => remove(i)} className="text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></span>
+          <span key={x} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-sm">{x}{canRename(x) && <button onClick={() => rename(i)} title="Rename" className="text-gray-400 hover:text-indigo-600"><Pencil className="w-3.5 h-3.5" /></button>}<button onClick={() => remove(i)} className="text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></span>
         ))}
       </div>
     </Card>

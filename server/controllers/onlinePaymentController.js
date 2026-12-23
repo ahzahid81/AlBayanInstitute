@@ -3,7 +3,7 @@ const Settings = require("../models/Settings");
 const { computeDues, monthKey, onceKey } = require("../services/feeEngine");
 const { collectPayment } = require("./paymentController");
 const { fail, wrap, escapeRegex } = require("../utils/http");
-const { findTrxUse } = require("../utils/trxId");
+const { cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
 
 // bKash / Nagad fee payments reported by students from the portal, and the
 // admin page that checks and approves them.
@@ -198,6 +198,36 @@ const reject = wrap(async (req, res) => {
   res.json({ success: true, message: "Rejected.", request: op });
 });
 
+// PUT /api/online-payments/:id  body: { method, senderNumber, transactionId, note }
+// Admin: fix what the student typed. The fees and the amount are not changed here.
+const update = wrap(async (req, res) => {
+  const op = await OnlinePayment.findById(req.params.id);
+  if (!op) return fail(res, 404, "Payment not found.");
+  if (op.status !== "Pending") return fail(res, 400, "Only a waiting payment can be edited.");
+  const b = req.body || {};
+  const method = b.method === undefined ? op.method : b.method;
+  if (!METHODS.includes(method)) return fail(res, 400, "Choose bKash or Nagad.");
+  const senderNumber = b.senderNumber === undefined ? op.senderNumber : cleanPhone(b.senderNumber);
+  if (!isMobile(senderNumber)) return fail(res, 400, "The sender number must look like 01XXXXXXXXX.");
+  const transactionId = b.transactionId === undefined ? op.transactionId : cleanTrxId(b.transactionId);
+  if (!/^[A-Z0-9]{6,20}$/.test(transactionId)) return fail(res, 400, "Enter a valid TrxID.");
+  const use = await findTrxUse(transactionId, { online: op._id });
+  if (use) return fail(res, 409, trxUsedMessage(transactionId, use));
+  const note = b.note === undefined ? op.note : String(b.note).trim().slice(0, 300);
+  // Only while it is still waiting: someone may approve it at the same moment.
+  const saved = await OnlinePayment.findOneAndUpdate({ _id: op._id, status: "Pending" }, { method, senderNumber, transactionId, note }, { returnDocument: "after" });
+  if (!saved) return fail(res, 400, "Someone else already handled this payment.");
+  res.json({ success: true, message: "Payment saved.", request: saved });
+});
+
+// DELETE /api/online-payments/:id
+// An approved one belongs to a receipt, so it stays: cancel the receipt instead.
+const remove = wrap(async (req, res) => {
+  const gone = await OnlinePayment.findOneAndDelete({ _id: req.params.id, status: { $ne: "Approved" } });
+  if (!gone) return fail(res, 400, "An approved payment cannot be deleted. Cancel its receipt in Payment History instead.");
+  res.json({ success: true, message: "Payment deleted." });
+});
+
 // GET /api/online-payments/accounts
 const getAccounts = wrap(async (req, res) => {
   res.json({ success: true, accounts: readAccounts(await Settings.getSettings()), types: ACCOUNT_TYPES });
@@ -226,4 +256,4 @@ const saveAccounts = wrap(async (req, res) => {
   res.json({ success: true, accounts: readAccounts(settings), types: ACCOUNT_TYPES });
 });
 
-module.exports = { getMine, submit, list, pendingCount, approve, reject, getAccounts, saveAccounts };
+module.exports = { getMine, submit, list, pendingCount, approve, reject, update, remove, getAccounts, saveAccounts };

@@ -23,4 +23,5 @@ router.get("/:examId/results", protect, r.getResults);
 router.get("/:examId/results/export", protect, r.exportResults);
 router.get("/:examId/results/student/:studentId", protect, r.getResult);
 router.post("/:examId/results/publish", ...admin, r.publishResults);
+router.delete("/:examId/results/:resultId", ...admin, r.deleteResult);
 module.exports = router;

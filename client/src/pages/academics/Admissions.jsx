@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Inbox, Phone, UserCheck, X, MessageCircle, Trash2, CheckCircle2, PhoneCall } from "lucide-react";
+import { Inbox, Phone, UserCheck, X, MessageCircle, Trash2, CheckCircle2, PhoneCall, Pencil, Plus, Save } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { PageHeader, Card, Button, Badge, Spinner, Empty, ErrorBox, Tabs, Modal, Select, Field, useFetch, fmtDateTime, errMsg, PasswordModal } from "../../components/ui";
+import { PageHeader, Card, Button, Badge, Spinner, Empty, ErrorBox, Tabs, Modal, Select, Field, Input, useFetch, fmtDateTime, errMsg, currentUser, PasswordModal } from "../../components/ui";
 
 // Steps of a request: approve it, call the person, then admit (or reject).
 const STATUSES = ["New", "Approved", "Contacted", "Admitted", "Rejected"];
 const LABEL = { New: "New", Approved: "Approved, to call", Contacted: "Called", Admitted: "Admitted", Rejected: "Rejected" };
 const COLOR = { New: "blue", Approved: "indigo", Contacted: "amber", Admitted: "green", Rejected: "red" };
+
+const EMPTY = { name: "", mobile: "", email: "", gender: "", age: "", address: "", course: "", batch: "", quranTilawat: "", arabicLevel: "", message: "" };
+const LEVELS = ["Very good", "Good", "Medium"];
 
 export default function Admissions() {
   const [tab, setTab] = useState("New");
@@ -17,6 +20,9 @@ export default function Admissions() {
   const [admit, setAdmit] = useState(null);
   const [admitForm, setAdmitForm] = useState({ batch: "", gender: "" });
   const [busy, setBusy] = useState(false);
+  const isAdmin = currentUser().role === "admin";
+  const [edit, setEdit] = useState(null); // admin: add or correct a request
+  const courses = useFetch(isAdmin ? "/courses?all=1" : null, { initial: [] });
   const { data, loading, error, reload } = useFetch("/admissions", { initial: [] });
   const batches = useFetch("/batches?all=1&status=Upcoming,Running", { initial: [] });
   const list = (data || []).filter((a) => tab === "All" || a.status === tab);
@@ -32,9 +38,28 @@ export default function Admissions() {
   };
 
   const remove = async (a) => {
-    if (!window.confirm(`Delete the application from ${a.name}?`)) return;
+    if (!window.confirm(`Delete the request from ${a.name}?${a.student ? " The student stays in the student list." : ""}`)) return;
     try { await api.delete(`/admissions/${a._id}`); reload(); } catch (e) { setToast({ message: errMsg(e), type: "error" }); }
   };
+
+  const openEdit = (a) => setEdit(a ? { ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, a[k] ?? ""])), _id: a._id, course: a.course?._id || "", batch: a.batch?._id || "", _batch: a.batch } : { ...EMPTY });
+  const setE = (k) => (e) => setEdit((x) => ({ ...x, [k]: e.target.value, ...(k === "course" ? { batch: "" } : {}) }));
+  const saveEdit = async () => {
+    setBusy(true);
+    try {
+      const body = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, edit[k]]));
+      const r = edit._id ? await api.put(`/admissions/${edit._id}/details`, body) : await api.post("/admissions", body);
+      setToast({ message: r.data.message, type: "success" });
+      setEdit(null);
+      reload();
+    } catch (e) {
+      setToast({ message: errMsg(e), type: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Open batches of the chosen course, plus the one already chosen if it has closed since.
+  const editBatches = [...(batches.data || []).filter((b) => b.course?._id === edit?.course), ...(edit?._batch && edit.batch === edit._batch._id && !(batches.data || []).some((b) => b._id === edit.batch) ? [edit._batch] : [])];
 
   const openAdmit = (a) => { setAdmit(a); setAdmitForm({ batch: a.batch?._id || "", gender: a.gender || "" }); };
 
@@ -65,7 +90,7 @@ export default function Admissions() {
     <div className="max-w-6xl mx-auto">
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
       <PasswordModal info={newPass} onClose={() => setNewPass(null)} />
-      <PageHeader icon={Inbox} title="Enrollment Requests" subtitle="Requests sent from the website's Enroll form. Approve a request, call the person, then admit them." />
+      <PageHeader icon={Inbox} title="Enrollment Requests" subtitle="Requests sent from the website's Enroll form. Approve a request, call the person, then admit them." actions={isAdmin && <Button icon={Plus} onClick={() => openEdit(null)}>Add request</Button>} />
       <div className="mb-5"><Tabs value={tab} onChange={setTab} tabs={[...STATUSES.map((s) => ({ value: s, label: LABEL[s], count: count(s) })), { value: "All", label: "All", count: (data || []).length }]} /></div>
       <ErrorBox error={error} onRetry={reload} />
       {loading ? <Spinner /> : list.length === 0 ? <Card><Empty icon={Inbox} title="No requests here" /></Card> : (
@@ -104,13 +129,29 @@ export default function Admissions() {
                     {a.status !== "New" && <Button size="sm" variant="success" icon={UserCheck} onClick={() => openAdmit(a)}>Admit</Button>}
                     <Button size="sm" variant="ghost" icon={X} onClick={() => update(a, { status: "Rejected" })}>Reject</Button>
                   </>}
-                  {a.status === "Rejected" && <Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => remove(a)}>Delete</Button>}
+                  {isAdmin && !a.student && <Button size="sm" variant="ghost" icon={Pencil} onClick={() => openEdit(a)}>Edit</Button>}
+                  {isAdmin && <Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => remove(a)}>Delete</Button>}
                 </div>
               </div>
             </Card>
           ))}
         </div>
       )}
+      <Modal open={!!edit} onClose={() => setEdit(null)} title={edit?._id ? "Edit request" : "Add request"}
+        footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Cancel</Button><Button icon={Save} loading={busy} onClick={saveEdit}>Save</Button></>}>
+        {edit && <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="Name" required><Input value={edit.name} onChange={setE("name")} /></Field>
+          <Field label="Mobile" required><Input inputMode="tel" value={edit.mobile} onChange={setE("mobile")} /></Field>
+          <Field label="Course"><Select value={edit.course} onChange={setE("course")} placeholder="No course chosen" options={(courses.data || []).map((c) => ({ value: c._id, label: c.name }))} /></Field>
+          <Field label="Batch"><Select value={edit.batch} onChange={setE("batch")} placeholder="No batch yet" options={editBatches.map((b) => ({ value: b._id, label: `${b.name} (${b.code})` }))} /></Field>
+          <Field label="Gender"><Select value={edit.gender} onChange={setE("gender")} placeholder="Not given" options={["Male", "Female"]} /></Field>
+          <Field label="Age"><Input value={edit.age} onChange={setE("age")} /></Field>
+          <Field label="Email"><Input value={edit.email} onChange={setE("email")} /></Field>
+          <Field label="Address"><Input value={edit.address} onChange={setE("address")} /></Field>
+          <Field label="Quran tilawat"><Select value={edit.quranTilawat} onChange={setE("quranTilawat")} placeholder="Not given" options={LEVELS} /></Field>
+          <Field label="Arabic"><Select value={edit.arabicLevel} onChange={setE("arabicLevel")} placeholder="Not given" options={LEVELS} /></Field>
+        </div>}
+      </Modal>
       <Modal open={!!admit} onClose={() => setAdmit(null)} title={`Admit ${admit?.name}`}
         footer={<><Button variant="secondary" onClick={() => setAdmit(null)}>Cancel</Button><Button variant="success" icon={UserCheck} loading={busy} onClick={doAdmit}>{admit?.existingStudent ? "Enroll in batch" : "Admit student"}</Button></>}>
         <div className="space-y-4">

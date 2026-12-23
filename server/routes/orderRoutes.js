@@ -10,6 +10,7 @@ router.get("/export", ...office, c.exportOrders);
 router.post("/bulk-status", ...office, c.bulkStatus);
 router.get("/:id", ...office, c.getOrder);
 router.put("/:id", ...office, c.updateOrder);
+router.put("/:id/items", ...admin, c.updateOrderItems);
 router.post("/:id/verify-payment", ...finance, c.verifyPayment);
 router.post("/:id/refund", ...finance, c.refundOrder);
 router.delete("/:id", ...admin, c.deleteOrder);
