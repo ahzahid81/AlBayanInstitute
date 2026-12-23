@@ -40,6 +40,7 @@ const courseVideoRoutes = require("./routes/courseVideoRoutes");
 const quizRoutes = require("./routes/quizRoutes");
 const progressReportRoutes = require("./routes/progressReportRoutes");
 const onlinePaymentRoutes = require("./routes/onlinePaymentRoutes");
+const batchCertificateRoutes = require("./routes/batchCertificateRoutes");
 
 
 dotenv.config();
@@ -65,6 +66,7 @@ app.use("/api", security.apiLimiter);
 app.use(["/api/auth/login", "/api/auth/student-login"], security.loginLimiter);
 app.use(["/api/public/apply", "/api/public/orders", "/api/auth/student-register"], (req, res, next) => (req.method === "POST" ? security.publicFormLimiter(req, res, next) : next()));
 app.use("/api/public/orders/track", security.trackLimiter);
+app.use("/api/public/certificates", security.certificateLimiter);
 
 const uploadsDir = process.env.VERCEL
   ? path.join(os.tmpdir(), "al-bayan-uploads")
@@ -135,6 +137,8 @@ app.use("/api/quizzes", quizRoutes);
 app.use("/api/progress-report", progressReportRoutes);
 
 app.use("/api/online-payments", onlinePaymentRoutes);
+
+app.use("/api/certificates", batchCertificateRoutes);
 
 app.get("/", (req, res) => {
   res.send("API Running");

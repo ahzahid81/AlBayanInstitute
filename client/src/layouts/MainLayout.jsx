@@ -31,6 +31,7 @@ import {
   Image as ImageIcon,
   ScanLine,
   Layers,
+  Award,
   Inbox,
   Package,
   ShoppingCart,
@@ -58,6 +59,7 @@ const navGroups = [
     items: [
       { name: "Courses", path: "/academics/courses", icon: Library, roles: ["admin"] },
       { name: "Batches", path: "/academics/batches", icon: Layers, roles: OFFICE },
+      { name: "Certificates", path: "/academics/certificates", icon: Award, roles: ["admin"] },
       { name: "Enrollment Requests", path: "/academics/admissions", icon: Inbox, roles: OFFICE },
       { name: "Attendance Report", path: "/attendance/report", icon: ClipboardList, roles: ALL },
       { name: "Manage Attendance", path: "/attendance/manage", icon: Database, roles: ["admin"] },

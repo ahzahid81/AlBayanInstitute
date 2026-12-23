@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Layers, Pencil, UserPlus, CheckSquare, BookOpen, Wallet, ArrowRightLeft, Trash2, CalendarDays, Clock, Users, MapPin, Printer, Download } from "lucide-react";
+import { Layers, Pencil, UserPlus, CheckSquare, BookOpen, Wallet, ArrowRightLeft, Trash2, CalendarDays, Clock, Users, MapPin, Printer, Download, Award } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import StudentSearch from "../../components/StudentSearch";
-import { PageHeader, Card, Button, StatusBadge, Badge, Spinner, ErrorBox, Table, Modal, Select, Input, Field, Avatar, useFetch, fmtDate, scheduleText, errMsg, Tabs, ENROLL_STATUSES, todayStr } from "../../components/ui";
+import { PageHeader, Card, Button, StatusBadge, Badge, Spinner, ErrorBox, Table, Modal, Select, Input, Field, Avatar, useFetch, fmtDate, scheduleText, errMsg, Tabs, ENROLL_STATUSES, todayStr, currentUser } from "../../components/ui";
 
 export default function BatchDetail() {
   const { id } = useParams();
@@ -133,6 +133,7 @@ export default function BatchDetail() {
             <Button variant="soft" icon={CheckSquare} onClick={() => navigate(`/attendance/daily?batch=${id}`)}>Attendance</Button>
             <Button variant="soft" icon={BookOpen} onClick={() => navigate(`/class-log/new?batch=${id}`)}>Class log</Button>
             <Button variant="soft" icon={Wallet} onClick={() => navigate(`/finance/reports?tab=dues&batch=${id}`)}>Fee dues</Button>
+            {currentUser().role === "admin" && <Button variant="soft" icon={Award} onClick={() => navigate(`/academics/certificates?batch=${id}`)}>Certificates</Button>}
           </div>
         </Card>
       </div>

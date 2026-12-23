@@ -20,6 +20,7 @@ const AllGallery = lazyPage(() => import("./pages/public/AllGallery"));
 const CoursesPage = lazyPage(() => import("./pages/public/CoursesPage"));
 const OrderPage = lazyPage(() => import("./pages/public/OrderPage"));
 const TrackOrder = lazyPage(() => import("./pages/public/TrackOrder"));
+const CertificateView = lazyPage(() => import("./pages/public/CertificateView"));
 const Login = lazyPage(() => import("./pages/Login"));
 const StudentLogin = lazyPage(() => import("./pages/student/StudentLogin"));
 const StudentRegister = lazyPage(() => import("./pages/student/StudentRegister"));
@@ -34,6 +35,7 @@ const CourseVideos = lazyPage(() => import("./pages/academics/CourseVideos"));
 const Batches = lazyPage(() => import("./pages/academics/Batches"));
 const BatchForm = lazyPage(() => import("./pages/academics/BatchForm"));
 const BatchDetail = lazyPage(() => import("./pages/academics/BatchDetail"));
+const Certificates = lazyPage(() => import("./pages/academics/Certificates"));
 const Admissions = lazyPage(() => import("./pages/academics/Admissions"));
 const Students = lazyPage(() => import("./pages/students/Students"));
 const StudentForm = lazyPage(() => import("./pages/students/StudentForm"));
@@ -122,6 +124,7 @@ function App() {
         <Route path="/courses/:id/videos" element={<CourseVideoPage />} />
         <Route path="/order" element={<OrderPage />} />
         <Route path="/track-order" element={<TrackOrder />} />
+        <Route path="/certificate/:token" element={<CertificateView />} />
         <Route path="/login" element={<AuthRedirect><Login /></AuthRedirect>} />
         <Route path="/student-login" element={<StudentLogin />} />
         <Route path="/student-register" element={<StudentRegister />} />
@@ -143,6 +146,7 @@ function App() {
           <Route path="/academics/batches/new" element={<Only roles={ADMIN}><BatchForm /></Only>} />
           <Route path="/academics/batches/:id" element={<Only roles={OFFICE}><BatchDetail /></Only>} />
           <Route path="/academics/batches/:id/edit" element={<Only roles={ADMIN}><BatchForm /></Only>} />
+          <Route path="/academics/certificates" element={<Only roles={ADMIN}><Certificates /></Only>} />
           <Route path="/academics/admissions" element={<Only roles={OFFICE}><Admissions /></Only>} />
 
           <Route path="/students" element={<Only roles={OFFICE}><Students /></Only>} />
