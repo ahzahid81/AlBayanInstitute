@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, ShoppingCart, Truck, PackageSearch } from "lucide-react";
 import api from "../services/api";
-import Ornament from "./Ornament";
+import { Rosette, StarDivider } from "./Motifs";
 
 // Fallback when the API is unreachable; the server list is the source of truth.
 const FALLBACK = [
@@ -25,8 +25,9 @@ export default function BooksSection() {
       <div className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-amber-200/30 blur-3xl" />
       <div className="relative max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]"><span className="w-6 h-px bg-gradient-to-r from-transparent to-indigo-300" aria-hidden="true" /><Ornament className="w-3.5 h-3.5 text-amber-500" />Our books<Ornament className="w-3.5 h-3.5 text-amber-500" /><span className="w-6 h-px bg-gradient-to-l from-transparent to-indigo-300" aria-hidden="true" /></h3>
+          <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]"><span className="w-6 h-px bg-gradient-to-r from-transparent to-indigo-300" aria-hidden="true" />Our books<span className="w-6 h-px bg-gradient-to-l from-transparent to-indigo-300" aria-hidden="true" /></h3>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Qayedatul Bayan series</h2>
+          <StarDivider className="mt-4" />
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             The books we teach with, written for children learning Arabic and correct Quran reading. Order for home or
             for your madrasa, with delivery by courier anywhere in Bangladesh.
@@ -40,9 +41,13 @@ export default function BooksSection() {
                 <span className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent" aria-hidden="true" />
                 <span className="absolute inset-y-0 left-3 w-px bg-white/25" aria-hidden="true" />
                 <span className="absolute -inset-y-4 -left-1/2 w-1/3 rotate-12 bg-white/15 blur-md translate-x-0 group-hover:translate-x-[400%] transition-transform duration-1000" aria-hidden="true" />
-                <Ornament className="absolute top-3 right-3 w-5 h-5 text-white/40" />
-                <BookOpen className="w-10 h-10 opacity-80 drop-shadow" />
-                <p className="mt-3 font-bold leading-snug drop-shadow-sm" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>{b.title}</p>
+                <span className="absolute inset-y-3 left-6 right-3 rounded-lg border border-white/45" aria-hidden="true" />
+                <span className="absolute inset-y-4 left-7 right-4 rounded-md border border-white/20" aria-hidden="true" />
+                <span className="relative ml-3 flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24">
+                  <Rosette className="absolute inset-0 w-full h-full text-white/55" strokeWidth={0.6} />
+                  <BookOpen className="relative w-8 h-8 drop-shadow" />
+                </span>
+                <p className="relative ml-3 mt-3 px-2 font-bold leading-snug drop-shadow-sm" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>{b.title}</p>
               </div>
               <div className="p-4">
                 <p className="text-sm text-gray-400 line-through">৳{b.full}</p>

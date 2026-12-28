@@ -7,6 +7,7 @@ import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
 import { SITE_URL, absoluteUrl } from "../../seo/config";
 import { fileUrl } from "../../components/ui";
+import { ArchCover, StarDivider } from "../../components/Motifs";
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
@@ -91,6 +92,7 @@ export default function EventsPage() {
         <div className="text-center my-10">
           <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]">What's Happening</h3>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">All Events</h1>
+          <StarDivider className="mt-4" />
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             Every celebration, competition and milestone — all in one place.
           </p>
@@ -125,10 +127,7 @@ export default function EventsPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-950">
-                        <span className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden="true" />
-                      <span className="relative text-5xl font-black text-amber-300/80">{event.title?.charAt(0)?.toUpperCase() || "?"}</span>
-                    </div>
+                    <ArchCover letter={event.title?.charAt(0)?.toUpperCase() || "?"} className="bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-950" />
                   )}
                 </div>
                 <div className="p-5 flex flex-col gap-3 flex-1">

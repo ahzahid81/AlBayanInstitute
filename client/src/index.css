@@ -338,3 +338,33 @@
 .bar-brand {
   background: linear-gradient(90deg, var(--color-indigo-600), var(--color-indigo-400));
 }
+
+/* ===== Geometric motifs (public pages) ===== */
+
+/* Star-and-cross tile lattice in fine gold lines, for dark brand panels */
+.geo-gold {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 48 48'%3E%3Cpath d='M24 0L31.03 7.03H40.97V16.97L48 24L40.97 31.03V40.97H31.03L24 48L16.97 40.97H7.03V31.03L0 24L7.03 16.97V7.03H16.97Z' fill='none' stroke='%23fcd34d' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+  background-position: top center;
+}
+
+/* Row of pointed arches along the top of a dark section, in the colour of the section above */
+.arch-edge {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 30px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='30' viewBox='0 0 48 30'%3E%3Cpath d='M0 0H48V30C48 17 33 16 24 5C15 16 0 17 0 30Z'/%3E%3C/svg%3E") top center / 48px 30px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='30' viewBox='0 0 48 30'%3E%3Cpath d='M0 0H48V30C48 17 33 16 24 5C15 16 0 17 0 30Z'/%3E%3C/svg%3E") top center / 48px 30px repeat-x;
+  pointer-events: none;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow {
+  animation: spin-slow 180s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow { animation: none; }
+}

@@ -8,6 +8,7 @@ import CourseCard from "../../components/CourseCard";
 import BooksSection from "../../components/BooksSection";
 import DailyReminder from "../../components/DailyReminder";
 import Ornament from "../../components/Ornament";
+import { ArchCover, Rosette, StarDivider } from "../../components/Motifs";
 
 import { fileUrl } from "../../components/ui";
 import {
@@ -68,7 +69,7 @@ export default function LandingPage() {
               <h1 className="text-[15px] sm:text-xl font-bold tracking-tight text-gray-900 leading-tight max-[359px]:text-[13px] sm:truncate">Al Bayan Institute</h1>
             </div>
           </Link>
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {NAV_LINKS.map((l) => (
               <a key={l.name} href={l.href} className="relative px-3 py-2 text-sm font-medium text-gray-600 hover:text-indigo-700 rounded-xl transition after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-indigo-500 after:scale-x-0 after:origin-left after:transition-transform after:duration-300 hover:after:scale-x-100">
                 {l.name}
@@ -90,9 +91,9 @@ export default function LandingPage() {
             </Link>
           </div>
         </div>
-        {/* Section links on phones: same links as the desktop menu, in a scrollable strip */}
-        <nav className="md:hidden border-t border-gray-100/80 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex items-center gap-1 px-3 py-1.5 w-max">
+        {/* Section links on phones and tablets: same links as the desktop menu, in a scrollable strip */}
+        <nav className="xl:hidden border-t border-gray-100/80 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-1 px-3 py-1.5 w-max md:mx-auto">
             {NAV_LINKS.map((l) => (
               <a key={l.name} href={l.href} className="px-3 py-1.5 text-[13px] font-medium text-gray-600 rounded-full hover:text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">
                 {l.name}
@@ -103,7 +104,7 @@ export default function LandingPage() {
       </header>
 
       {/* Motto */}
-      <section className="relative pt-40 md:pt-36 pb-16 px-6 overflow-hidden">
+      <section className="relative pt-40 xl:pt-36 pb-16 px-6 overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-gradient-to-b from-indigo-50/80 via-white to-white" />
         <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[44rem] h-[28rem] rounded-full bg-indigo-200/30 blur-3xl" />
         <div className="pointer-events-none absolute top-24 -right-24 w-80 h-80 rounded-full bg-amber-200/30 blur-3xl" />
@@ -111,8 +112,8 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] opacity-[0.35] [mask-image:linear-gradient(to_bottom,black,transparent)]"
           style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgb(184 32 37 / 0.18) 1px, transparent 0)", backgroundSize: "26px 26px" }}
         />
-        <Ornament className="pointer-events-none hidden md:block absolute left-[6%] top-40 w-40 h-40 text-indigo-200/35" strokeWidth={0.6} />
-        <Ornament className="pointer-events-none hidden md:block absolute right-[7%] top-64 w-28 h-28 text-amber-300/35" strokeWidth={0.7} />
+        <Rosette className="spin-slow pointer-events-none absolute -left-44 xl:-left-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-indigo-300/30 md:text-indigo-300/50" />
+        <Rosette className="spin-slow pointer-events-none absolute -right-44 xl:-right-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-amber-400/30 md:text-amber-400/45" />
         <div className="relative max-w-4xl mx-auto text-center animate-hero">
           <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white ring-1 ring-indigo-100 shadow-sm text-xs font-semibold text-indigo-700 uppercase tracking-wider">
             <span className="relative flex w-1.5 h-1.5">
@@ -139,7 +140,7 @@ export default function LandingPage() {
           <div>
             <Eyebrow>About Us</Eyebrow>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Arabic and Shariah, taught with care</h2>
-            <span className="mt-4 block w-12 h-1 rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400" aria-hidden="true" />
+            <StarDivider align="left" className="mt-4" />
             <p className="text-gray-600 mt-6 leading-relaxed">
               Al Bayan Institute teaches the Arabic language and Islamic Shariah through structured courses. Each
               course runs in batches with a fixed schedule, so children and adults can learn step by step with a
@@ -161,14 +162,12 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
-          <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-900 to-purple-950 rounded-3xl p-10 sm:p-12 text-white shadow-xl shadow-indigo-900/20 ring-1 ring-white/10">
+          <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-900 to-purple-950 rounded-3xl p-10 sm:p-12 text-white shadow-2xl shadow-indigo-900/30 ring-1 ring-white/10">
+            <span className="pointer-events-none absolute inset-3 rounded-[1.1rem] border border-amber-300/25" aria-hidden="true" />
             <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-indigo-500/25 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-28 -left-20 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl" />
-            <div
-              className="pointer-events-none absolute inset-0 opacity-[0.06]"
-              style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "22px 22px" }}
-            />
-            <Ornament className="pointer-events-none absolute -right-10 -bottom-10 w-56 h-56 text-amber-300/10" strokeWidth={0.6} />
+            <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
+            <Rosette className="pointer-events-none absolute -right-28 -bottom-28 w-56 h-56 sm:-right-36 sm:-bottom-36 sm:w-80 sm:h-80 text-amber-300/30" />
             <p className="relative text-6xl font-black text-amber-300/80 leading-none">&ldquo;</p>
             <p className="relative text-2xl md:text-3xl font-bold leading-snug mt-2">
               Understand the Quran in its own language.
@@ -195,6 +194,7 @@ export default function LandingPage() {
               { title: "Kids Arabic", tagline: "A strong start with Qayedatul Bayan.", desc: "Our own Kids series and Tajweedul Bayan for correct Quran reading.", icon: Sprout, color: "from-purple-500 to-purple-800" },
             ].map(({ title, tagline, desc, icon: Icon, color }, i) => (
               <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+                <Rosette className="pointer-events-none absolute -right-20 -bottom-20 w-40 h-40 text-amber-400/40 transition duration-700 group-hover:text-amber-500/70 group-hover:rotate-45" />
                 <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
                 <span className="absolute top-6 right-7 text-5xl font-black text-gray-100 select-none transition-colors group-hover:text-indigo-50" aria-hidden="true">0{i + 1}</span>
                 <div className={`relative w-14 h-14 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-5 shadow-lg shadow-gray-900/10 group-hover:scale-105 transition-transform duration-300`}>
@@ -211,17 +211,12 @@ export default function LandingPage() {
 
       {/* Courses */}
       {(courses.loading || courseList.length > 0) && (
-        <section id="courses" className="relative py-24 px-6 scroll-mt-20 overflow-hidden bg-indigo-950">
+        <section id="courses" className="relative pt-32 pb-24 px-6 scroll-mt-20 overflow-hidden bg-indigo-950">
           {/* Background glow */}
           <div className="pointer-events-none absolute -top-40 -left-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/40 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-48 -right-32 w-[36rem] h-[36rem] rounded-full bg-amber-500/20 blur-3xl" />
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.07]"
-            style={{
-              backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)",
-              backgroundSize: "28px 28px",
-            }}
-          />
+          <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
+          <div className="arch-edge text-white" aria-hidden="true" />
 
           <div className="relative max-w-7xl mx-auto">
             <div className="text-center mb-16">
@@ -303,10 +298,7 @@ export default function LandingPage() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
-                      <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-950">
-                        <span className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden="true" />
-                        <span className="relative text-5xl font-black text-amber-300/80">{event.title?.charAt(0)?.toUpperCase() || "?"}</span>
-                      </div>
+                      <ArchCover letter={event.title?.charAt(0)?.toUpperCase() || "?"} className="bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-950" />
                     )}
                   </div>
                   <div className="p-5 flex flex-col gap-3 flex-1">
@@ -389,6 +381,7 @@ export default function LandingPage() {
               { icon: BadgeCheck, title: "Admit Card", tagline: "Ready, even on exam morning.", desc: "Admit cards printed per batch before each exam." },
             ].map(({ icon: Icon, title, tagline, desc }) => (
               <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+                <Rosette className="pointer-events-none absolute -right-20 -bottom-20 w-40 h-40 text-amber-400/40 transition duration-700 group-hover:text-amber-500/70 group-hover:rotate-45" />
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="w-14 h-14 rounded-xl bg-indigo-50 ring-1 ring-indigo-100 text-indigo-600 flex items-center justify-center mb-5 transition duration-300 group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600 group-hover:shadow-lg group-hover:shadow-indigo-600/25">
                   <Icon className="w-7 h-7" strokeWidth={1.8} />
@@ -430,7 +423,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="relative overflow-hidden bg-gradient-to-b from-gray-950 to-[#1a0a0b] text-gray-400">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.04] dots-gold" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.05] geo-gold" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-40 -right-24 w-[30rem] h-[30rem] rounded-full bg-indigo-700/15 blur-3xl" aria-hidden="true" />
         <div className="relative max-w-7xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
@@ -653,7 +646,6 @@ function Eyebrow({ children, className = "" }) {
   return (
     <p className={`inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em] ${className}`}>
       <span className="w-6 h-px bg-gradient-to-r from-transparent to-indigo-300" aria-hidden="true" />
-      <Ornament className="w-3.5 h-3.5 text-amber-500" />
       {children}
     </p>
   );
@@ -664,11 +656,10 @@ function SectionHeading({ eyebrow, title, text }) {
     <Reveal className="text-center mb-14">
       <Eyebrow className="justify-center">
         {eyebrow}
-        <Ornament className="w-3.5 h-3.5 text-amber-500" />
         <span className="w-6 h-px bg-gradient-to-l from-transparent to-indigo-300" aria-hidden="true" />
       </Eyebrow>
       <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">{title}</h2>
-      <span className="mx-auto mt-4 block w-12 h-1 rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400" aria-hidden="true" />
+      <StarDivider className="mt-4" />
       {text && <p className="text-gray-500 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">{text}</p>}
     </Reveal>
   );

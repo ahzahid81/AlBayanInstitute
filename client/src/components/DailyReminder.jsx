@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Clock, ScrollText } from "lucide-react";
+import { Rosette } from "./Motifs";
 
 // Daily Quran verse and Hadith.
 //
@@ -136,13 +137,11 @@ export default function DailyReminder() {
   const left = formatLeft(nextChangeAt(slot) - now);
 
   return (
-    <section id="daily" className="relative py-20 sm:py-24 px-6 scroll-mt-20 overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-950 to-purple-950">
+    <section id="daily" className="relative pt-28 sm:pt-32 pb-20 sm:pb-24 px-6 scroll-mt-20 overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-950 to-purple-950">
       <div className="pointer-events-none absolute -top-40 -right-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/30 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-48 -left-32 w-[34rem] h-[34rem] rounded-full bg-amber-500/15 blur-3xl" />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-        style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "26px 26px" }}
-      />
+      <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
+      <div className="arch-edge text-gray-50" aria-hidden="true" />
 
       <div className="relative max-w-6xl mx-auto">
         <div className="text-center mb-12">
@@ -208,7 +207,8 @@ export default function DailyReminder() {
 function Card({ icon: Icon, label, item, render }) {
   return (
     <article className="relative flex flex-col rounded-3xl bg-white/[0.06] ring-1 ring-white/10 backdrop-blur-sm p-7 sm:p-9 shadow-xl shadow-black/20">
-      <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent" />
+      <span className="pointer-events-none absolute inset-2.5 rounded-[1.15rem] border border-amber-300/25" aria-hidden="true" />
+      <Rosette className="pointer-events-none hidden sm:block absolute right-7 top-7 w-14 h-14 text-amber-300/50" strokeWidth={0.8} />
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
           <Icon className="w-5 h-5 text-indigo-950" />

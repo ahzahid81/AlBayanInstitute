@@ -63,13 +63,7 @@ export default function CoursesPage() {
       <section className="relative overflow-hidden bg-indigo-950 pb-28">
         <div className="pointer-events-none absolute -top-40 -left-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-56 -right-24 w-[34rem] h-[34rem] rounded-full bg-amber-500/20 blur-3xl" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)",
-            backgroundSize: "28px 28px",
-          }}
-        />
+        <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
 
         <header className="relative z-10 border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
@@ -160,6 +154,7 @@ export default function CoursesPage() {
         {/* Call to action */}
         <div className="mt-20 relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-800 to-indigo-950 px-8 py-12 sm:px-14 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl shadow-indigo-950/30">
           <div className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-amber-400/20 blur-3xl" />
+          <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
           <div className="relative text-center md:text-left">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Ready to enroll?</h2>
             <p className="text-indigo-100/80 mt-2 text-sm sm:text-base">

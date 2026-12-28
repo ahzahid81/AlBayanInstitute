@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Clock, ArrowUpRight, BadgeCheck, CalendarDays, Users, PlayCircle } from "lucide-react";
 import { courseTypeLabel, formatFee, priceSuffix } from "../lib/courseOptions";
 import { fileUrl, scheduleText } from "./ui";
+import { ArchCover } from "./Motifs";
 
 // Course card used on the home page and the /courses page.
 // `onApply` (courses page) opens the enrollment form; otherwise the button links there.
@@ -11,16 +12,13 @@ export default function CourseCard({ course, onApply }) {
   const next = batches[0];
 
   return (
-    <article className="group relative flex flex-col rounded-3xl bg-white ring-1 ring-black/5 shadow-xl shadow-indigo-950/10 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-indigo-950/20">
+    <article className="card-glow group relative flex flex-col rounded-3xl bg-white ring-1 ring-black/5 shadow-xl shadow-indigo-950/10 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-indigo-950/20">
       {/* With a thumbnail the box takes the image's own shape, so the whole banner shows uncropped. */}
       <div className={`relative overflow-hidden ${course.thumbnail ? "bg-white" : "aspect-[16/10] bg-indigo-950"}`}>
         {course.thumbnail ? (
           <img src={fileUrl(course.thumbnail)} alt={course.name} loading="lazy" decoding="async" className="block w-full h-auto transition-transform duration-700 group-hover:scale-[1.03]" />
         ) : (
-          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-700 via-indigo-900 to-indigo-950">
-            <span className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fcd34d 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden="true" />
-            <span className="relative text-7xl font-black text-amber-300/80 drop-shadow-lg">{course.name?.charAt(0)?.toUpperCase() || "?"}</span>
-          </div>
+          <ArchCover letter={course.name?.charAt(0)?.toUpperCase() || "?"} className="bg-gradient-to-br from-indigo-700 via-indigo-900 to-indigo-950" />
         )}
       </div>
 

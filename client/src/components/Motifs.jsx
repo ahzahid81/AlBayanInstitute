@@ -1,0 +1,68 @@
+// Decorative geometric motifs for the public pages. All are aria-hidden: they carry no content.
+
+const point = (i, n, r) => {
+  const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+  return [50 + r * Math.cos(a), 50 + r * Math.sin(a)];
+};
+
+// Star polygon: n points on a circle, each joined to the one `step` places on.
+const starLines = (n, step, r) =>
+  Array.from({ length: n }, (_, i) => {
+    const [x1, y1] = point(i, n, r);
+    const [x2, y2] = point(i + step, n, r);
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  }).join("");
+
+// Solid eight-pointed star centred on (cx, cy).
+const solidStar = (cx, cy, r) =>
+  Array.from({ length: 16 }, (_, i) => {
+    const a = (Math.PI * i) / 8 - Math.PI / 2;
+    const d = i % 2 ? r * 0.45 : r;
+    return `${i ? "L" : "M"}${(cx + d * Math.cos(a)).toFixed(2)} ${(cy + d * Math.sin(a)).toFixed(2)}`;
+  }).join("") + "z";
+
+const OUTER = starLines(16, 6, 46);
+const INNER = starLines(16, 5, 17.5);
+const DIVIDER_STAR = solidStar(12, 12, 12);
+const FINIAL_STAR = solidStar(60, 8, 8);
+
+// Sixteen-pointed rosette drawn in fine lines.
+export function Rosette({ className = "", strokeWidth = 0.35 }) {
+  return (
+    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth={strokeWidth} className={className} aria-hidden="true">
+      <circle cx="50" cy="50" r="49" />
+      <circle cx="50" cy="50" r="46" />
+      <path d={OUTER} />
+      <circle cx="50" cy="50" r="17.5" />
+      <path d={INNER} />
+    </svg>
+  );
+}
+
+// Heading underline: two fading lines that meet at an eight-pointed star.
+export function StarDivider({ align = "center", className = "" }) {
+  return (
+    <span className={`flex items-center gap-2 ${align === "center" ? "justify-center" : ""} ${className}`} aria-hidden="true">
+      <span className={`h-px bg-gradient-to-r from-transparent to-indigo-400 ${align === "center" ? "w-14" : "w-6"}`} />
+      <svg viewBox="0 0 24 24" className="w-4 h-4 text-amber-500" fill="currentColor">
+        <path d={DIVIDER_STAR} />
+      </svg>
+      <span className="h-px w-14 bg-gradient-to-l from-transparent to-indigo-400" />
+    </span>
+  );
+}
+
+// Cover for a course or event that has no picture: its first letter inside a pointed arch.
+export function ArchCover({ letter, className = "" }) {
+  return (
+    <div className={`relative w-full h-full flex items-center justify-center overflow-hidden ${className}`}>
+      <span className="absolute inset-0 geo-gold opacity-[0.13]" aria-hidden="true" />
+      <svg viewBox="0 0 120 130" fill="none" stroke="currentColor" className="absolute left-1/2 bottom-0 h-[88%] -translate-x-1/2 text-amber-300 transition-transform duration-700 origin-bottom group-hover:scale-[1.04]" aria-hidden="true">
+        <path d="M14 130V66C14 40 40 32 60 10C80 32 106 40 106 66V130" fill="rgb(0 0 0 / 0.22)" strokeWidth="1.4" strokeOpacity="0.75" />
+        <path d="M21 130V68C21 46 43 38 60 20C77 38 99 46 99 68V130" strokeWidth="0.7" strokeOpacity="0.45" />
+        <path d={FINIAL_STAR} fill="currentColor" stroke="none" />
+      </svg>
+      <span className="relative mt-[12%] text-5xl font-extrabold text-amber-300 leading-none" style={{ fontFamily: "var(--font-display)" }}>{letter}</span>
+    </div>
+  );
+}

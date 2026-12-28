@@ -5,6 +5,7 @@ const logo = "/AlBayanLogo.png";
 import { bdYear } from "../../utils/bdTime";
 import { ArrowLeft, ChevronLeft, ChevronRight, Images, Loader2, X } from "lucide-react";
 import SEO from "../../components/SEO";
+import { StarDivider } from "../../components/Motifs";
 import { SITE_URL, absoluteUrl } from "../../seo/config";
 import { fileUrl } from "../../components/ui";
 
@@ -101,6 +102,7 @@ export default function AllGallery() {
         <div className="text-center my-10">
           <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]">Moments in Time</h3>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">School Gallery</h1>
+          <StarDivider className="mt-4" />
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             Every smile, celebration and proud moment — captured for the Al Bayan Institute family.
           </p>
