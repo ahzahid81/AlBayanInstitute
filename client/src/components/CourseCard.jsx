@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Clock, ArrowUpRight, BadgeCheck, CalendarDays, Users, PlayCircle } from "lucide-react";
+import { Clock, ArrowUpRight, BadgeCheck, CalendarDays, Users, PlayCircle, Globe } from "lucide-react";
 import { courseTypeLabel, formatFee, priceSuffix } from "../lib/courseOptions";
 import { fileUrl, scheduleText } from "./ui";
 import { ArchCover } from "./Motifs";
@@ -10,6 +10,8 @@ export default function CourseCard({ course, onApply }) {
   const initial = course.instructor?.trim()?.charAt(0)?.toUpperCase() || "?";
   const batches = course.batches || [];
   const next = batches[0];
+  // Only what the office set on an open batch: "Online" or "Hybrid".
+  const online = batches.some((b) => b.mode === "Online") ? "Online" : batches.some((b) => b.mode === "Hybrid") ? "Online + in person" : "";
 
   return (
     <article className="card-glow group relative flex flex-col rounded-3xl bg-white ring-1 ring-black/5 shadow-xl shadow-indigo-950/10 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-indigo-950/20">
@@ -30,6 +32,12 @@ export default function CourseCard({ course, onApply }) {
               <BadgeCheck className="w-3.5 h-3.5" />
               {course.category || courseTypeLabel(course.courseType)}
             </span>
+            {online && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                <Globe className="w-3.5 h-3.5" />
+                {online}
+              </span>
+            )}
             {course.duration && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
                 <Clock className="w-3.5 h-3.5" />

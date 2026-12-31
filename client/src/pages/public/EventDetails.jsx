@@ -82,17 +82,17 @@ export default function EventDetails() {
   return (
     <div className="min-h-screen bg-white">
       <SEO
-        title={event ? event.title : "School Event"}
+        title={event ? event.title : "Event"}
         description={
           error
-            ? "This school event could not be found."
+            ? "This event could not be found."
             : event?.description
               ? event.description.slice(0, 160)
               : event
                 ? `${event.title} — an event at Al Bayan Institute, Sylhet.`
                 : "Explore the latest events and activities at Al Bayan Institute, Sylhet."
         }
-        keywords={event ? `${event.title}, Al Bayan Institute event, school event Sylhet` : undefined}
+        keywords={event ? `${event.title}, Al Bayan Institute event` : undefined}
         type="article"
         url={`${SITE_URL}/events/${id}`}
         image={event?.thumbnail ? absoluteUrl(event.thumbnail) : undefined}

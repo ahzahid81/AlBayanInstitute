@@ -53,9 +53,9 @@ export default function EventsPage() {
         aria-hidden="true"
       />
       <SEO
-        title="School Events & Activities"
-        description="Every celebration, competition and milestone at Al Bayan Institute — school events and activities in one place."
-        keywords="Al Bayan Institute events, school activities Sylhet, Al Bayan Institute school events, school celebrations Sylhet"
+        title="Events & Activities"
+        description="Every celebration, competition and milestone at Al Bayan Institute: events and activities in one place."
+        keywords="Al Bayan Institute events, Al Bayan Institute activities"
         url={`${SITE_URL}/events`}
         image={
           events?.length && events[0]?.thumbnail

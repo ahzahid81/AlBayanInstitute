@@ -40,7 +40,7 @@ export default function AllGallery() {
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "School Gallery | Al Bayan Institute",
+          name: "Photo Gallery | Al Bayan Institute",
           url: `${SITE_URL}/gallery`,
           isPartOf: { "@id": `${SITE_URL}/#website` },
         },
@@ -67,9 +67,9 @@ export default function AllGallery() {
         aria-hidden="true"
       />
       <SEO
-        title="School Gallery"
+        title="Photo Gallery"
         description="Every smile, celebration and proud moment — the Al Bayan Institute photo gallery, captured for the Al Bayan Institute family in Sylhet."
-        keywords="Al Bayan Institute gallery, school photos Sylhet, Al Bayan Institute school pictures, school memories Bangladesh"
+        keywords="Al Bayan Institute gallery, Al Bayan Institute photos"
         url={`${SITE_URL}/gallery`}
         image={photos?.length ? absoluteUrl(photos[0].photo) : undefined}
         imageAlt={photos?.length ? photos[0].altText || "Al Bayan Institute photo" : undefined}
@@ -101,7 +101,7 @@ export default function AllGallery() {
 
         <div className="text-center my-10">
           <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]">Moments in Time</h3>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">School Gallery</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Photo Gallery</h1>
           <StarDivider className="mt-4" />
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             Every smile, celebration and proud moment — captured for the Al Bayan Institute family.

@@ -7,6 +7,7 @@ import { useLandingData } from "../../services/resources";
 import CourseCard from "../../components/CourseCard";
 import BooksSection from "../../components/BooksSection";
 import DailyReminder from "../../components/DailyReminder";
+import { HowItWorks, PortalPreview } from "../../components/OnlineLearning";
 import Ornament from "../../components/Ornament";
 import { ArchCover, ArchOutline, ArchWindowDefs, Lantern, Rosette, StarBadge, StarDivider } from "../../components/Motifs";
 
@@ -22,10 +23,14 @@ import {
   GraduationCap,
   Heart,
   ClipboardList,
-  BadgeCheck,
+  IdCard,
   CalendarCheck,
   Wallet,
   Sprout,
+  PlayCircle,
+  ClipboardCheck,
+  QrCode,
+  Globe,
   Star,
   Sparkles,
 } from "lucide-react";
@@ -54,9 +59,9 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white">
       <SEO
-        title="Al Bayan Institute, Sylhet — Learn Arabic and Islamic Shariah"
-        description="Al Bayan Institute, Subidbazar, Sylhet: courses in Arabic language and Islamic Shariah for children and adults, in batches on campus and online. Qayedatul Bayan book series."
-        keywords="Al Bayan Institute, Arabic course Sylhet, Islamic Shariah course, Arabic language course Bangladesh, Qayedatul Bayan, Tajweedul Bayan"
+        title="Al Bayan Institute — Online Institute for Arabic and Islamic Shariah"
+        description="Al Bayan Institute is an online institute for the Arabic language and Islamic Shariah: courses for children and adults, online admission, lesson videos and a student portal. Based in Sylhet, Bangladesh."
+        keywords="Al Bayan Institute, online Arabic course, online Islamic institute, learn Arabic online Bangladesh, Arabic course Sylhet, Islamic Shariah course, Arabic language course Bangladesh, Qayedatul Bayan, Tajweedul Bayan"
         image="/AlBayanLogo.png"
         imageAlt="Al Bayan Institute logo"
       />
@@ -68,11 +73,12 @@ export default function LandingPage() {
             <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 max-[359px]:w-8 sm:w-10 sm:h-10 object-contain flex-shrink-0 drop-shadow-sm" />
             <div className="min-w-0">
               <h1 className="text-[15px] sm:text-xl font-bold tracking-tight text-gray-900 leading-tight max-[359px]:text-[13px] sm:truncate">Al Bayan Institute</h1>
+              <p className="hidden sm:block text-[11px] font-semibold text-indigo-600 leading-tight">Online Institute</p>
             </div>
           </Link>
           <nav className="hidden xl:flex items-center gap-1">
             {NAV_LINKS.map((l) => (
-              <a key={l.name} href={l.href} className={`relative px-3 py-2 text-sm font-medium hover:text-indigo-700 rounded-xl transition after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-gradient-to-r after:from-indigo-500 after:to-amber-400 after:origin-left after:transition-transform after:duration-300 hover:after:scale-x-100 ${active === l.href ? "text-indigo-700 after:scale-x-100" : "text-gray-600 after:scale-x-0"}`}>
+              <a key={l.name} href={l.href} className={`relative whitespace-nowrap px-2.5 2xl:px-3 py-2 text-sm font-medium hover:text-indigo-700 rounded-xl transition after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-gradient-to-r after:from-indigo-500 after:to-amber-400 after:origin-left after:transition-transform after:duration-300 hover:after:scale-x-100 ${active === l.href ? "text-indigo-700 after:scale-x-100" : "text-gray-600 after:scale-x-0"}`}>
                 {l.name}
               </a>
             ))}
@@ -126,18 +132,19 @@ export default function LandingPage() {
               <span className="absolute inset-0 rounded-full bg-indigo-400 animate-ping opacity-60" />
               <span className="relative w-1.5 h-1.5 rounded-full bg-indigo-500" />
             </span>
-            Al Bayan Institute
+            Online Institute
             <Ornament className="w-3.5 h-3.5 text-amber-500" />
           </p>
           <h2 className="mt-6 text-4xl sm:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.08]">
-            Learn <span className="relative whitespace-nowrap text-indigo-600">Arabic Language<svg aria-hidden="true" viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute left-0 -bottom-1.5 w-full h-2.5 text-amber-300/90"><path d="M2 9c60-6 160-8 296-3" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> and Islamic Shariah
+            Learn <span className="relative whitespace-nowrap text-indigo-600">Arabic Language<svg aria-hidden="true" viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute left-0 -bottom-1.5 w-full h-2.5 text-amber-300/90"><path d="M2 9c60-6 160-8 296-3" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> and Islamic Shariah online
           </h2>
-          <p className="mt-5 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">Course-based learning in small batches, on campus in Subidbazar, Sylhet and online.</p>
+          <p className="mt-5 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">Study in small batches from wherever you are. Apply online, follow your lessons in your own student portal, and keep every result in one place.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link to="/courses" className="btn-shine group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/30 transition active:scale-[0.98]">Courses and admission <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></Link>
             <Link to="/order" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white ring-1 ring-gray-200 shadow-sm text-gray-800 font-semibold hover:ring-indigo-200 hover:text-indigo-700 hover:bg-indigo-50/50 transition active:scale-[0.98]"><BookOpen className="w-4 h-4" /> Order books</Link>
           </div>
         </div>
+        <PortalPreview className="max-w-5xl mx-auto mt-14 animate-hero" />
       </section>
 
       {/* About */}
@@ -148,9 +155,9 @@ export default function LandingPage() {
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Arabic and Shariah, taught with care</h2>
             <StarDivider align="left" className="mt-4" />
             <p className="text-gray-600 mt-6 leading-relaxed">
-              Al Bayan Institute teaches the Arabic language and Islamic Shariah through structured courses. Each
-              course runs in batches with a fixed schedule, so children and adults can learn step by step with a
-              teacher who follows their progress.
+              Al Bayan Institute is an online-based institute that teaches the Arabic language and Islamic Shariah through structured courses. Each
+              course runs in batches with a fixed schedule, so children and adults can learn step by step from
+              home with a teacher who follows their progress.
             </p>
             <div className="grid grid-cols-2 gap-4 mt-8">
               {[
@@ -186,6 +193,14 @@ export default function LandingPage() {
             </p>
             <p className="relative mt-6 pt-6 border-t border-white/10 text-indigo-300/70 text-sm">&mdash; Al Bayan Institute</p>
           </div>
+        </div>
+      </section>
+
+      {/* How online learning works */}
+      <section id="online" className="py-20 px-6 bg-gray-50 scroll-mt-20">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeading eyebrow="Online learning" title="From application to results, all online" text="Four steps take you from choosing a course to following your progress." />
+          <HowItWorks />
         </div>
       </section>
 
@@ -272,7 +287,7 @@ export default function LandingPage() {
       {(events.loading || eventList.length > 0) && (
         <section id="events" className="py-20 px-6 bg-gray-50 scroll-mt-20">
           <div className="max-w-7xl mx-auto">
-            <SectionHeading eyebrow="What's Happening" title="Events & Activities" text="The moments that make our school year memorable — caught on camera, shared with you." />
+            <SectionHeading eyebrow="What's Happening" title="Events & Activities" text="The moments that make our year memorable, shared with students wherever they are." />
 
             <Reveal key={events.loading ? "loading" : "ready"} className="stagger grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {events.loading
@@ -337,11 +352,11 @@ export default function LandingPage() {
 
       <DailyReminder />
 
-      {/* School Gallery */}
+      {/* Gallery */}
       {(gallery.loading || galleryList.length > 0) && (
         <section id="gallery" className="py-20 px-6 scroll-mt-20">
           <div className="max-w-7xl mx-auto">
-            <SectionHeading eyebrow="School Gallery" title="Our Days, in Pictures" text="Assemblies, celebrations and everyday moments — a window into Al Bayan Institute life." />
+            <SectionHeading eyebrow="Photo Gallery" title="Our Days, in Pictures" text="Assemblies, celebrations and everyday moments — a window into Al Bayan Institute life." />
 
             {gallery.loading ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -373,16 +388,19 @@ export default function LandingPage() {
       {/* Features */}
       <section id="experience" className="py-20 px-6 bg-gray-50 scroll-mt-20">
         <div className="max-w-7xl mx-auto">
-          <SectionHeading eyebrow="The Al Bayan Institute Way" title="Your learning, always in view" text="Every student gets a personal portal for each course: attendance, class diary, results and fees." />
+          <SectionHeading eyebrow="Your online campus" title="Your learning, always in view" text="Every student gets a personal online portal for lessons, homework, attendance, results and fees." />
 
           <Reveal className="stagger grid md:grid-cols-3 gap-8">
             {[
+              { icon: PlayCircle, title: "Lesson Videos", tagline: "Watch again whenever you need.", desc: "Recorded lessons for your course, open to approved students after sign-in." },
+              { icon: ClipboardCheck, title: "Lesson Quizzes", tagline: "Check what you have understood.", desc: "Short quizzes for course lessons, taken online with the result saved in your portal." },
               { icon: CalendarCheck, title: "Attendance", tagline: "Every day counts — and every day is recorded.", desc: "Attendance for every class of your batch, visible in your portal." },
               { icon: GraduationCap, title: "Results", tagline: "Fair grades. Honest words.", desc: "Course exams with a printed report card for every batch." },
-              { icon: Wallet, title: "Fees", tagline: "No surprises at the office.", desc: "Clear course fees and a receipt for every payment." },
-              { icon: ClipboardList, title: "Homework", tagline: "Practice continues at home.", desc: "Homework for each lesson, shared in the class diary." },
+              { icon: Wallet, title: "Fees", tagline: "Pay from your phone.", desc: "See your fees, pay by bKash and find a receipt for every approved payment." },
+              { icon: ClipboardList, title: "Homework", tagline: "Practice continues at home.", desc: "Homework for each lesson, shared in your portal." },
               { icon: BookOpen, title: "Daily Report", tagline: "Every lesson, captured the same day.", desc: "What was taught in every class, posted by the teacher the same day." },
-              { icon: BadgeCheck, title: "Admit Card", tagline: "Ready, even on exam morning.", desc: "Admit cards printed per batch before each exam." },
+              { icon: IdCard, title: "Admit Card", tagline: "Ready, even on exam morning.", desc: "Admit cards prepared per batch before each exam." },
+              { icon: QrCode, title: "Certificates", tagline: "Proof anyone can check online.", desc: "Course certificates carry a QR code that opens the certificate on this website." },
             ].map(({ icon: Icon, title, tagline, desc }) => (
               <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
                 <Rosette className="pointer-events-none absolute -right-20 -bottom-20 w-40 h-40 text-amber-400/40 transition duration-700 group-hover:text-amber-500/70 group-hover:rotate-45" />
@@ -401,12 +419,12 @@ export default function LandingPage() {
       <section id="contact" className="relative py-20 px-6 scroll-mt-20 overflow-hidden">
         <div className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 w-[48rem] h-80 rounded-full bg-indigo-100/50 blur-3xl" />
         <div className="relative max-w-7xl mx-auto">
-          <SectionHeading eyebrow="Contact" title="Get in Touch" text="We would love to hear from you — for admission, information, or a visit." />
+          <SectionHeading eyebrow="Contact" title="Get in Touch" text="We would love to hear from you — for admission or any question, wherever you live." />
           <Reveal className="stagger grid md:grid-cols-3 gap-8">
             {[
               { icon: Phone, label: "Phone", value: "+880 1733-235384", href: "tel:+8801733235384", color: "text-emerald-600 bg-emerald-50" },
               { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", href: "mailto:sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
-              { icon: MapPin, label: "Address", value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
+              { icon: MapPin, label: "Office", value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
             ].map(({ icon: Icon, label, value, href, color }) => (
               <div key={label} className="card-glow group relative flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 ${color}`}>
@@ -434,15 +452,15 @@ export default function LandingPage() {
               <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain" />
               <div>
                 <p className="text-base font-bold text-white leading-tight">Al Bayan Institute</p>
-                <p className="text-xs text-indigo-400 mt-0.5">Learn Arabic Language and Islamic Shariah</p>
+                <p className="text-xs text-indigo-400 mt-0.5">Online Institute</p>
               </div>
             </div>
             <p className="mt-5 text-sm leading-relaxed">
-              Learn the Arabic language and Islamic Shariah in structured courses, for children and adults.
+              Learn the Arabic language and Islamic Shariah online in structured courses, for children and adults.
             </p>
             <div className="mt-6 flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold">
-                <Ornament className="w-3.5 h-3.5" /> Arabic and Shariah
+                <Globe className="w-3.5 h-3.5" /> Learn from anywhere
               </span>
             </div>
           </div>
@@ -453,6 +471,7 @@ export default function LandingPage() {
             <ul className="mt-5 space-y-3 text-sm">
               {[
                 { name: "About Us", href: "#about" },
+                { name: "Online Learning", href: "#online" },
                 { name: "Courses", href: "/courses" },
                 { name: "Order Books", href: "/order" },
                 { name: "Track Order", href: "/track-order" },
@@ -506,7 +525,7 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
             <p className="text-xs text-gray-500">
-              "Learn Arabic and Islamic Shariah"
+              "Learn Arabic and Islamic Shariah online"
             </p>
           </div>
         </div>
@@ -603,6 +622,7 @@ function GalleryCarousel({ photos }) {
 
 const NAV_LINKS = [
   { name: "About", href: "#about" },
+  { name: "How it works", href: "#online" },
   { name: "What we teach", href: "#programs" },
   { name: "Courses", href: "#courses" },
   { name: "Books", href: "#books" },
