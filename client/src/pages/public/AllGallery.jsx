@@ -120,7 +120,7 @@ export default function AllGallery() {
             <p className="text-sm text-gray-400 mt-1">The gallery is being filled — check back soon.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="reveal stagger is-visible grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {photos.map((p, i) => (
               <button
                 key={p._id}

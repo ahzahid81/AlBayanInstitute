@@ -453,7 +453,7 @@ export default function ExamAttendance() {
         </div>
 
         {/* SCANNER + LAST RESULT */}
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* SCANNER */}
           <div className="bg-white rounded-3xl shadow-xl p-6">
             <div className="flex items-center justify-between mb-4">
@@ -533,7 +533,7 @@ export default function ExamAttendance() {
                 onChange={(e) => setManualId(e.target.value)}
                 disabled={processing || manualBusy}
                 placeholder="Or type Student ID manually (e.g. ADM260001)"
-                className="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/40 transition"
+                className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/40 transition"
               />
               <button
                 type="submit"

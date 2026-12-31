@@ -66,3 +66,54 @@ export function ArchCover({ letter, className = "" }) {
     </div>
   );
 }
+
+// Lantern hanging from the top of its section. `cord` is a height class for the cord.
+export function Lantern({ className = "", cord = "h-32", size = "w-11", delay = "0s" }) {
+  return (
+    <div className={`sway pointer-events-none absolute top-0 flex flex-col items-center ${className}`} style={{ animationDelay: delay }} aria-hidden="true">
+      <span className={`w-px bg-gradient-to-b from-amber-400/20 to-amber-500 ${cord}`} />
+      <span className={`relative ${size}`}>
+        <span className="lamp-glow absolute left-1/2 top-[58%] w-[300%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <svg viewBox="0 0 60 112" className="relative block w-full h-auto" fill="none" strokeLinejoin="round">
+          <circle cx="30" cy="5" r="3.6" stroke="#d97706" strokeWidth="1.6" />
+          <path d="M30 9C31 17 47 22 48 34H12C13 22 29 17 30 9Z" fill="#99191e" stroke="#7a1418" />
+          <path d="M8 34H52L49 40H11Z" fill="#f59e0b" />
+          <path d="M11 40H49L54 62L46 88H14L6 62Z" fill="#fef3c7" stroke="#b45309" strokeWidth="1.4" />
+          <path d="M23 40L20 62L24 88M37 40L40 62L36 88M6 62H54" stroke="#b45309" strokeWidth="1.1" />
+          <path d="M30 48L34 58L44 62L34 66L30 77L26 66L16 62L26 58Z" fill="#fbbf24" stroke="#d97706" strokeWidth="0.9" />
+          <path d="M14 88H46L43 94H17Z" fill="#f59e0b" />
+          <path d="M20 94H40L34 101H26Z" fill="#99191e" />
+          <path d="M30 101V108" stroke="#d97706" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="30" cy="109.5" r="2" fill="#f59e0b" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
+// Icon on an eight-pointed star.
+export function StarBadge({ icon: Icon, className = "", iconClass = "" }) {
+  return (
+    <span className="relative inline-flex w-[4.5rem] h-[4.5rem] flex-shrink-0" aria-hidden="true">
+      <span className={`khatim absolute inset-0 transition duration-700 group-hover:rotate-45 ${className}`} />
+      <Icon className={`relative m-auto w-7 h-7 transition-colors duration-300 ${iconClass}`} strokeWidth={1.8} />
+    </span>
+  );
+}
+
+// The pointed-arch shape used by .arch-window; render once on a page that uses it.
+const ARCH = "M0 1V.3C0 .19 .3 .15 .5 0C.7 .15 1 .19 1 .3V1Z";
+export function ArchWindowDefs() {
+  return (
+    <svg className="absolute w-0 h-0" aria-hidden="true">
+      <clipPath id="arch-window" clipPathUnits="objectBoundingBox"><path d={ARCH} /></clipPath>
+    </svg>
+  );
+}
+export function ArchOutline({ className = "" }) {
+  return (
+    <svg viewBox="0 0 1 1" preserveAspectRatio="none" fill="none" stroke="currentColor" className={className} aria-hidden="true">
+      <path d={ARCH} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}

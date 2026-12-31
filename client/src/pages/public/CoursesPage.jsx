@@ -6,6 +6,7 @@ const logo = "/AlBayanLogo.png";
 import { ArrowLeft, GraduationCap, Sparkles, Phone, ChevronRight } from "lucide-react";
 import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
+import { Lantern } from "../../components/Motifs";
 import CourseCard from "../../components/CourseCard";
 import { SITE_URL } from "../../seo/config";
 
@@ -81,6 +82,8 @@ export default function CoursesPage() {
         </header>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+          <Lantern className="hidden lg:flex left-[15%]" cord="h-24" size="w-14" />
+          <Lantern className="hidden lg:flex right-[15%]" cord="h-24" size="w-14" delay="-2.2s" />
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-100/70 hover:text-white transition"
@@ -144,7 +147,7 @@ export default function CoursesPage() {
             <p className="text-sm text-gray-400 mt-1">Check back soon. New courses are on the way.</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="reveal stagger is-visible grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {shown.map((course) => (
               <CourseCard key={course._id} course={course} onApply={setApplying} />
             ))}

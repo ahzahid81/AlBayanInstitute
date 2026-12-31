@@ -8,7 +8,7 @@ import CourseCard from "../../components/CourseCard";
 import BooksSection from "../../components/BooksSection";
 import DailyReminder from "../../components/DailyReminder";
 import Ornament from "../../components/Ornament";
-import { ArchCover, Rosette, StarDivider } from "../../components/Motifs";
+import { ArchCover, ArchOutline, ArchWindowDefs, Lantern, Rosette, StarBadge, StarDivider } from "../../components/Motifs";
 
 import { fileUrl } from "../../components/ui";
 import {
@@ -48,6 +48,7 @@ export default function LandingPage() {
   const eventList = events.data || [];
   const galleryList = gallery.data || [];
   const scrolled = useScrolled(12);
+  const active = useActiveSection();
 
 
   return (
@@ -71,7 +72,7 @@ export default function LandingPage() {
           </Link>
           <nav className="hidden xl:flex items-center gap-1">
             {NAV_LINKS.map((l) => (
-              <a key={l.name} href={l.href} className="relative px-3 py-2 text-sm font-medium text-gray-600 hover:text-indigo-700 rounded-xl transition after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-indigo-500 after:scale-x-0 after:origin-left after:transition-transform after:duration-300 hover:after:scale-x-100">
+              <a key={l.name} href={l.href} className={`relative px-3 py-2 text-sm font-medium hover:text-indigo-700 rounded-xl transition after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-gradient-to-r after:from-indigo-500 after:to-amber-400 after:origin-left after:transition-transform after:duration-300 hover:after:scale-x-100 ${active === l.href ? "text-indigo-700 after:scale-x-100" : "text-gray-600 after:scale-x-0"}`}>
                 {l.name}
               </a>
             ))}
@@ -95,12 +96,13 @@ export default function LandingPage() {
         <nav className="xl:hidden border-t border-gray-100/80 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="flex items-center gap-1 px-3 py-1.5 w-max md:mx-auto">
             {NAV_LINKS.map((l) => (
-              <a key={l.name} href={l.href} className="px-3 py-1.5 text-[13px] font-medium text-gray-600 rounded-full hover:text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap">
+              <a key={l.name} href={l.href} className={`px-3 py-1.5 text-[13px] font-medium rounded-full hover:text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap ${active === l.href ? "text-indigo-700 bg-indigo-50" : "text-gray-600"}`}>
                 {l.name}
               </a>
             ))}
           </div>
         </nav>
+        <span className="scroll-line" aria-hidden="true" />
       </header>
 
       {/* Motto */}
@@ -112,8 +114,12 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] opacity-[0.35] [mask-image:linear-gradient(to_bottom,black,transparent)]"
           style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgb(184 32 37 / 0.18) 1px, transparent 0)", backgroundSize: "26px 26px" }}
         />
-        <Rosette className="spin-slow pointer-events-none absolute -left-44 xl:-left-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-indigo-300/30 md:text-indigo-300/50" />
-        <Rosette className="spin-slow pointer-events-none absolute -right-44 xl:-right-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-amber-400/30 md:text-amber-400/45" />
+        <Rosette className="spin-slow pointer-events-none absolute -left-44 xl:-left-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-indigo-300/25 md:text-indigo-300/40" />
+        <Rosette className="spin-slow pointer-events-none absolute -right-44 xl:-right-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-amber-400/25 md:text-amber-400/35" />
+        <Lantern className="left-3 sm:left-8 xl:left-[13%]" cord="h-28" size="w-9 sm:w-11 xl:w-16" />
+        <Lantern className="right-3 sm:right-8 xl:right-[13%]" cord="h-28" size="w-9 sm:w-11 xl:w-16" delay="-2.2s" />
+        <Lantern className="hidden xl:flex left-[5%]" cord="h-56" size="w-11" delay="-1.2s" />
+        <Lantern className="hidden xl:flex right-[5%]" cord="h-56" size="w-11" delay="-3.4s" />
         <div className="relative max-w-4xl mx-auto text-center animate-hero">
           <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white ring-1 ring-indigo-100 shadow-sm text-xs font-semibold text-indigo-700 uppercase tracking-wider">
             <span className="relative flex w-1.5 h-1.5">
@@ -169,7 +175,7 @@ export default function LandingPage() {
             <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
             <Rosette className="pointer-events-none absolute -right-28 -bottom-28 w-56 h-56 sm:-right-36 sm:-bottom-36 sm:w-80 sm:h-80 text-amber-300/30" />
             <p className="relative text-6xl font-black text-amber-300/80 leading-none">&ldquo;</p>
-            <p className="relative text-2xl md:text-3xl font-bold leading-snug mt-2">
+            <p className="relative text-2xl md:text-4xl font-bold leading-snug tracking-tight mt-2" style={{ fontFamily: "var(--font-display)" }}>
               Understand the Quran in its own language.
             </p>
             <p className="relative text-indigo-200/80 mt-6 text-sm leading-relaxed">
@@ -187,7 +193,7 @@ export default function LandingPage() {
       <section id="programs" className="py-20 px-6 scroll-mt-20">
         <div className="max-w-7xl mx-auto">
           <SectionHeading eyebrow="What we teach" title="Three paths of learning" />
-          <Reveal className="grid md:grid-cols-3 gap-8">
+          <Reveal className="stagger grid md:grid-cols-3 gap-8">
             {[
               { title: "Arabic Language", tagline: "Read, understand and speak.", desc: "Grammar, vocabulary and reading, from the first letters to classical texts.", icon: BookOpen, color: "from-indigo-500 to-indigo-700" },
               { title: "Islamic Shariah", tagline: "Knowledge that guides daily life.", desc: "Aqidah, fiqh, hadith and seerah taught from the sources, step by step.", icon: Star, color: "from-amber-400 to-amber-600" },
@@ -197,10 +203,8 @@ export default function LandingPage() {
                 <Rosette className="pointer-events-none absolute -right-20 -bottom-20 w-40 h-40 text-amber-400/40 transition duration-700 group-hover:text-amber-500/70 group-hover:rotate-45" />
                 <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
                 <span className="absolute top-6 right-7 text-5xl font-black text-gray-100 select-none transition-colors group-hover:text-indigo-50" aria-hidden="true">0{i + 1}</span>
-                <div className={`relative w-14 h-14 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-5 shadow-lg shadow-gray-900/10 group-hover:scale-105 transition-transform duration-300`}>
-                  <Icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+                <StarBadge icon={Icon} className={`bg-gradient-to-br ${color}`} iconClass="text-white" />
+                <h3 className="mt-5 text-xl font-bold text-gray-900">{title}</h3>
                 <p className="text-indigo-600 font-semibold text-sm mt-2">{tagline}</p>
                 <p className="text-gray-500 mt-3 text-sm leading-relaxed">{desc}</p>
               </div>
@@ -234,7 +238,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <Reveal key={courses.loading ? "loading" : "ready"} className="stagger grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {courses.loading
                 ? Array.from({ length: 3 }).map((_, i) => (
                     <div key={i} className="rounded-3xl bg-white/5 ring-1 ring-white/10 overflow-hidden">
@@ -246,13 +250,13 @@ export default function LandingPage() {
                     </div>
                   ))
                 : courseList.map((course) => <CourseCard key={course._id} course={course} />)}
-            </div>
+            </Reveal>
 
             {!courses.loading && (
               <div className="text-center mt-14">
                 <Link
                   to="/courses"
-                  className="btn-shine inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
+                  className="btn-shine group inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-sm font-extrabold shadow-xl shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 transition"
                 >
                   Explore All Courses <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -270,7 +274,7 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto">
             <SectionHeading eyebrow="What's Happening" title="Events & Activities" text="The moments that make our school year memorable — caught on camera, shared with you." />
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Reveal key={events.loading ? "loading" : "ready"} className="stagger grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {events.loading
                 ? Array.from({ length: 4 }).map((_, i) => (
                     <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
@@ -315,7 +319,7 @@ export default function LandingPage() {
                   </div>
                 </Link>
               ))}
-            </div>
+            </Reveal>
 
             {!events.loading && (
               <div className="text-center mt-10">
@@ -371,7 +375,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <SectionHeading eyebrow="The Al Bayan Institute Way" title="Your learning, always in view" text="Every student gets a personal portal for each course: attendance, class diary, results and fees." />
 
-          <Reveal className="grid md:grid-cols-3 gap-8">
+          <Reveal className="stagger grid md:grid-cols-3 gap-8">
             {[
               { icon: CalendarCheck, title: "Attendance", tagline: "Every day counts — and every day is recorded.", desc: "Attendance for every class of your batch, visible in your portal." },
               { icon: GraduationCap, title: "Results", tagline: "Fair grades. Honest words.", desc: "Course exams with a printed report card for every batch." },
@@ -383,10 +387,8 @@ export default function LandingPage() {
               <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
                 <Rosette className="pointer-events-none absolute -right-20 -bottom-20 w-40 h-40 text-amber-400/40 transition duration-700 group-hover:text-amber-500/70 group-hover:rotate-45" />
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="w-14 h-14 rounded-xl bg-indigo-50 ring-1 ring-indigo-100 text-indigo-600 flex items-center justify-center mb-5 transition duration-300 group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600 group-hover:shadow-lg group-hover:shadow-indigo-600/25">
-                  <Icon className="w-7 h-7" strokeWidth={1.8} />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">{title}</h3>
+                <StarBadge icon={Icon} className="bg-gradient-to-br from-indigo-100 to-amber-100 group-hover:from-indigo-500 group-hover:to-indigo-700" iconClass="text-indigo-600 group-hover:text-white" />
+                <h3 className="mt-5 text-xl font-bold text-gray-900">{title}</h3>
                 <p className="text-indigo-600 font-semibold text-sm mt-2">{tagline}</p>
                 <p className="text-gray-500 mt-3 text-sm leading-relaxed">{desc}</p>
               </div>
@@ -400,7 +402,7 @@ export default function LandingPage() {
         <div className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 w-[48rem] h-80 rounded-full bg-indigo-100/50 blur-3xl" />
         <div className="relative max-w-7xl mx-auto">
           <SectionHeading eyebrow="Contact" title="Get in Touch" text="We would love to hear from you — for admission, information, or a visit." />
-          <Reveal className="grid md:grid-cols-3 gap-8">
+          <Reveal className="stagger grid md:grid-cols-3 gap-8">
             {[
               { icon: Phone, label: "Phone", value: "+880 1733-235384", href: "tel:+8801733235384", color: "text-emerald-600 bg-emerald-50" },
               { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", href: "mailto:sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
@@ -557,15 +559,19 @@ function GalleryCarousel({ photos }) {
 
   return (
     <div className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="overflow-hidden">
+      <ArchWindowDefs />
+      <div className="overflow-hidden py-1">
         <div
           className={`flex transition-transform duration-700 ease-out ${maxIndex === 0 ? "justify-center" : ""}`}
           style={{ transform: `translateX(-${effIndex * (100 / visible)}%)` }}
         >
           {photos.map((p) => (
             <div key={p._id} className="flex-shrink-0 px-3" style={{ width: `${100 / visible}%` }}>
-              <div className="group relative aspect-[4/3] bg-gray-100 rounded-2xl ring-1 ring-gray-200/70 shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                <img src={fileUrl(p.photo)} alt={p.altText || "Al Bayan Institute photo"} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <div className="group relative aspect-square p-1.5 drop-shadow-sm hover:drop-shadow-lg transition duration-300">
+                <ArchOutline className="absolute inset-0 w-full h-full overflow-visible text-amber-400/80 transition-colors duration-300 group-hover:text-indigo-500" />
+                <div className="arch-window w-full h-full bg-gray-100">
+                  <img src={fileUrl(p.photo)} alt={p.altText || "Al Bayan Institute photo"} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                </div>
               </div>
             </div>
           ))}
@@ -615,6 +621,25 @@ function useScrolled(offset = 12) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [offset]);
   return scrolled;
+}
+
+// "#id" of the menu section now in the middle of the screen, to highlight its link.
+function useActiveSection() {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const onScroll = () => {
+      const middle = window.innerHeight * 0.45;
+      const hit = NAV_LINKS.find(({ href }) => {
+        const box = document.getElementById(href.slice(1))?.getBoundingClientRect();
+        return box && box.top <= middle && box.bottom > middle;
+      });
+      setActive(hit?.href || "");
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return active;
 }
 
 // Fades its children up the first time they scroll into view.

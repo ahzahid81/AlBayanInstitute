@@ -368,3 +368,110 @@
 @media (prefers-reduced-motion: reduce) {
   .spin-slow { animation: none; }
 }
+
+/* ===== Lanterns, star badges and arch windows (public pages) ===== */
+
+/* A hanging lantern: swings gently from its cord */
+@keyframes sway {
+  from { transform: rotate(-2.2deg); }
+  to { transform: rotate(2.2deg); }
+}
+.sway {
+  transform-origin: top center;
+  animation: sway 4.5s ease-in-out infinite alternate;
+}
+@keyframes lamp-glow {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+.lamp-glow {
+  background: radial-gradient(closest-side, rgb(252 211 77 / 0.55), rgb(252 211 77 / 0.16) 55%, transparent);
+  animation: lamp-glow 3s ease-in-out infinite alternate;
+}
+
+/* Eight-pointed star (khatim) behind an icon */
+.khatim {
+  clip-path: polygon(50.00% 0.00%, 64.65% 14.64%, 85.36% 14.64%, 85.36% 35.35%, 100.00% 50.00%, 85.36% 64.65%, 85.36% 85.36%, 64.65% 85.36%, 50.00% 100.00%, 35.35% 85.36%, 14.64% 85.36%, 14.64% 64.65%, 0.00% 50.00%, 14.64% 35.35%, 14.64% 14.64%, 35.35% 14.64%);
+}
+
+/* Photo window with a pointed arch; the shape is defined once in ArchWindowDefs */
+.arch-window {
+  clip-path: url(#arch-window);
+}
+
+/* Reading progress: a thin red-to-gold line under the header */
+.scroll-line {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @keyframes scroll-line {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .scroll-line {
+    display: block;
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    transform-origin: left;
+    background: linear-gradient(90deg, var(--color-indigo-600), rgb(251 191 36));
+    animation: scroll-line linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Cards in a revealed grid rise one after another */
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+.reveal.stagger {
+  opacity: 1;
+  transform: none;
+}
+.reveal.stagger:not(.is-visible) > * {
+  opacity: 0;
+}
+.reveal.stagger.is-visible > * {
+  animation: card-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.reveal.stagger > :nth-child(2) { animation-delay: 0.09s; }
+.reveal.stagger > :nth-child(3) { animation-delay: 0.18s; }
+.reveal.stagger > :nth-child(4) { animation-delay: 0.27s; }
+.reveal.stagger > :nth-child(5) { animation-delay: 0.36s; }
+.reveal.stagger > :nth-child(n + 6) { animation-delay: 0.45s; }
+
+/* A standing book that turns towards the reader on hover */
+.book-3d {
+  perspective: 900px;
+}
+.book-3d > .book {
+  position: relative;
+  transform: rotateY(-16deg);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.book-3d > .book::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: 0;
+  width: 16px;
+  transform: translateX(8px) rotateY(90deg);
+  background: repeating-linear-gradient(90deg, #fffdf6 0 2px, #e9e2d0 2px 3px);
+}
+.group:hover .book-3d > .book {
+  transform: rotateY(-4deg) translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway, .lamp-glow { animation: none; }
+  .scroll-line { display: none; }
+  .reveal.stagger > * { opacity: 1 !important; animation: none !important; }
+  .book-3d > .book { transform: none !important; }
+}
+@media print {
+  .reveal.stagger > * { opacity: 1 !important; }
+}

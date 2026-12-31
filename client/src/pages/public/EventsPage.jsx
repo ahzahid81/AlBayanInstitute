@@ -110,7 +110,7 @@ export default function EventsPage() {
             <p className="text-sm text-gray-400 mt-1">Check back soon — new events are on the way.</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="reveal stagger is-visible grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {events.map((event) => (
               <article key={event._id} className="flex flex-col">
                 <Link

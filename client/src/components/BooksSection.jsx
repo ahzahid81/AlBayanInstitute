@@ -36,18 +36,24 @@ export default function BooksSection() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {books.map((b, i) => (
             <div key={b.code} className="card-glow group bg-white rounded-2xl overflow-hidden border border-amber-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300">
-              <div className={`relative aspect-[3/4] bg-gradient-to-br ${COLORS[i % COLORS.length]} flex flex-col items-center justify-center text-white p-4 text-center overflow-hidden`}>
-                {/* Book spine and a soft sheen, so the cover reads as a book */}
-                <span className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent" aria-hidden="true" />
-                <span className="absolute inset-y-0 left-3 w-px bg-white/25" aria-hidden="true" />
-                <span className="absolute -inset-y-4 -left-1/2 w-1/3 rotate-12 bg-white/15 blur-md translate-x-0 group-hover:translate-x-[400%] transition-transform duration-1000" aria-hidden="true" />
-                <span className="absolute inset-y-3 left-6 right-3 rounded-lg border border-white/45" aria-hidden="true" />
-                <span className="absolute inset-y-4 left-7 right-4 rounded-md border border-white/20" aria-hidden="true" />
-                <span className="relative ml-3 flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24">
-                  <Rosette className="absolute inset-0 w-full h-full text-white/55" strokeWidth={0.6} />
-                  <BookOpen className="relative w-8 h-8 drop-shadow" />
-                </span>
-                <p className="relative ml-3 mt-3 px-2 font-bold leading-snug drop-shadow-sm" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>{b.title}</p>
+              <div className="px-5 sm:px-6 pt-6 pb-2">
+                <div className="book-3d aspect-[3/4]">
+                  <div className="book h-full shadow-[10px_14px_24px_-10px_rgb(28_26_24/0.45)]">
+                    <div className={`relative w-full h-full rounded-r-md rounded-l-sm bg-gradient-to-br ${COLORS[i % COLORS.length]} flex flex-col items-center justify-center text-white p-4 text-center overflow-hidden`}>
+                    {/* Book spine and a soft sheen, so the cover reads as a book */}
+                    <span className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent" aria-hidden="true" />
+                    <span className="absolute inset-y-0 left-3 w-px bg-white/25" aria-hidden="true" />
+                    <span className="absolute -inset-y-4 -left-1/2 w-1/3 rotate-12 bg-white/15 blur-md translate-x-0 group-hover:translate-x-[400%] transition-transform duration-1000" aria-hidden="true" />
+                    <span className="absolute inset-y-3 left-6 right-3 rounded-lg border border-white/45" aria-hidden="true" />
+                    <span className="absolute inset-y-4 left-7 right-4 rounded-md border border-white/20" aria-hidden="true" />
+                    <span className="relative ml-3 flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24">
+                      <Rosette className="absolute inset-0 w-full h-full text-white/55" strokeWidth={0.6} />
+                      <BookOpen className="relative w-8 h-8 drop-shadow" />
+                    </span>
+                    <p className="relative ml-3 mt-3 px-2 font-bold leading-snug drop-shadow-sm" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>{b.title}</p>
+                  </div>
+                  </div>
+                </div>
               </div>
               <div className="p-4">
                 <p className="text-sm text-gray-400 line-through">৳{b.full}</p>
