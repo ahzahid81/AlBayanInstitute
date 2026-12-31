@@ -14,6 +14,8 @@ const settingsSchema = new mongoose.Schema(
     email: { type: String, default: "" },
     website: { type: String, default: "albayaninstitute.com" },
     facebook: { type: String, default: "https://www.facebook.com/albayanarabi" },
+    // Website mode: false = in person now, fully online soon; true = fully online institute.
+    websiteOnline: { type: Boolean, default: false },
     expenseCategories: [String],
     incomeCategories: [String],
     examNames: [String],

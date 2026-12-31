@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Settings, Save, Plus, Trash2, Building2, Pencil } from "lucide-react";
+import { Settings, Save, Plus, Trash2, Building2, Pencil, Globe, ExternalLink } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { invalidate } from "../../services/resources";
-import { PageHeader, Card, Button, Field, Input, Select, Spinner, Tabs, useFetch, errMsg } from "../../components/ui";
+import { Modal, PageHeader, Card, Button, Field, Input, Select, Spinner, Tabs, useFetch, errMsg } from "../../components/ui";
 
 const PROFILE = [
   ["instituteName", "Institute name (English)"], ["instituteNameBn", "Institute name (Bangla)"], ["tagline", "Tagline"],
@@ -47,6 +47,36 @@ function ListEditor({ k, title, help, items, onChange, onToast }) {
   );
 }
 
+// One button that changes the wording of the whole public website.
+function WebsiteMode({ online, onChange, onToast }) {
+  const [asking, setAsking] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    setSaving(true);
+    try {
+      const r = await api.put("/settings", { websiteOnline: !online });
+      if ((r.data.websiteOnline === true) === online) throw new Error("The website mode was not saved. Please try again in a few minutes.");
+      onChange(r.data);
+      setAsking(false);
+      onToast({ message: online ? "The website now says in person, fully online soon" : "The website is now fully online", type: "success" });
+    } catch (e) { setAsking(false); onToast({ message: errMsg(e), type: "error" }); } finally { setSaving(false); }
+  };
+  return (
+    <Card className="mb-5" title={<span className="inline-flex items-center gap-2"><Globe className="w-4 h-4" /> Website mode</span>}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="font-bold text-gray-900 flex items-center gap-2"><span className={`w-2.5 h-2.5 rounded-full ${online ? "bg-emerald-500" : "bg-amber-400"}`} />{online ? "Fully online institute" : "In person now, fully online soon"}</p>
+          <p className="text-sm text-gray-500 mt-1">{online ? "Every visitor sees Al Bayan as a fully online institute." : "Every visitor sees that classes are in person now and will soon be online."} <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline whitespace-nowrap">View website <ExternalLink className="w-3.5 h-3.5" /></a></p>
+        </div>
+        <Button className="flex-shrink-0" variant={online ? "secondary" : "primary"} icon={Globe} onClick={() => setAsking(true)}>{online ? "Change back to in person" : "Make website online"}</Button>
+      </div>
+      <Modal open={asking} onClose={() => setAsking(false)} title={online ? "Change back to in person?" : "Make the whole website online?"} footer={<><Button variant="secondary" onClick={() => setAsking(false)}>Cancel</Button><Button loading={saving} onClick={save}>{online ? "Change back" : "Make online"}</Button></>}>
+        <p className="text-sm text-gray-600">{online ? "The public website will say that classes are in person now and will soon be fully online." : "The public website will say that Al Bayan is a fully online institute, and every course will show an Online tag."} Students, courses, batches and fees do not change. You can switch back at any time.</p>
+      </Modal>
+    </Card>
+  );
+}
+
 export default function SystemSettings() {
   const [tab, setTab] = useState("profile");
   const [toast, setToast] = useState(null);
@@ -66,6 +96,7 @@ export default function SystemSettings() {
     <div className="max-w-5xl mx-auto">
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
       <PageHeader icon={Settings} title="System Settings" subtitle="Institute profile (used on receipts, labels and the website) and the lists used across the system." />
+      <WebsiteMode online={data.websiteOnline === true} onChange={update} onToast={setToast} />
       <div className="mb-5"><Tabs value={tab} onChange={setTab} tabs={[{ value: "profile", label: "Institute profile" }, { value: "lists", label: "Accounts and categories" }]} /></div>
       {tab === "profile" ? (
         <Card title={<span className="inline-flex items-center gap-2"><Building2 className="w-4 h-4" /> Institute</span>}>

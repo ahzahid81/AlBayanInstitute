@@ -8,6 +8,7 @@ import CourseCard from "../../components/CourseCard";
 import BooksSection from "../../components/BooksSection";
 import DailyReminder from "../../components/DailyReminder";
 import { HowItWorks, PortalPreview } from "../../components/OnlineLearning";
+import { useSiteCopy } from "../../lib/siteMode";
 import Ornament from "../../components/Ornament";
 import { ArchCover, ArchOutline, ArchWindowDefs, Lantern, Rosette, StarBadge, StarDivider } from "../../components/Motifs";
 
@@ -39,6 +40,7 @@ import {
 export default function LandingPage() {
   const { counts: countsQuery, events, gallery, courses } = useLandingData();
   const courseList = courses.data || [];
+  const copy = useSiteCopy();
 
   // Links like "/#contact" from other pages: scroll to the section once it renders
   useEffect(() => {
@@ -59,9 +61,9 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white">
       <SEO
-        title="Al Bayan Institute — Online Institute for Arabic and Islamic Shariah"
-        description="Al Bayan Institute is an online institute for the Arabic language and Islamic Shariah: courses for children and adults, online admission, lesson videos and a student portal. Based in Sylhet, Bangladesh."
-        keywords="Al Bayan Institute, online Arabic course, online Islamic institute, learn Arabic online Bangladesh, Arabic course Sylhet, Islamic Shariah course, Arabic language course Bangladesh, Qayedatul Bayan, Tajweedul Bayan"
+        title={copy.seoTitle}
+        description={copy.seoDescription}
+        keywords="Al Bayan Institute, Arabic course Sylhet, Islamic Shariah course, Arabic language course Bangladesh, Qayedatul Bayan, Tajweedul Bayan"
         image="/AlBayanLogo.png"
         imageAlt="Al Bayan Institute logo"
       />
@@ -73,7 +75,7 @@ export default function LandingPage() {
             <img src={logo} alt="Al Bayan Institute" className="w-9 h-9 max-[359px]:w-8 sm:w-10 sm:h-10 object-contain flex-shrink-0 drop-shadow-sm" />
             <div className="min-w-0">
               <h1 className="text-[15px] sm:text-xl font-bold tracking-tight text-gray-900 leading-tight max-[359px]:text-[13px] sm:truncate">Al Bayan Institute</h1>
-              <p className="hidden sm:block text-[11px] font-semibold text-indigo-600 leading-tight">Online Institute</p>
+              <p className="hidden sm:block text-[11px] font-semibold text-indigo-600 leading-tight">{copy.label}</p>
             </div>
           </Link>
           <nav className="hidden xl:flex items-center gap-1">
@@ -132,13 +134,13 @@ export default function LandingPage() {
               <span className="absolute inset-0 rounded-full bg-indigo-400 animate-ping opacity-60" />
               <span className="relative w-1.5 h-1.5 rounded-full bg-indigo-500" />
             </span>
-            Online Institute
+            {copy.label}
             <Ornament className="w-3.5 h-3.5 text-amber-500" />
           </p>
           <h2 className="mt-6 text-4xl sm:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.08]">
-            Learn <span className="relative whitespace-nowrap text-indigo-600">Arabic Language<svg aria-hidden="true" viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute left-0 -bottom-1.5 w-full h-2.5 text-amber-300/90"><path d="M2 9c60-6 160-8 296-3" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> and Islamic Shariah online
+            Learn <span className="relative whitespace-nowrap text-indigo-600">Arabic Language<svg aria-hidden="true" viewBox="0 0 300 12" preserveAspectRatio="none" className="absolute left-0 -bottom-1.5 w-full h-2.5 text-amber-300/90"><path d="M2 9c60-6 160-8 296-3" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> {copy.heroEnd}
           </h2>
-          <p className="mt-5 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">Study in small batches from wherever you are. Apply online, follow your lessons in your own student portal, and keep every result in one place.</p>
+          <p className="mt-5 text-base sm:text-lg text-gray-500 max-w-2xl mx-auto leading-relaxed">{copy.heroText}</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link to="/courses" className="btn-shine group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/30 transition active:scale-[0.98]">Courses and admission <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></Link>
             <Link to="/order" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white ring-1 ring-gray-200 shadow-sm text-gray-800 font-semibold hover:ring-indigo-200 hover:text-indigo-700 hover:bg-indigo-50/50 transition active:scale-[0.98]"><BookOpen className="w-4 h-4" /> Order books</Link>
@@ -155,9 +157,7 @@ export default function LandingPage() {
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Arabic and Shariah, taught with care</h2>
             <StarDivider align="left" className="mt-4" />
             <p className="text-gray-600 mt-6 leading-relaxed">
-              Al Bayan Institute is an online-based institute that teaches the Arabic language and Islamic Shariah through structured courses. Each
-              course runs in batches with a fixed schedule, so children and adults can learn step by step from
-              home with a teacher who follows their progress.
+              {copy.about}
             </p>
             <div className="grid grid-cols-2 gap-4 mt-8">
               {[
@@ -196,10 +196,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How online learning works */}
+      {/* How it works: in person now, online soon */}
       <section id="online" className="py-20 px-6 bg-gray-50 scroll-mt-20">
         <div className="max-w-7xl mx-auto">
-          <SectionHeading eyebrow="Online learning" title="From application to results, all online" text="Four steps take you from choosing a course to following your progress." />
+          <SectionHeading eyebrow={copy.howEyebrow} title={copy.howTitle} text={copy.howText} />
           <HowItWorks />
         </div>
       </section>
@@ -388,7 +388,7 @@ export default function LandingPage() {
       {/* Features */}
       <section id="experience" className="py-20 px-6 bg-gray-50 scroll-mt-20">
         <div className="max-w-7xl mx-auto">
-          <SectionHeading eyebrow="Your online campus" title="Your learning, always in view" text="Every student gets a personal online portal for lessons, homework, attendance, results and fees." />
+          <SectionHeading eyebrow={copy.portalEyebrow} title="Your learning, always in view" text="Every student gets a personal online portal for lessons, homework, attendance, results and fees." />
 
           <Reveal className="stagger grid md:grid-cols-3 gap-8">
             {[
@@ -419,12 +419,12 @@ export default function LandingPage() {
       <section id="contact" className="relative py-20 px-6 scroll-mt-20 overflow-hidden">
         <div className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 w-[48rem] h-80 rounded-full bg-indigo-100/50 blur-3xl" />
         <div className="relative max-w-7xl mx-auto">
-          <SectionHeading eyebrow="Contact" title="Get in Touch" text="We would love to hear from you — for admission or any question, wherever you live." />
+          <SectionHeading eyebrow="Contact" title="Get in Touch" text={copy.contactText} />
           <Reveal className="stagger grid md:grid-cols-3 gap-8">
             {[
               { icon: Phone, label: "Phone", value: "+880 1733-235384", href: "tel:+8801733235384", color: "text-emerald-600 bg-emerald-50" },
               { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", href: "mailto:sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
-              { icon: MapPin, label: "Office", value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
+              { icon: MapPin, label: copy.addressLabel, value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
             ].map(({ icon: Icon, label, value, href, color }) => (
               <div key={label} className="card-glow group relative flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 ${color}`}>
@@ -452,15 +452,15 @@ export default function LandingPage() {
               <img src={logo} alt="Al Bayan Institute" className="w-10 h-10 object-contain" />
               <div>
                 <p className="text-base font-bold text-white leading-tight">Al Bayan Institute</p>
-                <p className="text-xs text-indigo-400 mt-0.5">Online Institute</p>
+                <p className="text-xs text-indigo-400 mt-0.5">{copy.footerTag}</p>
               </div>
             </div>
             <p className="mt-5 text-sm leading-relaxed">
-              Learn the Arabic language and Islamic Shariah online in structured courses, for children and adults.
+              {copy.footerText}
             </p>
             <div className="mt-6 flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold">
-                <Globe className="w-3.5 h-3.5" /> Learn from anywhere
+                <Globe className="w-3.5 h-3.5" /> {copy.footerBadge}
               </span>
             </div>
           </div>
@@ -471,7 +471,7 @@ export default function LandingPage() {
             <ul className="mt-5 space-y-3 text-sm">
               {[
                 { name: "About Us", href: "#about" },
-                { name: "Online Learning", href: "#online" },
+                { name: "How It Works", href: "#online" },
                 { name: "Courses", href: "/courses" },
                 { name: "Order Books", href: "/order" },
                 { name: "Track Order", href: "/track-order" },
@@ -525,7 +525,7 @@ export default function LandingPage() {
           <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
             <p className="text-xs text-gray-500">
-              "Learn Arabic and Islamic Shariah online"
+              "{copy.footerQuote}"
             </p>
           </div>
         </div>

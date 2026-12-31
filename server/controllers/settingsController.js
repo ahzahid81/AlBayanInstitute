@@ -34,12 +34,17 @@ exports.updateSettings = async (req, res) => {
       "academicSessions",
       "currentSession",
       "paymentMethodAccounts",
+      "websiteOnline",
     ];
     const update = {};
     for (const key of allowed) {
       if (req.body[key] !== undefined) {
         update[key] = req.body[key];
       }
+    }
+
+    if (update.websiteOnline !== undefined && typeof update.websiteOnline !== "boolean") {
+      return res.status(400).json({ message: "Website mode must be on or off" });
     }
 
     const settings = await Settings.getSettings();

@@ -7,6 +7,7 @@ import { ArrowLeft, GraduationCap, Sparkles, Phone, ChevronRight } from "lucide-
 import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
 import { Lantern } from "../../components/Motifs";
+import { useSiteCopy } from "../../lib/siteMode";
 import CourseCard from "../../components/CourseCard";
 import { SITE_URL } from "../../seo/config";
 
@@ -15,6 +16,7 @@ export default function CoursesPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [params, setParams] = useSearchParams();
+  const copy = useSiteCopy();
   const [applying, setApplying] = useState(null);
 
   useEffect(() => {
@@ -53,9 +55,9 @@ export default function CoursesPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <SEO
-        title="Online Courses"
-        description="Arabic language and Islamic Shariah courses at Al Bayan Institute, an online institute: open batches, schedules, fees and online admission."
-        keywords="Al Bayan Institute courses, online Arabic course, online Islamic course, Arabic course Sylhet, Islamic course Sylhet"
+        title={copy.coursesTitle}
+        description={copy.coursesDescription}
+        keywords="Al Bayan Institute courses, Arabic course Sylhet, Islamic course Sylhet"
         url={`${SITE_URL}/courses`}
         jsonLd={jsonLd}
       />
@@ -93,7 +95,7 @@ export default function CoursesPage() {
 
           <div className="text-center mt-10">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 ring-1 ring-amber-300/30 text-amber-300 text-xs font-bold uppercase tracking-[0.2em]">
-              <Sparkles className="w-3.5 h-3.5" /> Online Institute
+              <Sparkles className="w-3.5 h-3.5" /> {copy.coursesBadge}
             </span>
             <h1 className="mt-5 text-4xl sm:text-6xl font-extrabold text-white leading-tight">
               Our{" "}
@@ -102,7 +104,7 @@ export default function CoursesPage() {
               </span>
             </h1>
             <p className="text-indigo-100/70 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-              See open batches, class times and fees, then apply online from anywhere. We will call you to confirm your seat.
+              {copy.coursesText}
             </p>
 
             {typesInUse.length > 1 && (
