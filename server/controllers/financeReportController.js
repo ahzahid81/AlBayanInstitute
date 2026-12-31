@@ -6,12 +6,12 @@ const Enrollment = require("../models/Enrollment");
 const Course = require("../models/Course");
 const { computeDues, isFallenDue } = require("../services/feeEngine");
 const { wrap } = require("../utils/http");
+const { dayStart, dayEnd } = require("../utils/dayRange");
 
 const range = (q) => {
   const now = new Date();
-  const from = q.from ? new Date(q.from) : new Date(now.getFullYear(), 0, 1);
-  const to = q.to ? new Date(q.to) : now;
-  to.setHours(23, 59, 59, 999);
+  const from = q.from ? dayStart(q.from) : new Date(now.getFullYear(), 0, 1);
+  const to = dayEnd(q.to || now);
   return { from, to };
 };
 const monthOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;

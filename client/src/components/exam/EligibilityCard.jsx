@@ -1,3 +1,4 @@
+import { fileUrl } from "../ui";
 import {
   CheckCircle,
   XCircle,
@@ -49,7 +50,7 @@ const EligibilityCard = ({
 
           {student.photo ? (
             <img
-              src={student.photo}
+              src={fileUrl(student.photo)}
               alt={student.name}
               className="w-24 h-24 rounded-full object-cover border-4 border-white"
             />

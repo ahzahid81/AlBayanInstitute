@@ -6,6 +6,7 @@ const BookCatalog = require("../models/BookCatalog");
 const { price, BULK } = require("../config/orderCatalog");
 const { fail, wrap, pick, escapeRegex } = require("../utils/http");
 const { isMobileMoney, cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
+const { dayStart, dayEnd } = require("../utils/dayRange");
 
 const makeOrderNo = () => {
   const d = new Date();
@@ -86,8 +87,8 @@ const listFilter = (q) => {
   if (q.paymentStatus) filter.paymentStatus = q.paymentStatus;
   if (q.from || q.to) {
     filter.createdAt = {};
-    if (q.from) filter.createdAt.$gte = new Date(q.from);
-    if (q.to) { const t = new Date(q.to); t.setHours(23, 59, 59, 999); filter.createdAt.$lte = t; }
+    if (q.from) filter.createdAt.$gte = dayStart(q.from);
+    if (q.to) filter.createdAt.$lte = dayEnd(q.to);
   }
   if (q.search) {
     const rx = new RegExp(escapeRegex(q.search), "i");

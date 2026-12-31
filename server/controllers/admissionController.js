@@ -134,6 +134,7 @@ const admitApplication = wrap(async (req, res) => {
   }
   app.status = "Admitted";
   app.student = student._id;
+  if (enrollment) app.batch = batch;
   app.handledBy = req.user?._id;
   await app.save();
   res.json({ success: true, message: "Student admitted.", student, enrollment, password, warning });

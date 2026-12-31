@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Package, Search, Download, Printer, Tag, FileText, Truck, ClipboardList, Plus } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { PageHeader, Card, Button, Input, Select, Spinner, ErrorBox, Empty, Tabs, Badge, StatusBadge, StatCard, Modal, Field, useFetch, money, fmtDateTime, errMsg } from "../../components/ui";
+import { PageHeader, Card, Button, Input, Select, Spinner, ErrorBox, Empty, Tabs, Badge, StatusBadge, StatCard, Modal, Field, useFetch, money, fmtDateTime, errMsg, todayStr } from "../../components/ui";
 import { ORDER_STATUSES, COURIERS, codOf, PAY_COLOR } from "./orderUtils";
 
 export default function Orders() {
@@ -34,7 +34,7 @@ export default function Orders() {
       const r = await api.get(`/orders/export?${q}`, { responseType: "blob" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(r.data);
-      a.download = `orders-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.download = `orders-${todayStr()}.xlsx`;
       a.click();
     } catch (e) { setToast({ message: errMsg(e), type: "error" }); }
   };

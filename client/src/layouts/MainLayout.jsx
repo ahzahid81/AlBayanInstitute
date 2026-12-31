@@ -155,7 +155,7 @@ const MainLayout = () => {
   }, []);
 
   const toggleGroup = (label) => {
-    setExpandedGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+    setExpandedGroups((prev) => ({ ...prev, [label]: prev[label] === false }));
   };
 
   const getBreadcrumbs = () => {
@@ -164,12 +164,12 @@ const MainLayout = () => {
   };
 
   const pageTitle = () => {
-    for (const group of filteredGroups) {
-      for (const item of group.items) {
-        if (location.pathname === item.path) return item.name;
-      }
-    }
-    return "Dashboard";
+    // Sub-pages (a student's profile, an exam's marks) use their menu page's name.
+    const match = filteredGroups
+      .flatMap((group) => group.items)
+      .filter((item) => location.pathname === item.path || location.pathname.startsWith(`${item.path}/`))
+      .sort((a, b) => b.path.length - a.path.length)[0];
+    return match?.name || "Dashboard";
   };
 
   const sidebarContent = (
@@ -196,7 +196,7 @@ const MainLayout = () => {
               {group.label}
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  expandedGroups[group.label] ? "rotate-180" : ""
+                  expandedGroups[group.label] === false ? "" : "rotate-180"
                 }`}
               />
             </button>
@@ -261,6 +261,7 @@ const MainLayout = () => {
             onClick={handleLogout}
             className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
             title="Logout"
+            aria-label="Logout"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -281,26 +282,27 @@ const MainLayout = () => {
         {/* Topbar */}
         <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-200/70 shadow-[0_1px_0_0_rgb(255_255_255/0.6),0_8px_24px_-18px_rgb(28_26_24/0.25)]">
           <div className="flex items-center justify-between px-4 md:px-6 py-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <button
+                aria-label="Open menu"
                 className="md:hidden p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition-colors"
                 onClick={() => setSidebarOpen(true)}
               >
                 <Menu className="w-5 h-5" />
               </button>
-              <div>
-                <div className="flex items-center gap-2 text-xs text-gray-400">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-xs text-gray-400 min-w-0">
                   <span className="text-gray-400">Pages</span>
                   {getBreadcrumbs().map((crumb, i) => (
-                    <span key={crumb} className="flex items-center gap-2">
+                    <span key={crumb} className={`flex items-center gap-2 ${/^[0-9a-f]{24}$/.test(crumb) ? "min-w-0" : "whitespace-nowrap"}`}>
                       <span>/</span>
-                      <span className={i === getBreadcrumbs().length - 1 ? "text-gray-700 font-medium" : ""}>
+                      <span className={i === getBreadcrumbs().length - 1 ? "text-gray-700 font-medium truncate" : "truncate"}>
                         {crumb.charAt(0).toUpperCase() + crumb.slice(1).replace(/-/g, " ")}
                       </span>
                     </span>
                   ))}
                 </div>
-                <h1 className="text-lg font-bold tracking-tight text-gray-900 -mt-0.5">{pageTitle()}</h1>
+                <h1 className="text-lg font-bold tracking-tight text-gray-900 -mt-0.5 truncate">{pageTitle()}</h1>
               </div>
             </div>
 
@@ -311,6 +313,7 @@ const MainLayout = () => {
               </div>
               <button
                 className={`${isOffice ? "" : "hidden "}sm:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-100 transition-colors`}
+                aria-label="Find a student"
                 onClick={() => setSearchOpen(!searchOpen)}
               >
                 <Search className="w-5 h-5" />
@@ -350,6 +353,7 @@ const MainLayout = () => {
           <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm animate-fade-in" onClick={() => setSidebarOpen(false)} />
           <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-2xl flex flex-col animate-drawer-in">
             <button
+              aria-label="Close menu"
               onClick={() => setSidebarOpen(false)}
               className="absolute top-4 right-3 z-10 p-2 rounded-xl text-gray-400 hover:bg-gray-100 transition-colors"
             >

@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- shared UI kit: components plus small helpers */
 // Shared building blocks for the admin panel, so every screen looks the same.
-import { useCallback, useEffect, useState } from "react";
-import { bdToday } from "../utils/bdTime";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { bdDateInput, bdToday } from "../utils/bdTime";
 import { Loader2, X, Inbox } from "lucide-react";
 import api from "../services/api";
 
@@ -12,7 +12,7 @@ export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("en-GB", { day
 export const fmtDateTime = (d) => (d ? new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
 // Today in Bangladesh (the server works in Asia/Dhaka), whatever the device clock zone.
 export const todayStr = () => bdToday();
-export const toInputDate = (d) => (d ? String(d).slice(0, 10) : "");
+export const toInputDate = (d) => (d ? bdDateInput(d) : "");
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const errMsg = (e, fallback = "Something went wrong") => e?.response?.data?.message || e?.message || fallback;
 export const currentUser = () => { try { return JSON.parse(localStorage.getItem("teacher")) || {}; } catch { return {}; } };
@@ -21,14 +21,16 @@ export const batchLabel = (b) => (b ? `${b.name}${b.code ? ` (${b.code})` : ""}`
 // Fetch a URL and keep it fresh: const { data, loading, error, reload } = useFetch("/batches")
 export function useFetch(url, { initial = null, deps = [] } = {}) {
   const [state, setState] = useState({ data: initial, loading: !!url, error: null });
+  const latest = useRef(0);
   const load = useCallback(async () => {
+    const id = ++latest.current; // a slower, older answer must not replace a newer one
     if (!url) { setState({ data: initial, loading: false, error: null }); return; }
     setState((s) => ({ ...s, loading: true, error: null }));
     try {
       const res = await api.get(url);
-      setState({ data: res.data, loading: false, error: null });
+      if (id === latest.current) setState({ data: res.data, loading: false, error: null });
     } catch (e) {
-      setState((s) => ({ ...s, loading: false, error: errMsg(e) }));
+      if (id === latest.current) setState((s) => ({ ...s, loading: false, error: errMsg(e) }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, ...deps]);

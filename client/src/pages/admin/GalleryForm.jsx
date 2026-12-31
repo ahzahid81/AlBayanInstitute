@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
+import { fileUrl } from "../../components/ui";
 import Toast from "../../components/Toast";
 import { ArrowLeft, ImagePlus, Loader2, Save, X } from "lucide-react";
 
@@ -60,7 +61,7 @@ export default function GalleryForm() {
     }
   };
 
-  const preview = photoFile ? URL.createObjectURL(photoFile) : existingPhoto;
+  const preview = photoFile ? URL.createObjectURL(photoFile) : fileUrl(existingPhoto);
 
   return (
     <div className="max-w-2xl mx-auto">

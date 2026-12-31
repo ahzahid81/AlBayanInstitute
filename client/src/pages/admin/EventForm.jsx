@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api";
+import { fileUrl } from "../../components/ui";
 import Toast from "../../components/Toast";
 import {
   ImagePlus,
@@ -144,7 +145,7 @@ export default function EventForm() {
             {existingThumbnail || thumbnailFile ? (
               <div className="relative">
                 <img
-                  src={thumbnailFile ? URL.createObjectURL(thumbnailFile) : existingThumbnail}
+                  src={thumbnailFile ? URL.createObjectURL(thumbnailFile) : fileUrl(existingThumbnail)}
                   alt="Thumbnail preview"
                   className="w-full max-h-64 object-cover rounded-xl border border-gray-200"
                 />
@@ -208,7 +209,7 @@ export default function EventForm() {
                 ))}
                 {existingPhotos.map((photo) => (
                   <div key={photo} className="relative aspect-square">
-                    <img src={photo} alt="" className="w-full h-full object-cover rounded-xl border border-gray-200" />
+                    <img src={fileUrl(photo)} alt="" className="w-full h-full object-cover rounded-xl border border-gray-200" />
                     <button
                       type="button"
                       onClick={() => setExistingPhotos((prev) => prev.filter((p) => p !== photo))}

@@ -57,7 +57,7 @@ const TARGETS = [
 ];
 
 const connect = async () => {
-  const uri = process.env.MONGO_URI || "";
+  let uri = process.env.MONGO_URI || "";
   if (!uri) {
     throw new Error("MONGO_URI is not set. Load server/.env first.");
   }

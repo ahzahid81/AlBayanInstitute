@@ -15,6 +15,7 @@ const { computeDues, monthKey, onceKey, MONTHS } = require("../services/feeEngin
 const { runInTxn } = require("../utils/txn");
 const { fail, wrap, escapeRegex } = require("../utils/http");
 const { isMobileMoney, cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
+const { dayStart, dayEnd } = require("../utils/dayRange");
 
 // Receipt number: ABI-2026-000001
 const generateReceiptNo = async () => {
@@ -209,8 +210,8 @@ const getAllPayments = wrap(async (req, res) => {
   if (paymentMethod) filter.paymentMethod = paymentMethod;
   if (from || to) {
     filter.receiveDate = {};
-    if (from) filter.receiveDate.$gte = new Date(from);
-    if (to) { const t = new Date(to); t.setHours(23, 59, 59, 999); filter.receiveDate.$lte = t; }
+    if (from) filter.receiveDate.$gte = dayStart(from);
+    if (to) filter.receiveDate.$lte = dayEnd(to);
   }
   if (course || batch) {
     const iFilter = {};

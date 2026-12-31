@@ -15,7 +15,7 @@ const fileFilter = (req, file, cb) => {
 
   } else {
 
-    cb(new Error("Only Excel files are allowed."), false);
+    cb(Object.assign(new Error("Only Excel files are allowed."), { status: 400 }), false);
 
   }
 

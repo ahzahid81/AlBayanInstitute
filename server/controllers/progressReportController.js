@@ -7,12 +7,13 @@ const Report = require("../models/Report");
 const { myQuizPoints } = require("./quizController");
 const { normalizeAbsent } = require("./examResultController");
 const { wrap, fail } = require("../utils/http");
+const { ymd: localYmd } = require("../utils/dayRange");
 
 // One page per student: attendance, lesson quiz points, homework and exam marks.
 // Students see their own (/api/progress-report/me); the office sees anyone's.
 
 const pct = (part, total) => (total ? Number(((part / total) * 100).toFixed(1)) : 0);
-const ymd = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+const ymd = (d) => (d ? localYmd(d) : "");
 
 // Reuse the quiz points the Quiz tab shows, so both always agree.
 const quizPointsOf = (studentId) =>

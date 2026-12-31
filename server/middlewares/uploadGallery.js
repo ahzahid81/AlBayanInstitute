@@ -15,9 +15,7 @@ const fileFilter = (req, file, cb) => {
     cb(null, true);
   } else {
     cb(
-      new Error(
-        "Only JPG, JPEG, PNG and WEBP images are allowed"
-      )
+      Object.assign(new Error("Only JPG, JPEG, PNG and WEBP images are allowed"), { status: 400 })
     );
   }
 };

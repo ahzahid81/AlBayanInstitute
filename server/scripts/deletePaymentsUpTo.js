@@ -72,7 +72,7 @@ Delete payments from the first receipt up to a cut-off.
 };
 
 const connect = async () => {
-  const uri = process.env.MONGO_URI || "";
+  let uri = process.env.MONGO_URI || "";
   if (!uri) throw new Error("MONGO_URI is not set. Load server/.env first.");
   if (!/retryWrites=/.test(uri)) {
     uri += (uri.includes("?") ? "&" : "?") + "retryWrites=false";

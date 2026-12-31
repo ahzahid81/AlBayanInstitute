@@ -91,6 +91,7 @@ const createSubject = wrap(async (req, res) => {
 
 const updateSubject = wrap(async (req, res) => {
   const data = pick(req.body, SUB_FIELDS);
+  if (Number(data.passMarks) > Number(data.fullMarks)) return fail(res, 400, "Pass marks cannot be more than full marks.");
   const subject = await ExamSubject.findOneAndUpdate({ _id: req.params.subjectId, exam: req.params.examId }, data, { returnDocument: "after", runValidators: true });
   if (!subject) return fail(res, 404, "Subject not found.");
   res.json({ success: true, subject });
@@ -104,6 +105,8 @@ const deleteSubject = wrap(async (req, res) => {
 // Replace the whole subject list of an exam at once.
 const bulkSetSubjects = wrap(async (req, res) => {
   const list = (req.body.subjects || []).filter((s) => s && String(s.subjectName || "").trim());
+  const wrong = list.find((s) => (Number(s.passMarks) || 0) > (Number(s.fullMarks) || 100));
+  if (wrong) return fail(res, 400, `${String(wrong.subjectName).trim()}: pass marks cannot be more than full marks.`);
   await ExamSubject.deleteMany({ exam: req.params.examId, _id: { $nin: list.filter((s) => s._id).map((s) => s._id) } });
   for (const [i, s] of list.entries()) {
     const data = { subjectName: String(s.subjectName).trim(), subjectCode: s.subjectCode || "", fullMarks: Number(s.fullMarks) || 100, passMarks: Number(s.passMarks) || 0, order: i };

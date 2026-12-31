@@ -10,7 +10,7 @@ const Settings = require("../models/Settings");
 // Settings. There is NO hardcoded account list — income, expenses, fund
 // transfers, opening/closing balances all use the declared payment methods.
 
-const csvDate = (d) => new Date(d).toISOString().slice(0, 10);
+const { dayStart, dayEnd, ymd: csvDate } = require("../utils/dayRange");
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -270,8 +270,8 @@ async function buildExportData(fromRaw, toRaw) {
   const currentPeriod = await getCurrentPeriod();
   const now = new Date();
 
-  const from = fromRaw ? new Date(fromRaw) : null;
-  const to = toRaw ? new Date(toRaw) : now;
+  const from = fromRaw ? dayStart(fromRaw) : null;
+  const to = toRaw ? dayEnd(toRaw) : now;
 
   // The audit period that was active on the requested "from" date.
   const activePeriod = from

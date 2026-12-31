@@ -81,7 +81,7 @@ const updateEntry = wrap(async (req, res) => {
   const entry = report.entries.id(req.params.entryId);
   if (!entry) return fail(res, 404, "Entry not found.");
   if (req.user.role === "teacher" && entry.teacherId?.toString() !== req.user._id.toString()) return fail(res, 403, "You can only edit your own entries.");
-  ["subject", "classWork", "homeWork", "takenBy"].forEach((k) => { if (req.body[k] !== undefined) entry[k] = req.body[k]; });
+  ["subject", "classWork", "homeWork", "takenBy"].forEach((k) => { if (req.body[k] !== undefined) entry[k] = k === "takenBy" ? req.body[k] || null : req.body[k]; });
   await report.save();
   res.json({ success: true, report });
 });
