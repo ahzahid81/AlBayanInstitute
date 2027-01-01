@@ -7,6 +7,7 @@ import PageError from "./components/PageError";
 import ProtectedRoute from "./components/ProtectedRoute";
 import StaffOrStudentRoute from "./components/StaffOrStudentRoute";
 import AuthRedirect from "./components/AuthRedirect";
+import WhatsAppButton from "./components/WhatsAppButton";
 import LandingPage from "./pages/public/LandingPage";
 
 // Only the home page is in the first download. Every other page is fetched when
@@ -202,6 +203,7 @@ function App() {
 
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
+      <WhatsAppButton />
       </Suspense>
       </PageError>
     </BrowserRouter>

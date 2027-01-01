@@ -522,7 +522,7 @@ export default function LandingPage() {
         </div>
 
         <div className="relative border-t border-white/5">
-          <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="max-w-7xl mx-auto px-6 pt-6 pb-24 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs">&copy; {bdYear()} Al Bayan Institute. All rights reserved.</p>
             <p className="text-xs text-gray-500">
               "{copy.footerQuote}"
