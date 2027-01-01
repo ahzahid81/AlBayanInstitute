@@ -12,6 +12,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@vercel/functions": "^4.0.10",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.1",
     "cors": "^2.8.6",
@@ -23,6 +24,7 @@
     "mongodb": "^7.2.0",
     "mongoose": "^9.6.1",
     "multer": "^2.2.0",
+    "nodemailer": "^11.4.1",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

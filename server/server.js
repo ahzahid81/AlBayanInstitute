@@ -41,6 +41,7 @@ const quizRoutes = require("./routes/quizRoutes");
 const progressReportRoutes = require("./routes/progressReportRoutes");
 const onlinePaymentRoutes = require("./routes/onlinePaymentRoutes");
 const batchCertificateRoutes = require("./routes/batchCertificateRoutes");
+const alertRoutes = require("./routes/alertRoutes");
 
 
 dotenv.config();
@@ -139,6 +140,8 @@ app.use("/api/progress-report", progressReportRoutes);
 app.use("/api/online-payments", onlinePaymentRoutes);
 
 app.use("/api/certificates", batchCertificateRoutes);
+
+app.use("/api/alerts", alertRoutes);
 
 app.get("/", (req, res) => {
   res.send("API Running");

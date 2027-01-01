@@ -7,6 +7,7 @@ const { price, BULK } = require("../config/orderCatalog");
 const { fail, wrap, pick, escapeRegex } = require("../utils/http");
 const { isMobileMoney, cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
 const { dayStart, dayEnd } = require("../utils/dayRange");
+const { alertOrder } = require("../services/emailAlerts");
 
 const makeOrderNo = () => {
   const d = new Date();
@@ -75,6 +76,7 @@ const createOrder = wrap(async (req, res) => {
     source: txt(b.source, 80) || "website",
     history: [{ status: "New", note: `Order placed on the website${seen}` }],
   });
+  alertOrder(order);
   res.status(201).json({ success: true, orderNo: order.orderNo, total: order.total });
 });
 

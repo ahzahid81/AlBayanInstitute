@@ -9,6 +9,7 @@ const AdmissionApplication = require("../models/AdmissionApplication");
 const { generatePassword, MIN_STAFF_PASSWORD, MIN_STUDENT_PASSWORD } = require("../utils/password");
 const { escapeRegex } = require("../utils/http");
 const { removeStoredImage } = require("../utils/imageStore");
+const { alertSignup, alertEnrollment } = require("../services/emailAlerts");
 
 const ROLES = ["admin", "teacher", "account-manager"];
 const sign = (payload) => jwt.sign(payload, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "7d" });
@@ -171,6 +172,7 @@ const registerStudent = async (req, res) => {
       ].filter(Boolean).join("\n"),
     });
 
+    alertSignup(student, course, courseStatus);
     // No sign-in yet: an admin approves the account first.
     return res.status(201).json({
       message: "Account request sent",
@@ -213,7 +215,7 @@ const requestCourse = async (req, res) => {
       || (await AdmissionApplication.exists({ existingStudent: student._id, course: course._id, status: { $in: ["New", "Approved", "Contacted"] } }));
     if (waiting) return res.json({ state: "waiting" });
 
-    await AdmissionApplication.create({
+    const application = await AdmissionApplication.create({
       name: student.name,
       mobile: student.mobile,
       email: student.email,
@@ -223,6 +225,7 @@ const requestCourse = async (req, res) => {
       existingStudent: student._id,
       message: `From the course sign-up link. ${courseStatus === "Studying" ? "Says they study this course now." : "Wants to study this course."}`,
     });
+    alertEnrollment(application);
     return res.status(201).json({ state: "sent" });
   } catch (error) {
     console.error(error);

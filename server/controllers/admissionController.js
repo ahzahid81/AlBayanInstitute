@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 const { generatePassword } = require("../utils/password");
 const { generateStudentId, enrollStudent } = require("./studentController");
 const { fail, wrap, pick } = require("../utils/http");
+const { alertEnrollment } = require("../services/emailAlerts");
 const { verify, bearer, loadStudent } = require("../middlewares/authMiddleware");
 
 // A signed-in student sending the form (optional; visitors need no sign-in).
@@ -50,7 +51,7 @@ const submitApplication = wrap(async (req, res) => {
     $and: [{ $or: [{ status: { $in: ["New", "Approved", "Contacted"] } }, { createdAt: { $gte: new Date(Date.now() - 864e5) } }] }],
   });
   if (dup) return res.status(200).json({ success: true, message: "We already have your request. We will call you soon." });
-  await AdmissionApplication.create(data);
+  alertEnrollment(await AdmissionApplication.create(data));
   res.status(201).json({ success: true, message: "Request received. We will call you soon." });
 });
 
