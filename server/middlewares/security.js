@@ -60,6 +60,8 @@ const certificateLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: "Too many lookups. Please wait a few minutes." },
 });
+// Questions to the website assistant that go to Gemini, which costs money.
+const assistantLimiter = limiter(60, 30, "Too many questions. Please wait a while.");
 // Everything else under /api, generous enough for normal office use.
 const apiLimiter = limiter(15, 1500, "Too many requests. Please slow down.");
 
@@ -93,4 +95,4 @@ const errorHandler = (err, req, res, next) => {
   res.status(err?.status || 500).json({ message: err?.status && err.status < 500 ? err.message : "Something went wrong on the server." });
 };
 
-module.exports = { sanitize, headers, corsOptions, loginLimiter, passwordLimiter, publicFormLimiter, trackLimiter, certificateLimiter, apiLimiter, errorHandler };
+module.exports = { sanitize, headers, corsOptions, loginLimiter, passwordLimiter, publicFormLimiter, trackLimiter, certificateLimiter, assistantLimiter, apiLimiter, errorHandler };

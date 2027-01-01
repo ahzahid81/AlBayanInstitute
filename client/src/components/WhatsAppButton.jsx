@@ -1,16 +1,13 @@
 import { useLocation } from "react-router-dom";
+import { VISITOR_PAGES } from "../lib/visitorPages";
 
 const WHATSAPP = "8801733235384";
 const MESSAGE = "Assalamu alaikum. I would like to know more about Al Bayan Institute.";
 const LINK = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(MESSAGE)}`;
 
-// Only the pages visitors browse. The order page has its own WhatsApp button and
-// a bottom bar, and the portal and staff panel do not need one.
-const PAGES = /^\/(courses|gallery|events(\/[^/]+)?)?\/?$/;
-
 export default function WhatsAppButton() {
   const { pathname } = useLocation();
-  if (!PAGES.test(pathname)) return null;
+  if (!VISITOR_PAGES.test(pathname)) return null;
 
   return (
     <a

@@ -67,6 +67,7 @@ app.use(["/api/auth/login", "/api/auth/student-login", "/api/auth/student-add-co
 app.use(["/api/public/apply", "/api/public/orders", "/api/auth/student-register"], (req, res, next) => (req.method === "POST" ? security.publicFormLimiter(req, res, next) : next()));
 app.use("/api/public/orders/track", security.trackLimiter);
 app.use("/api/public/certificates", security.certificateLimiter);
+app.use("/api/public/assistant", (req, res, next) => (req.method === "POST" ? security.assistantLimiter(req, res, next) : next()));
 
 const uploadsDir = process.env.VERCEL
   ? path.join(os.tmpdir(), "al-bayan-uploads")
