@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Camera, UserPlus, Clock, Copy, LogIn, Eye, EyeOff } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, BookOpen, Camera, Link2, UserPlus, Clock, Copy, LogIn, Eye, EyeOff } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { Card, Field, Input, Select, Textarea, Button, errMsg } from "../../components/ui";
+import { Card, Field, Input, Select, Textarea, Button, Spinner, ErrorBox, errMsg, fileUrl } from "../../components/ui";
 import { bdYear } from "../../utils/bdTime";
 import Bi from "../../components/Bi";
 const logo = "/AlBayanLogo.png";
@@ -13,15 +13,113 @@ const EMPTY = {
   name: "", nameBn: "", mobile: "", email: "", gender: "", dateOfBirth: "", bloodGroup: "",
   occupation: "", education: "", fatherName: "", motherName: "", guardianName: "", guardianRelation: "", guardianMobile: "",
   emergencyContact: "", presentAddress: "", permanentAddress: "", remarks: "",
-  course: "", courseStatus: "", password: "", confirm: "",
+  courseStatus: "", password: "", confirm: "",
 };
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+function CoursePicture({ course, className }) {
+  return course.thumbnail
+    ? <img src={fileUrl(course.thumbnail)} alt="" className={`${className} object-cover`} />
+    : <div className={`${className} bg-indigo-50 text-indigo-600 flex items-center justify-center`}><BookOpen className="w-7 h-7" /></div>;
+}
+
+// The ID of the student signed in on this device, if any.
+function savedStudentId() {
+  try { return JSON.parse(localStorage.getItem("student"))?.studentId || ""; } catch { return ""; }
+}
+
+function CourseStatus({ value: chosen, onChange }) {
+  return (
+    <Card title={<Bi en="About this course" bn="এই কোর্স সম্পর্কে" />}>
+      <div className="grid grid-cols-2 gap-2 max-w-xl">
+        {[["Studying", "I study it now", "এখন পড়ছি"], ["Want to study", "I want to study it", "পড়তে চাই"]].map(([value, text, bn]) => (
+          <button key={value} type="button" onClick={() => onChange(value)}
+            className={`py-2.5 px-2 rounded-xl text-sm font-semibold border transition ${chosen === value ? "bg-indigo-50 border-indigo-400 text-indigo-700" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"}`}>
+            {text}<span className="block text-xs font-normal opacity-70">{bn}</span>
+          </button>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+const ADDED = {
+  sent: ["Request sent", "আবেদন পাঠানো হয়েছে", "The office will approve this course. Keep using the same Student ID and password.", "অফিস এই কোর্স অনুমোদন করবে। আগের স্টুডেন্ট আইডি ও পাসওয়ার্ডই ব্যবহার করবেন।"],
+  waiting: ["Already requested", "আগেই আবেদন করেছেন", "Your request for this course is waiting for the office.", "এই কোর্সের আবেদন অফিসের অনুমোদনের অপেক্ষায় আছে।"],
+  enrolled: ["You are already in this course", "আপনি এই কোর্সে আছেন", "Sign in with your Student ID to see it.", "দেখতে স্টুডেন্ট আইডি দিয়ে লগইন করুন।"],
+};
+
+// A student who already has an account adds this course to it. One login for all courses.
+function AddCourse({ course, setToast }) {
+  const [studentId, setStudentId] = useState(savedStudentId);
+  const [password, setPassword] = useState("");
+  const [courseStatus, setCourseStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [state, setState] = useState("");
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const error = (message) => setToast({ message, type: "error" });
+    if (!courseStatus) return error("Please say if you study this course now or want to study it. / এখন পড়ছেন নাকি পড়তে চান, তা বাছাই করুন।");
+    if (!studentId.trim() || !password) return error("Write your Student ID and password. / স্টুডেন্ট আইডি ও পাসওয়ার্ড লিখুন।");
+    setSaving(true);
+    try {
+      const res = await api.post("/auth/student-add-course", { studentId: studentId.trim(), password, course: course._id, courseStatus });
+      setToast(null);
+      setState(res.data.state);
+    } catch (err) {
+      error(errMsg(err, "Could not send your request. Please try again."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (ADDED[state]) {
+    const [en, bn, textEn, textBn] = ADDED[state];
+    return (
+      <Card>
+        <div className="text-center py-4">
+          <Clock className="w-12 h-12 text-amber-500 mx-auto" />
+          <h2 className="text-xl font-bold text-gray-900 mt-3"><Bi en={en} bn={bn} /></h2>
+          <p className="text-gray-600 mt-2">{textEn}</p>
+          <p className="text-gray-600 mt-1">{textBn}</p>
+          <div className="mt-6"><Link to="/student-login"><Button icon={LogIn}><Bi en="Go to Student Login" bn="স্টুডেন্ট লগইনে যান" /></Button></Link></div>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      <CourseStatus value={courseStatus} onChange={setCourseStatus} />
+      <Card title={<Bi en="Your account" bn="আপনার অ্যাকাউন্ট" />}>
+        <p className="text-sm text-gray-500 mb-4">This course is added to the account you already have. You do not need a new one. / এই কোর্স আপনার আগের অ্যাকাউন্টেই যোগ হবে। নতুন অ্যাকাউন্ট লাগবে না।</p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label={<Bi en="Student ID" bn="স্টুডেন্ট আইডি" />} required><Input value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="AB270001" autoComplete="username" /></Field>
+          <Field label={<Bi en="Password" bn="পাসওয়ার্ড" />} required><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></Field>
+        </div>
+        <p className="text-xs text-gray-500 mt-3">Forgot your ID or password? Contact the office. / আইডি বা পাসওয়ার্ড ভুলে গেলে অফিসে যোগাযোগ করুন।</p>
+      </Card>
+      <Button type="submit" icon={UserPlus} loading={saving}><Bi en="Add this course" bn="এই কোর্স যোগ করুন" /></Button>
+    </form>
+  );
+}
+
+// Every course has its own sign-up page: /student-register/<course id>.
+// Only admins give these links out, so /student-register alone (the older shared link)
+// never lists the courses: it says to ask the office for the course link.
 export default function StudentRegister() {
+  const { courseId } = useParams();
+  // The key gives each course a fresh, empty form.
+  return <RegisterPage key={courseId || "none"} courseId={courseId} />;
+}
+
+function RegisterPage({ courseId }) {
   const [form, setForm] = useState(EMPTY);
+  const [hasId, setHasId] = useState(Boolean(savedStudentId()));
   const [photo, setPhoto] = useState(null);
   const [preview, setPreview] = useState("");
-  const [courses, setCourses] = useState([]);
+  const [courses, setCourses] = useState({ loading: true, list: [], error: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
@@ -31,8 +129,11 @@ export default function StudentRegister() {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   useEffect(() => {
-    api.get("/courses").then((r) => setCourses(Array.isArray(r.data) ? r.data : [])).catch(() => setCourses([]));
+    api.get("/courses")
+      .then((r) => setCourses({ loading: false, list: Array.isArray(r.data) ? r.data : [], error: "" }))
+      .catch((e) => setCourses({ loading: false, list: [], error: errMsg(e, "Could not load the courses. Please try again. / কোর্স লোড হয়নি। আবার চেষ্টা করুন।") }));
   }, []);
+  const course = courseId ? courses.list.find((c) => c._id === courseId) : null;
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -48,7 +149,6 @@ export default function StudentRegister() {
   const submit = async (e) => {
     e.preventDefault();
     const error = (message) => setToast({ message, type: "error" });
-    if (!form.course) return error("Please choose your course. / কোর্স বাছাই করুন।");
     if (!form.courseStatus) return error("Please say if you study this course now or want to study it. / এখন পড়ছেন নাকি পড়তে চান, তা বাছাই করুন।");
     if (!photo && form.gender !== "Female") return error("Please upload your photo. / আপনার ছবি দিন।");
     if (!form.name.trim()) return error("Please write your full name. / আপনার পূর্ণ নাম লিখুন।");
@@ -60,6 +160,7 @@ export default function StudentRegister() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => { if (k !== "confirm") fd.append(k, v ?? ""); });
+      fd.append("course", course._id);
       if (photo) fd.append("photo", photo);
       const res = await api.post("/auth/student-register", fd, { headers: { "Content-Type": "multipart/form-data" } });
       setDone(res.data.student);
@@ -110,6 +211,7 @@ export default function StudentRegister() {
               <div className="text-center py-4">
                 <Clock className="w-14 h-14 text-amber-500 mx-auto" />
                 <h2 className="text-2xl font-bold text-gray-900 mt-3">Assalamu alaikum, {done.name}</h2>
+                {course && <p className="font-semibold text-indigo-700 mt-1">{course.nameBn ? `${course.name} / ${course.nameBn}` : course.name}</p>}
                 <p className="text-gray-600 mt-2">Your account request has been sent. You can sign in after the admin approves it.</p>
                 <p className="text-gray-600 mt-1">আপনার অ্যাকাউন্টের আবেদন পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে লগইন করতে পারবেন।</p>
                 <div className="rounded-xl bg-indigo-50 p-4 mt-6 inline-flex items-center gap-4">
@@ -128,27 +230,46 @@ export default function StudentRegister() {
               </div>
             </Card>
           </div>
+        ) : courses.loading ? (
+          <Spinner />
+        ) : courses.error ? (
+          <ErrorBox error={courses.error} onRetry={() => window.location.reload()} />
+        ) : !course ? (
+          <div className="max-w-xl mx-auto">
+            <Card>
+              <div className="text-center py-4">
+                <Link2 className="w-12 h-12 text-indigo-500 mx-auto" />
+                <h2 className="text-xl font-bold text-gray-900 mt-3"><Bi en="Please use your course link" bn="আপনার কোর্সের লিংক ব্যবহার করুন" /></h2>
+                <p className="text-gray-600 mt-2">This link does not open a course. Ask the office for the sign-up link of your course.</p>
+                <p className="text-gray-600 mt-1">এই লিংকে কোনো কোর্স খোলা নেই। অফিস থেকে আপনার কোর্সের অ্যাকাউন্ট খোলার লিংক নিন।</p>
+              </div>
+            </Card>
+          </div>
         ) : (
-          <form onSubmit={submit} className="space-y-5">
-            <Card title={<Bi en="Course" bn="কোর্স" />}>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Field label={<Bi en="Course" bn="কোর্স" />} required>
-                  <Select value={form.course} onChange={set("course")} placeholder={courses.length ? "Choose course / কোর্স বাছাই করুন" : "Loading... / লোড হচ্ছে..."}
-                    options={courses.map((c) => ({ value: c._id, label: c.nameBn ? `${c.name} / ${c.nameBn}` : c.name }))} />
-                </Field>
-                <div>
-                  <span className="block text-xs font-semibold text-gray-700 mb-1.5"><Bi en="About this course" bn="এই কোর্স সম্পর্কে" /> <span className="text-red-500">*</span></span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[["Studying", "I study it now", "এখন পড়ছি"], ["Want to study", "I want to study it", "পড়তে চাই"]].map(([value, text, bn]) => (
-                      <button key={value} type="button" onClick={() => setForm((f) => ({ ...f, courseStatus: value }))}
-                        className={`py-2.5 px-2 rounded-xl text-sm font-semibold border transition ${form.courseStatus === value ? "bg-indigo-50 border-indigo-400 text-indigo-700" : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"}`}>
-                        {text}<span className="block text-xs font-normal opacity-70">{bn}</span>
-                      </button>
-                    ))}
-                  </div>
+          <div className="space-y-5">
+            <Card>
+              <div className="flex items-center gap-4">
+                <CoursePicture course={course} className="w-28 h-20 rounded-xl shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-indigo-600"><Bi en="Account for this course" bn="এই কোর্সের অ্যাকাউন্ট" /></p>
+                  <h2 className="text-xl font-bold text-gray-900">{course.name}</h2>
+                  {course.nameBn && <p className="text-gray-500">{course.nameBn}</p>}
                 </div>
               </div>
             </Card>
+
+            <div className="grid grid-cols-2 gap-2">
+              {[[false, "I am new", "আমি নতুন"], [true, "I have a Student ID", "আমার স্টুডেন্ট আইডি আছে"]].map(([value, text, bn]) => (
+                <button key={text} type="button" aria-pressed={hasId === value} onClick={() => setHasId(value)}
+                  className={`py-3 px-2 rounded-xl text-sm font-bold border transition ${hasId === value ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-gray-200 text-gray-700 hover:border-gray-300"}`}>
+                  {text}<span className="block text-xs font-normal opacity-80">{bn}</span>
+                </button>
+              ))}
+            </div>
+
+          {hasId ? <AddCourse course={course} setToast={setToast} /> : (
+          <form onSubmit={submit} className="space-y-5">
+            <CourseStatus value={form.courseStatus} onChange={(courseStatus) => setForm((f) => ({ ...f, courseStatus }))} />
 
             <Card title={<Bi en="Student" bn="শিক্ষার্থী" />}>
               <div className="flex flex-col md:flex-row gap-6">
@@ -212,6 +333,8 @@ export default function StudentRegister() {
               <span className="text-sm text-gray-500">Already have a Student ID? / স্টুডেন্ট আইডি আছে? <Link to="/student-login" className="font-semibold text-indigo-600 hover:underline">Sign in / লগইন</Link></span>
             </div>
           </form>
+          )}
+          </div>
         )}
 
         <p className="text-center text-xs text-gray-400 mt-10">&copy; {bdYear()} Al Bayan Institute</p>

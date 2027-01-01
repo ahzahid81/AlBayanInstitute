@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { UserCheck, Check, X, Phone, Mail, MapPin, Link2, Copy, Pencil, Trash2 } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { PageHeader, Card, Button, Badge, Spinner, Empty, ErrorBox, Tabs, useFetch, fmtDate, fmtDateTime, errMsg, fileUrl } from "../../components/ui";
+import { PageHeader, Card, Button, Badge, Spinner, Empty, ErrorBox, Tabs, Select, useFetch, fmtDate, fmtDateTime, errMsg, fileUrl } from "../../components/ui";
 
 // Accounts students made on the website. They can sign in only after an admin approves them,
 // and they appear in the student lists only once approved.
@@ -27,16 +27,22 @@ export default function SignupRequests() {
   const [tab, setTab] = useState("Pending");
   const [toast, setToast] = useState(null);
   const [busy, setBusy] = useState("");
-  const { data, loading, error, reload } = useFetch(`/students/signups/list?approval=${tab}`, { initial: { students: [], counts: {} } });
+  const [course, setCourse] = useState("");
+  const { data, loading, error, reload } = useFetch(`/students/signups/list?approval=${tab}${course ? `&course=${course}` : ""}`, { initial: { students: [], counts: {} } });
+  const { data: allCourses, error: coursesError, reload: reloadCourses } = useFetch("/courses?all=1", { initial: [] });
+  const courses = allCourses || [];
+  // Hidden and archived courses take no sign-ups, so they get no link.
+  const openCourses = courses.filter((c) => c.isPublic !== false && c.status !== "Archived");
+  const waiting = data?.waiting || {};
   const list = data?.students || [];
   const counts = data?.counts || {};
-  // The sign-up page is not linked anywhere on the website: the admin shares this link in groups.
-  const signupLink = `${window.location.origin}/student-register`;
-
-  const copyLink = async () => {
+  // Each course has its own sign-up page. They are not linked from the website menus:
+  // the admin shares each link in that course's group.
+  const copyLink = async (c) => {
+    const signupLink = `${window.location.origin}/student-register/${c._id}`;
     try {
       await navigator.clipboard.writeText(signupLink);
-      setToast({ message: "Sign-up link copied. Paste it in your group.", type: "success" });
+      setToast({ message: `${c.name} sign-up link copied. Paste it in that course's group.`, type: "success" });
     } catch {
       window.prompt("Copy this link:", signupLink);
     }
@@ -75,17 +81,30 @@ export default function SignupRequests() {
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
       <PageHeader icon={UserCheck} title="Student Sign-ups" subtitle="Accounts made on the website. Approve real students so they can sign in. Others stay out of the student list." />
       <Card className="mb-5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex items-start gap-3">
           <Link2 className="w-5 h-5 text-indigo-600 shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-900">Student sign-up link</p>
-            <p className="text-xs text-gray-500">Share this in your student groups. It is not shown on the website. New accounts wait here for your approval.</p>
-            <p className="text-sm font-mono text-indigo-700 mt-1 break-all">{signupLink}</p>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-gray-900">Student sign-up links</p>
+            <p className="text-xs text-gray-500">Each course has its own sign-up page. Share each link in that course's group. New accounts wait here for your approval. When a student who already has a Student ID adds another course, it waits in <Link to="/academics/admissions" className="font-semibold text-indigo-600 hover:underline">Enrollment Requests</Link>.</p>
           </div>
-          <Button icon={Copy} onClick={copyLink}>Copy link</Button>
+        </div>
+        <ErrorBox error={coursesError} onRetry={reloadCourses} />
+        <div className="mt-3 divide-y divide-gray-100">
+          {openCourses.map((c) => (
+            <div key={c._id} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 py-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-gray-900">{c.name}{waiting[c._id] > 0 && <span className="ml-2"><Badge color="amber">{waiting[c._id]} waiting</Badge></span>}</p>
+                <p className="text-xs font-mono text-indigo-700 mt-0.5 break-all">{`${window.location.origin}/student-register/${c._id}`}</p>
+              </div>
+              <Button variant="secondary" icon={Copy} onClick={() => copyLink(c)}>Copy link</Button>
+            </div>
+          ))}
         </div>
       </Card>
-      <div className="mb-5"><Tabs value={tab} onChange={setTab} tabs={TABS.map((t) => ({ ...t, count: counts[t.value] || 0 }))} /></div>
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <Tabs value={tab} onChange={setTab} tabs={TABS.map((t) => ({ ...t, count: counts[t.value] || 0 }))} />
+        <div className="sm:w-64"><Select value={course} onChange={(e) => setCourse(e.target.value)} placeholder="All courses" aria-label="Course" options={courses.map((c) => ({ value: c._id, label: c.name }))} /></div>
+      </div>
       <ErrorBox error={error} onRetry={reload} />
       {loading ? <Spinner /> : list.length === 0 ? (
         <Card><Empty icon={UserCheck} title={tab === "Pending" ? "No sign-ups waiting" : "Nothing here"} /></Card>

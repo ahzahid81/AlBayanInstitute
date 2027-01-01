@@ -90,6 +90,7 @@ const admitApplication = wrap(async (req, res) => {
   if (app.existingStudent) {
     const existing = await Student.findById(app.existingStudent);
     if (!existing) return fail(res, 404, "This student's profile was not found.");
+    if (["Pending", "Rejected"].includes(existing.approval)) return fail(res, 400, "This student's account is not approved yet. Approve it in Student Sign-ups first.");
     const batchId = req.body.batch || app.batch;
     if (!batchId) return fail(res, 400, "Please choose a batch for this student.");
     let enrollment;

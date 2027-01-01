@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const XLSX = require("xlsx");
 const bcrypt = require("bcryptjs");
 
@@ -256,14 +257,26 @@ const importStudents = wrap(async (req, res) => {
 // =====================================================
 const getSignups = wrap(async (req, res) => {
   const approval = ["Pending", "Rejected", "Approved"].includes(req.query.approval) ? req.query.approval : "Pending";
-  const students = await Student.find({ selfRegistered: true, approval })
+  const filter = { selfRegistered: true };
+  // ?course=<id> shows one course's sign-ups only.
+  if (/^[a-f\d]{24}$/i.test(String(req.query.course || ""))) filter.signupCourse = new mongoose.Types.ObjectId(String(req.query.course));
+  const students = await Student.find({ ...filter, approval })
     .populate("signupCourse", "name nameBn")
     .populate("approvalBy", "name")
     .sort({ createdAt: -1 })
     .limit(500)
     .lean();
-  const counts = await Student.aggregate([{ $match: { selfRegistered: true } }, { $group: { _id: "$approval", n: { $sum: 1 } } }]);
-  res.json({ students, counts: Object.fromEntries(counts.map((c) => [c._id, c.n])) });
+  const counts = await Student.aggregate([{ $match: filter }, { $group: { _id: "$approval", n: { $sum: 1 } } }]);
+  // How many accounts wait in each course (shown beside that course's sign-up link).
+  const waiting = await Student.aggregate([
+    { $match: { selfRegistered: true, approval: "Pending", signupCourse: { $ne: null } } },
+    { $group: { _id: "$signupCourse", n: { $sum: 1 } } },
+  ]);
+  res.json({
+    students,
+    counts: Object.fromEntries(counts.map((c) => [c._id, c.n])),
+    waiting: Object.fromEntries(waiting.map((w) => [String(w._id), w.n])),
+  });
 });
 
 const setApproval = (approval) => wrap(async (req, res) => {

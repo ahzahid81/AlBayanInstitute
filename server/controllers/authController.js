@@ -4,6 +4,8 @@ const Teacher = require("../models/Teacher");
 const fs = require("fs");
 const Student = require("../models/Student");
 const Course = require("../models/Course");
+const Enrollment = require("../models/Enrollment");
+const AdmissionApplication = require("../models/AdmissionApplication");
 const { generatePassword, MIN_STAFF_PASSWORD, MIN_STUDENT_PASSWORD } = require("../utils/password");
 const { escapeRegex } = require("../utils/http");
 const { removeStoredImage } = require("../utils/imageStore");
@@ -125,13 +127,14 @@ const registerStudent = async (req, res) => {
     // Same name and mobile already has an account: send them to sign in instead of making a second one.
     const existing = await Student.findOne({ mobile, name: exact(name) }).select("studentId approval");
     if (existing?.approval === "Pending") {
-      return reject(409, `You already sent an account request (Student ID ${existing.studentId}). Please wait for the office to approve it.`);
+      // The Student ID is never shown here: anyone could type a name and mobile.
+      return reject(409, "You already sent an account request. For another course, choose \"I have a Student ID\" on that course's page. / আপনি আগেই আবেদন করেছেন। অন্য কোর্সের জন্য \"আমার স্টুডেন্ট আইডি আছে\" বাছাই করুন।");
     }
     if (existing?.approval === "Rejected") {
       return reject(409, "Your earlier account request was not approved. Please contact the office.");
     }
     if (existing) {
-      return reject(409, "You already have an account with this name and mobile. Please sign in with your Student ID, or contact the office if you forgot it.");
+      return reject(409, "You already have an account. To add this course, choose \"I have a Student ID\" above. If you forgot your ID or password, contact the office. / আপনার অ্যাকাউন্ট আছে। এই কোর্স যোগ করতে উপরে \"আমার স্টুডেন্ট আইডি আছে\" বাছাই করুন।");
     }
 
     const dob = req.body.dateOfBirth ? new Date(req.body.dateOfBirth) : null;
@@ -181,6 +184,52 @@ const registerStudent = async (req, res) => {
   }
 };
 
+// POST /api/auth/student-add-course  body: { studentId, password, course, courseStatus }
+// A student who already has an account opens another course's sign-up link. Their ID and
+// password prove who they are; the course goes to Enrollment Requests for the office to
+// approve. No second account is made and nothing about the account is sent back.
+const requestCourse = async (req, res) => {
+  try {
+    const studentId = str(req.body.studentId);
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const courseId = str(req.body.course);
+    const courseStatus = COURSE_STATUSES.includes(req.body.courseStatus) ? req.body.courseStatus : "";
+    if (!studentId || !password) return res.status(400).json({ message: "Student ID and password are required." });
+    if (!courseStatus) return res.status(400).json({ message: "Please say if you are studying this course now or want to study it." });
+    if (!/^[a-f\d]{24}$/i.test(courseId)) return res.status(400).json({ message: "Please choose your course." });
+
+    const student = await Student.findOne({ studentId: exact(studentId), status: "Active" }).select("+password");
+    const ok = await bcrypt.compare(password, student?.password || DUMMY_HASH);
+    if (!student || !ok) return res.status(401).json({ message: "Wrong student ID or password. / আইডি বা পাসওয়ার্ড ভুল।" });
+    if (student.approval === "Rejected") return res.status(403).json({ message: "Your account request was not approved. Please contact the office." });
+
+    const course = await Course.findOne({ _id: courseId, isPublic: { $ne: false }, status: { $ne: "Archived" } }).select("name");
+    if (!course) return res.status(400).json({ message: "This course is not open for sign-up now." });
+
+    if (await Enrollment.exists({ student: student._id, course: course._id, status: "Active" })) {
+      return res.json({ state: "enrolled" });
+    }
+    const waiting = (student.approval === "Pending" && String(student.signupCourse || "") === String(course._id))
+      || (await AdmissionApplication.exists({ existingStudent: student._id, course: course._id, status: { $in: ["New", "Approved", "Contacted"] } }));
+    if (waiting) return res.json({ state: "waiting" });
+
+    await AdmissionApplication.create({
+      name: student.name,
+      mobile: student.mobile,
+      email: student.email,
+      gender: student.gender,
+      address: student.presentAddress,
+      course: course._id,
+      existingStudent: student._id,
+      message: `From the course sign-up link. ${courseStatus === "Studying" ? "Says they study this course now." : "Wants to study this course."}`,
+    });
+    return res.status(201).json({ state: "sent" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Could not send your request right now. Please try again." });
+  }
+};
+
 // POST /api/student-portal/password  body: { currentPassword, newPassword }
 // A signed-in student changes their own password. Other devices are signed out;
 // this one gets a new token.
@@ -203,4 +252,4 @@ const changeStudentPassword = async (req, res) => {
   }
 };
 
-module.exports = { registerTeacher, loginTeacher, loginStudent, registerStudent, changeStudentPassword };
+module.exports = { registerTeacher, loginTeacher, loginStudent, registerStudent, requestCourse, changeStudentPassword };

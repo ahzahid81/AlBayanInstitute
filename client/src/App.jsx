@@ -129,6 +129,7 @@ function App() {
         <Route path="/login" element={<AuthRedirect><Login /></AuthRedirect>} />
         <Route path="/student-login" element={<StudentLogin />} />
         <Route path="/student-register" element={<StudentRegister />} />
+        <Route path="/student-register/:courseId" element={<StudentRegister />} />
         <Route path="/student-portal" element={<StudentPortal />} />
         <Route path="/payment/receipt/:id" element={<StaffOrStudentRoute><PaymentReceipt /></StaffOrStudentRoute>} />
 

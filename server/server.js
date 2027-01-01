@@ -63,7 +63,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 app.use(security.sanitize);
 app.use("/api", security.apiLimiter);
-app.use(["/api/auth/login", "/api/auth/student-login"], security.loginLimiter);
+app.use(["/api/auth/login", "/api/auth/student-login", "/api/auth/student-add-course"], security.loginLimiter);
 app.use(["/api/public/apply", "/api/public/orders", "/api/auth/student-register"], (req, res, next) => (req.method === "POST" ? security.publicFormLimiter(req, res, next) : next()));
 app.use("/api/public/orders/track", security.trackLimiter);
 app.use("/api/public/certificates", security.certificateLimiter);

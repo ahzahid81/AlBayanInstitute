@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Lock, LogIn, UserPlus, Video, Clock } from "lucide-react";
+import { ArrowLeft, Lock, LogIn, Video, Clock } from "lucide-react";
 import api from "../../services/api";
 import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
@@ -52,10 +52,9 @@ export default function CourseVideoPage() {
           <div className="max-w-lg mx-auto bg-white rounded-3xl border border-gray-200 shadow-sm p-8 text-center">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Lock className="w-7 h-7" /></div>
             <h2 className="mt-4 text-xl font-bold text-gray-900">These videos are for our students</h2>
-            <p className="mt-2 text-sm text-gray-600">Sign in with your student account to watch. If you are new, create an account; you can watch once the office approves it.</p>
+            <p className="mt-2 text-sm text-gray-600">Sign in with your student account to watch. If you are new, ask the office for your course sign-up link.</p>
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
               <Link to={`/student-login?next=${next}`} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"><LogIn className="w-4 h-4" />Student Login</Link>
-              <Link to="/student-register" className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-indigo-700 ring-1 ring-indigo-200 text-sm font-bold hover:bg-indigo-50"><UserPlus className="w-4 h-4" />Create an account</Link>
             </div>
             <p className="mt-5 text-xs text-gray-400 flex items-center justify-center gap-1.5"><Clock className="w-3.5 h-3.5" />Already signed up? You can sign in after the admin approves your account.</p>
           </div>
