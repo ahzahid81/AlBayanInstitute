@@ -1,7 +1,4 @@
-import { Link } from "react-router-dom";
-import { BookOpen, CalendarCheck, ChevronRight, ClipboardCheck, ClipboardList, GraduationCap, Globe, Lock, MapPin, MousePointerClick, Play, PlayCircle, Send, Smartphone, UserCheck, Wallet } from "lucide-react";
-import { useSiteOnline, useSiteCopy } from "../lib/siteMode";
-import { StarBadge } from "./Motifs";
+import { BookOpen, CalendarCheck, ClipboardCheck, ClipboardList, Lock, Play, PlayCircle, Wallet } from "lucide-react";
 
 const TABS = ["Home", "Videos", "Homework", "Class diary", "Attendance", "Results", "Fees"];
 
@@ -79,57 +76,5 @@ export function PortalPreview({ className = "" }) {
         </div>
       </div>
     </div>
-  );
-}
-
-const STEPS = [
-  { icon: MousePointerClick, title: "Choose a course", text: "Compare courses, open batches, class times and fees on this website." },
-  { icon: Send, title: "Apply online", text: "Fill in one short form. We call you to confirm your seat." },
-  { icon: UserCheck, title: "Get your portal", text: "Sign in with your Student ID. Your course, batch and fees are inside." },
-  { icon: GraduationCap, title: "Learn and progress", text: "" },
-];
-
-const STAGES = [
-  { icon: MapPin, when: "Now", title: "Classes in person", text: "Lessons are held in Subidbazar, Sylhet. Admission and the student portal are already online.", box: "bg-white ring-gray-200/80", badge: "bg-indigo-50 text-indigo-700", mark: "bg-indigo-50 text-indigo-600" },
-  { icon: Globe, when: "Soon", title: "Fully online institute", text: "Classes will move online too, so you can join from wherever you are.", box: "bg-amber-50 ring-amber-200", badge: "bg-amber-300 text-indigo-950", mark: "bg-white text-amber-700" },
-];
-
-export function HowItWorks() {
-  const siteOnline = useSiteOnline();
-  const copy = useSiteCopy();
-  return (
-    <>
-      {!siteOnline && <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto mb-16">
-        {STAGES.map(({ icon: Icon, when, title, text, box, badge, mark }) => (
-          <div key={when} className={`flex items-start gap-4 rounded-2xl p-6 ring-1 shadow-sm ${box}`}>
-            <span className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${mark}`}><Icon className="w-6 h-6" strokeWidth={1.8} /></span>
-            <div>
-              <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${badge}`}>{when}</span>
-              <h3 className="mt-2 text-lg font-bold text-gray-900">{title}</h3>
-              <p className="mt-1 text-sm text-gray-600 leading-relaxed">{text}</p>
-            </div>
-          </div>
-        ))}
-      </div>}
-      <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-        {STEPS.map(({ icon, title, text }, i) => (
-          <li key={title} className="group relative flex sm:flex-col items-start sm:items-center gap-4 sm:gap-0 sm:text-center">
-            {i < STEPS.length - 1 && <span className="hidden lg:block absolute top-9 left-[calc(50%+3rem)] right-[calc(-50%+1rem)] border-t-2 border-dashed border-amber-400/60" aria-hidden="true" />}
-            <StarBadge icon={icon} className="bg-gradient-to-br from-indigo-500 to-indigo-700" iconClass="text-white" />
-            <div>
-              <p className="sm:mt-5 text-xs font-bold text-amber-700 uppercase tracking-wider">Step {i + 1}</p>
-              <h3 className="mt-1 text-lg font-bold text-gray-900">{title}</h3>
-              <p className="mt-2 text-sm text-gray-500 leading-relaxed sm:max-w-[16rem]">{text || copy.lastStep}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-center">
-        <Link to="/courses" className="btn-shine group inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-600/20 transition active:scale-[0.98]">
-          Apply online <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-        </Link>
-        <p className="inline-flex items-center gap-2 text-sm text-gray-600"><Smartphone className="w-4 h-4 text-indigo-600 flex-shrink-0" /> The portal works on your phone, tablet or computer</p>
-      </div>
-    </>
   );
 }

@@ -7,7 +7,7 @@ import { useLandingData } from "../../services/resources";
 import CourseCard from "../../components/CourseCard";
 import BooksSection from "../../components/BooksSection";
 import DailyReminder from "../../components/DailyReminder";
-import { HowItWorks, PortalPreview } from "../../components/OnlineLearning";
+import { PortalPreview } from "../../components/OnlineLearning";
 import { useSiteCopy } from "../../lib/siteMode";
 import Ornament from "../../components/Ornament";
 import { ArchCover, ArchOutline, ArchWindowDefs, Lantern, Rosette, StarBadge, StarDivider } from "../../components/Motifs";
@@ -193,14 +193,6 @@ export default function LandingPage() {
             </p>
             <p className="relative mt-6 pt-6 border-t border-white/10 text-indigo-300/70 text-sm">&mdash; Al Bayan Institute</p>
           </div>
-        </div>
-      </section>
-
-      {/* How it works: in person now, online soon */}
-      <section id="online" className="py-20 px-6 bg-gray-50 scroll-mt-20">
-        <div className="max-w-7xl mx-auto">
-          <SectionHeading eyebrow={copy.howEyebrow} title={copy.howTitle} text={copy.howText} />
-          <HowItWorks />
         </div>
       </section>
 
@@ -471,7 +463,6 @@ export default function LandingPage() {
             <ul className="mt-5 space-y-3 text-sm">
               {[
                 { name: "About Us", href: "#about" },
-                { name: "How It Works", href: "#online" },
                 { name: "Courses", href: "/courses" },
                 { name: "Order Books", href: "/order" },
                 { name: "Track Order", href: "/track-order" },
@@ -622,7 +613,6 @@ function GalleryCarousel({ photos }) {
 
 const NAV_LINKS = [
   { name: "About", href: "#about" },
-  { name: "How it works", href: "#online" },
   { name: "What we teach", href: "#programs" },
   { name: "Courses", href: "#courses" },
   { name: "Books", href: "#books" },
