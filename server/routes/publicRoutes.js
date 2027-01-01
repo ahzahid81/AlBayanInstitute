@@ -9,7 +9,6 @@ const Settings = require("../models/Settings");
 const { getOpenBatches } = require("../controllers/batchController");
 const { submitApplication } = require("../controllers/admissionController");
 const { createOrder, trackOrder, getCatalog } = require("../controllers/orderController");
-const { assistantStatus, askAssistant } = require("../controllers/assistantController");
 const { viewCertificate } = require("../controllers/batchCertificateController");
 
 // Real institute counts for the website.
@@ -47,9 +46,5 @@ router.get("/orders/catalog", getCatalog);
 router.post("/orders", createOrder);
 router.get("/orders/track", trackOrder);
 router.get("/certificates/:token", viewCertificate);
-
-// The website assistant (the answers that need Gemini).
-router.get("/assistant", assistantStatus);
-router.post("/assistant", askAssistant);
 
 module.exports = router;

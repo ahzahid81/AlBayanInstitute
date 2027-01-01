@@ -78,9 +78,8 @@ const findBook = (text, tokens, books) => {
 /**
  * The saved quotes on these subjects; the assistant adds no words of religion to them.
  * @param {string[]} names subjects of sources.js
- * @param {boolean} exact false when Gemini judged that the quotes do not answer the question itself
  */
-export function islamicAnswer(names, lang, question, exact = true) {
+export function islamicAnswer(names, lang, question) {
   const t = (en, bn) => (lang === "bn" ? bn : en);
   const topics = names.filter((n) => Object.hasOwn(ISLAMIC, n)).slice(0, 2);
   const ids = [...new Set(topics.flatMap((n) => ISLAMIC[n].quotes.slice(0, topics.length > 1 ? 2 : 4)))];
@@ -92,9 +91,7 @@ export function islamicAnswer(names, lang, question, exact = true) {
   }
   const title = topics.map((n) => ISLAMIC[n][lang === "bn" ? "bn" : "en"]).join(t(" and ", " এবং "));
   return {
-    text: exact
-      ? t(`I do not answer from myself on matters of Islam. This is from the verified sources. Subject: ${title}`, `দ্বীনি বিষয়ে আমি নিজে থেকে কিছু বলি না। যাচাই করা উৎস থেকে তুলে ধরছি। বিষয়: ${title}`)
-      : t(`I have no verified source that answers exactly this, so I will not guess. On the same subject, the sources say this. Subject: ${title}`, `ঠিক এই প্রশ্নের উত্তর আমার যাচাই করা উৎসে নেই, তাই আন্দাজে বলছি না। একই বিষয়ে উৎসে যা আছে তা তুলে ধরছি। বিষয়: ${title}`),
+    text: t(`I do not answer from myself on matters of Islam. This is from the verified sources. Subject: ${title}`, `দ্বীনি বিষয়ে আমি নিজে থেকে কিছু বলি না। যাচাই করা উৎস থেকে তুলে ধরছি। বিষয়: ${title}`),
     quotes: ids.map((id) => {
       const q = QUOTES[id];
       return { id, ar: q.ar, text: t(q.en, q.bn), ref: t(q.refEn, q.refBn), url: q.url.replace("{lang}", lang) };
@@ -313,7 +310,7 @@ export function answer(question, data, context) {
       ? reply(t("Books are paid for while ordering, by bKash or bank. The order page shows the number and the exact amount. After sending the money, write the transaction ID (TrxID) there.", "বইয়ের টাকা অর্ডারের সময় বিকাশ বা ব্যাংকে দিতে হয়। কোন নম্বরে কত টাকা পাঠাবেন তা অর্ডার পেজেই দেখাবে। টাকা পাঠিয়ে সেখানে ট্রানজেকশন আইডি (TrxID) লিখুন।"), [order], [ask.delivery], { topic: "book" })
       : reply(t("Students pay course fees by bKash in the student portal: sign in and open Fees. A receipt appears there when the office approves the payment.\n\nFor books, the order page shows how to pay. Please send money only to a number shown on this website or given by the office.", "শিক্ষার্থীরা স্টুডেন্ট পোর্টাল থেকে বিকাশে কোর্স ফি দিতে পারে: লগইন করে Fees খুলুন। অফিস পেমেন্ট অনুমোদন করলে সেখানেই রসিদ পাবেন।\n\nবইয়ের টাকা কীভাবে দেবেন তা অর্ডার পেজে দেখাবে। শুধু এই ওয়েবসাইটে দেখানো বা অফিস থেকে দেওয়া নম্বরেই টাকা পাঠাবেন।"), [login, order, whatsapp], [ask.courses], { topic: "pay" })),
     discount: () => office(t("Books are 20% off now, and 30% off when you take 10 copies or more in total. A discount on course fees is not on the website, so please ask the office.", "বইয়ে এখন ২০% ছাড়, মোট ১০ কপি বা বেশি নিলে ৩০%। কোর্স ফিতে ছাড়ের কথা ওয়েবসাইটে দেওয়া নেই, তাই অফিসে জেনে নিন।"), [ask.books, ask.courses]),
-    age: () => office(t("There is no age limit written on the website. We teach children and adults. Tell the office the age and they will suggest a course.", "ওয়েবসাইটে বয়সের কোনো সীমা দেওয়া নেই। আমরা শিশু ও বড় সবাইকে পড়াই। বয়স জানালে অফিস উপযুক্ত কোর্স বলে দেবে।")),
+    age: () => office(t("There is no age limit. Children, teenagers and adults all study here. Tell the office the age and they will suggest a course.", "বয়সের কোনো সীমা নেই। শিশু, কিশোর ও বড় সবাই এখানে পড়েন। বয়স জানালে অফিস উপযুক্ত কোর্স বলে দেবে।")),
     women: () => office(t("Women and girls can send an enrollment request like everyone else. Separate class arrangements are not described on the website, so please ask the office.", "মহিলা ও মেয়েরাও একইভাবে ভর্তির আবেদন করতে পারেন। আলাদা ক্লাসের ব্যবস্থা ওয়েবসাইটে দেওয়া নেই, তাই অফিসে জেনে নিন।")),
     address: () => reply(`${t("Our address:", "আমাদের ঠিকানা:")}\n${t(s.address || "Subidbazar, Sylhet", s.addressBn || "সুবিদবাজার, সিলেট")}\n${t("Phone", "ফোন")}: ${phone}`, [{ label: t("Open the map", "ম্যাপ দেখুন"), href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address || "Al Bayan Institute, Subidbazar, Sylhet")}` }, call], [ask.courses, ask.contact]),
     hours: () => office(t("Office hours are not on the website. Please call or message before you come.", "অফিসের সময় ওয়েবসাইটে দেওয়া নেই। আসার আগে কল বা মেসেজ করে নিন।"), [ask.address]),
@@ -335,24 +332,7 @@ export function answer(question, data, context) {
     greet: () => reply(t("Wa alaikumus salam wa rahmatullah. How can I help you?", "ওয়া আলাইকুমুস সালাম ওয়া রাহমাতুল্লাহ। আপনাকে কীভাবে সাহায্য করতে পারি?"), [], [ask.courses, ask.admission, ask.books, ask.track]),
     unknown: () => office(t("I do not answer this by myself, because I can only speak about Al Bayan and show verified sources on Islam. Press the button to send your question to the office on WhatsApp.", "এটির উত্তর আমি নিজে থেকে দিচ্ছি না। আমি শুধু আল বায়ান সম্পর্কে বলতে পারি, আর দ্বীনি বিষয়ে যাচাই করা উৎস দেখাতে পারি। নিচের বাটনে চাপলে আপনার প্রশ্নটি WhatsApp-এ অফিসে পাঠাতে পারবেন।"), [ask.courses, ask.admission, ask.books]),
   };
-  // `topic`, and whether the question was short and clear enough to need no help from Gemini.
-  const sure = topic === "danger" || (topic !== "unknown" && !(topic === "faith" && !subjects.length) && tokens.length <= 4);
-  return { ...answers[topic](), topic, sure };
-}
-
-/** The reply for what Gemini made of a question, already checked by the server. `own` is the built-in answer. */
-export function fromGemini(result, own, question) {
-  const { lang } = own.context;
-  const t = (en, bn) => (lang === "bn" ? bn : en);
-  if (result.kind === "islam") return { ...islamicAnswer(result.topics || [], lang, question, result.exact === true), context: { ...own.context, topic: "faith" } };
-  if (result.kind !== "institute" || !result.reply) return null;
-  const page = {
-    courses: { label: t("See all courses", "সব কোর্স দেখুন"), to: "/courses" },
-    order: { label: t("Order books", "বই অর্ডার করুন"), to: "/order" },
-    track: { label: t("Track order", "অর্ডার ট্র্যাক"), to: "/track-order" },
-  }[result.page];
-  const ask = { label: t("Ask on WhatsApp", "WhatsApp-এ জিজ্ঞাসা করুন"), href: whatsappLink(question.trim()) };
-  return { text: result.reply, links: page ? [page, ask] : [ask], more: own.more, context: own.context };
+  return { ...answers[topic](), topic };
 }
 
 const STATUS = {

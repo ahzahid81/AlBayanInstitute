@@ -46,7 +46,7 @@ const TOPICS = {
   admission: ["admission|admit|enroll|enrol|enrolment|enrollment|apply|application|join|register|registration|ভর্তি|আবেদন|vorti|bhorti|vurti|রেজিস্ট্রেশন|how to start|করতে চাই কোর্স|porte chai|পড়তে চাই|শিখতে চাই|shikhte chai|sikhte chai|want to learn|want to study", "interested|আগ্রহী|শিখব|shikhbo"],
   course: ["course|courses|কোর্স|kors|what do you teach|কি শেখান|কী শেখান|ki shikhan|your programs|subjects|what can i learn|কি কি পড়ান|কী কী পড়ান", "class|classes|ক্লাস|learn|teach|arabic|আরবি|আরবী|arbi|shariah|শরিয়াহ|quran|কুরআন|কোরআন|study|hifz|হিফজ"],
   kids: ["kids|kid|child|children|baby|বাচ্চা|শিশু|ছোটদের|bachcha|baccha|shishu|my son|my daughter|আমার ছেলে|আমার মেয়ে|amar chele|amar meye|সন্তান", ""],
-  age: ["age|বয়স|boyos|how old|minimum age|age limit|কত বছর বয়স", "years|বছর"],
+  age: ["age|years old|বয়স|boyos|how old|minimum age|age limit|কত বছর বয়স", "years|বছর"],
   women: ["women|woman|female|sister|sisters|girls|ladies|মহিলা|বোন|মেয়েদের|নারী|mohila|meyeder", ""],
   mode: ["online|offline|অনলাইন|অফলাইন|zoom|জুম|google meet|from home|বাসা থেকে|ঘরে বসে|live class|লাইভ|abroad|বিদেশ|in person|সরাসরি", "home|remote"],
   address: ["address|location|where|ঠিকানা|কোথায়|kothay|kothai|thikana|map|ম্যাপ|directions|লোকেশন|অবস্থিত|office kothay", "office|অফিস|visit|আসব|sylhet|সিলেট"],

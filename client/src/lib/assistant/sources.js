@@ -664,7 +664,6 @@ export const QUOTES = {
 };
 
 // The quotes for each subject, and the words that point to it.
-// The server (server/data/islamicTopics.js) knows the same subjects by name.
 export const TOPICS = {
   "islam": {
     "en": "Islam and its pillars",
