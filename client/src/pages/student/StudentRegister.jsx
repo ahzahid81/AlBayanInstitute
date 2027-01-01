@@ -150,10 +150,10 @@ function RegisterPage({ courseId }) {
     e.preventDefault();
     const error = (message) => setToast({ message, type: "error" });
     if (!form.courseStatus) return error("Please say if you study this course now or want to study it. / এখন পড়ছেন নাকি পড়তে চান, তা বাছাই করুন।");
-    if (!photo && form.gender !== "Female") return error("Please upload your photo. / আপনার ছবি দিন।");
+    if (!form.gender) return error("Please choose your gender. / লিঙ্গ বাছাই করুন।");
+    if (!photo && form.gender !== "Female") return error("Please upload your photo. Girls do not need one. / আপনার ছবি দিন। মেয়েদের ছবি লাগবে না।");
     if (!form.name.trim()) return error("Please write your full name. / আপনার পূর্ণ নাম লিখুন।");
     if (!form.mobile.trim()) return error("Mobile number is required. / মোবাইল নম্বর দিতে হবে।");
-    if (!form.gender) return error("Please choose your gender. / লিঙ্গ বাছাই করুন।");
     if (form.password.length < 6) return error("Password must be at least 6 characters. / পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
     if (form.password !== form.confirm) return error("The two passwords do not match. / দুটি পাসওয়ার্ড মেলেনি।");
     setSaving(true);
@@ -277,7 +277,8 @@ function RegisterPage({ courseId }) {
                   <button type="button" onClick={() => fileRef.current?.click()} className="w-32 h-32 rounded-2xl border-2 border-dashed border-gray-200 overflow-hidden flex items-center justify-center text-gray-400 hover:border-indigo-300">
                     {preview ? <img src={preview} alt="" className="w-full h-full object-cover" /> : <Camera className="w-8 h-8" />}
                   </button>
-                  <span className="text-xs text-gray-500"><Bi en="Photo" bn="ছবি" /> {form.gender === "Female" ? "(optional / ঐচ্ছিক)" : <span className="text-red-500">*</span>}</span>
+                  <span className="text-xs text-gray-500"><Bi en="Photo" bn="ছবি" /> {form.gender !== "Female" && <span className="text-red-500">*</span>}</span>
+                  <span className="text-xs text-center font-semibold text-emerald-700 max-w-40">Girls do not need to give a photo<span className="block">মেয়েদের ছবি দিতে হবে না</span></span>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={pickPhoto} />
                 </div>
                 <div className="flex-1 grid sm:grid-cols-2 gap-4">
