@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,9 +20,10 @@ import {
 } from "lucide-react";
 import SEO from "../../components/SEO";
 import OrderHeader from "../../components/OrderHeader";
+import BookPreview from "../../components/BookPreview";
 import api from "../../services/api";
 import { fileUrl } from "../../components/ui";
-import { PHONE, PHONE_TEL, bnNum, cleanPhone, heading, isMobile, toEnDigits, useOrderLang } from "./orderShared";
+import { PHONE, PHONE_TEL, bnNum, cleanPhone, hasInside, heading, isMobile, toEnDigits, useOrderLang } from "./orderShared";
 
 /* ------------------------------------------------------------------ */
 /* Settings                                                            */
@@ -78,6 +79,7 @@ const T = {
     s2: "বই কোথায় পাঠাব?",
     s3: "টাকা পাঠিয়ে অর্ডার শেষ করুন",
     cover: "বইয়ের কভার",
+    inside: "ভেতরে দেখুন",
     take: "নিন",
     less: "এক কপি কমান",
     more: "এক কপি বাড়ান",
@@ -170,6 +172,7 @@ const T = {
     s2: "Where should we send them?",
     s3: "Send the money to finish",
     cover: "cover",
+    inside: "Look inside",
     take: "Add",
     less: "One less",
     more: "One more",
@@ -389,6 +392,31 @@ export default function OrderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, wanted, step]);
 
+  // The open sample pages are in the address too, so the phone's Back button closes them.
+  const navigate = useNavigate();
+  const insideBook = books.find((b) => b.id === params.get("inside") && hasInside(b.id));
+  const openedInside = useRef(false);
+  const openInside = (id) => {
+    openedInside.current = true;
+    setParams((p) => {
+      const q = new URLSearchParams(p);
+      q.set("inside", id);
+      return q;
+    });
+  };
+  const closeInside = () => {
+    if (openedInside.current) {
+      openedInside.current = false;
+      navigate(-1);
+      return;
+    }
+    setParams((p) => {
+      const q = new URLSearchParams(p);
+      q.delete("inside");
+      return q;
+    }, { replace: true });
+  };
+
   const screen = done ? "done" : step;
   const firstScreen = useRef(true);
   useEffect(() => {
@@ -580,6 +608,7 @@ export default function OrderPage() {
                       price={c.bulk ? b.d30 : b.d20}
                       n={qty[b.id] || 0}
                       onChange={(v) => setBook(b.id, v)}
+                      onInside={hasInside(b.id) ? () => openInside(b.id) : null}
                       tk={tk}
                       t={t}
                     />
@@ -721,6 +750,8 @@ export default function OrderPage() {
         {t.sell}<br />{t.addrOff}<br />{t.foot}
       </footer>
 
+      {insideBook && <BookPreview key={insideBook.id} code={insideBook.id} name={en ? insideBook.en : insideBook.bn} lang={lang} onClose={closeInside} />}
+
       {/* The one main button of every step */}
       {!done && (
         <div className="fixed inset-x-0 bottom-0 z-30 bg-white border-t border-gray-200 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)]">
@@ -787,7 +818,7 @@ function Steps({ step, names, num, onBack }) {
   );
 }
 
-function BookRow({ book, name, price, n, onChange, tk, t }) {
+function BookRow({ book, name, price, n, onChange, onInside, tk, t }) {
   const btn = "w-11 h-12 grid place-items-center text-2xl font-bold text-indigo-700 bg-indigo-50 active:bg-indigo-100";
   return (
     <div className="flex items-center gap-3 py-3 border-t first:border-t-0 border-gray-100">
@@ -799,6 +830,11 @@ function BookRow({ book, name, price, n, onChange, tk, t }) {
       <div className="flex-1 min-w-0">
         <p className="font-bold text-[17px] leading-snug">{name}</p>
         <p className="mt-0.5"><b className="text-xl text-indigo-700" style={heading}>{tk(price)}</b> {price < book.full && <s className="text-[15px] text-gray-500">{tk(book.full)}</s>}</p>
+        {onInside && (
+          <button type="button" onClick={onInside} aria-label={`${name}: ${t.inside}`} className="mt-0.5 py-1 inline-flex items-center gap-1.5 text-[15px] font-semibold text-indigo-700 underline underline-offset-4">
+            <BookOpen className="w-4 h-4 flex-shrink-0" /> {t.inside}
+          </button>
+        )}
       </div>
       {n ? (
         <div className="flex items-center rounded-xl overflow-hidden border-[1.5px] border-indigo-600 flex-shrink-0">

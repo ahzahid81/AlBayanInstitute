@@ -5,6 +5,13 @@ export const PHONE = "01733-235384";
 export const PHONE_TEL = "+8801733235384";
 export const heading = { fontFamily: "'Anek Bangla', 'Hind Siliguri', sans-serif" };
 
+// Books with free sample pages, and the number of pages in each book's PDF, covers
+// included. The pictures of the first 10 and the last 5 pages are in
+// public/order/inside/<book code>/<page>.webp. To add a book, put its 15 pictures
+// there and add its page count here.
+export const INSIDE_PAGES = { k1: 65, k2: 46, k3: 36, k4: 30 };
+export const hasInside = (code) => Object.hasOwn(INSIDE_PAGES, code);
+
 export const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 export const toEnDigits = (s) => String(s).replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d));
 // "+880 1712-345678", "৮৮০১৭১২..." and "1712345678" all become 01712345678.
