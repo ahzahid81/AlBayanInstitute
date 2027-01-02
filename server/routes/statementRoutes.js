@@ -3,9 +3,11 @@ const router = express.Router();
 const { protect, authorizeRoles } = require("../middlewares/authMiddleware");
 const c = require("../controllers/statementController");
 const r = require("../controllers/financeReportController");
+const { getMonthRecord } = require("../controllers/monthRecordController");
 const finance = [protect, authorizeRoles("admin", "account-manager")];
 
 router.get("/", ...finance, c.getStatement);
+router.get("/month", ...finance, getMonthRecord);
 router.get("/export", ...finance, c.exportStatement);
 router.get("/export-json", ...finance, c.exportStatementJson);
 router.post("/income", ...finance, c.addIncome);

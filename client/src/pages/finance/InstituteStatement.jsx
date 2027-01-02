@@ -3,12 +3,14 @@ import { Landmark, Plus, Minus, ArrowRightLeft, Download, Printer, Trash2, Penci
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Card, Button, Modal, Field, Input, Select, Spinner, ErrorBox, Tabs, Table, StatCard, Badge, useFetch, useCoursesAndBatches, money, fmtDate, errMsg, todayStr, toInputDate, currentUser } from "../../components/ui";
+import { thisMonth, monthName, entryDate, monthOfDate } from "../../lib/months";
+import { MonthSummary, CopyCostsModal } from "./MonthRecord";
 
 const EMPTY_TX = { account: "Cash", category: "", description: "", amount: "", date: todayStr(), course: "", batch: "", party: "", voucher: "" };
 
 export default function InstituteStatement() {
   const isAdmin = currentUser().role === "admin";
-  const [tab, setTab] = useState("income");
+  const [tab, setTab] = useState("expense");
   const [toast, setToast] = useState(null);
   const [tx, setTx] = useState(null); // { kind: "income"|"expense", ...fields }
   const [transfer, setTransfer] = useState(null);
@@ -17,14 +19,19 @@ export default function InstituteStatement() {
   const [printData, setPrintData] = useState(null);
   const [busy, setBusy] = useState(false);
   const { data, loading, error, reload } = useFetch("/statement");
+  const [month, setMonth] = useState(thisMonth);
+  const [copying, setCopying] = useState(false);
+  const rec = useFetch(`/statement/month?month=${month}`);
+  const record = rec.data?.month === month ? rec.data : null;
   const { courses, batches } = useCoursesAndBatches();
+  const refresh = () => { reload(); rec.reload(); };
   const say = (message, type = "success") => setToast({ message, type });
   const methods = data?.paymentMethods || ["Cash"];
 
   const openTx = (kind, row) => setTx(row ? {
     kind, _id: row._id, account: row.account, category: row.category, description: row.description || "", amount: row.amount, date: toInputDate(row.date),
     course: row.course?._id || "", batch: row.batch?._id || "", party: kind === "income" ? row.receivedFrom || "" : row.paidTo || "", voucher: kind === "income" ? row.voucherNo || "" : row.supportingVoucher || "",
-  } : { kind, ...EMPTY_TX, category: (kind === "income" ? data?.incomeCategories : data?.expenseCategories)?.[0] || "" });
+  } : { kind, ...EMPTY_TX, date: entryDate(month), category: (kind === "income" ? data?.incomeCategories : data?.expenseCategories)?.[0] || "" });
 
   const saveTx = async () => {
     setBusy(true);
@@ -39,7 +46,8 @@ export default function InstituteStatement() {
       else await api.post(`/statement/${tx.kind}`, body);
       say(tx.kind === "income" ? "Income saved" : "Expense saved");
       setTx(null);
-      reload();
+      if (tx.date) setMonth(monthOfDate(tx.date));
+      refresh();
     } catch (e) {
       say(errMsg(e), "error");
     } finally {
@@ -49,16 +57,16 @@ export default function InstituteStatement() {
 
   const removeTx = async (kind, row) => {
     if (!window.confirm(`Delete this ${kind} of ${money(row.amount)}?`)) return;
-    try { await api.delete(`/statement/${kind}/${row._id}`); reload(); } catch (e) { say(errMsg(e), "error"); }
+    try { await api.delete(`/statement/${kind}/${row._id}`); refresh(); } catch (e) { say(errMsg(e), "error"); }
   };
 
   const saveTransfer = async () => {
     setBusy(true);
-    try { await (transfer._id ? api.put(`/statement/fund-transfer/${transfer._id}`, transfer) : api.post("/statement/fund-transfer", transfer)); say("Transfer saved"); setTransfer(null); reload(); } catch (e) { say(errMsg(e), "error"); } finally { setBusy(false); }
+    try { await (transfer._id ? api.put(`/statement/fund-transfer/${transfer._id}`, transfer) : api.post("/statement/fund-transfer", transfer)); say("Transfer saved"); setTransfer(null); refresh(); } catch (e) { say(errMsg(e), "error"); } finally { setBusy(false); }
   };
   const removeTransfer = async (t) => {
     if (!window.confirm("Delete this transfer?")) return;
-    try { await api.delete(`/statement/fund-transfer/${t._id}`); reload(); } catch (e) { say(errMsg(e), "error"); }
+    try { await api.delete(`/statement/fund-transfer/${t._id}`); refresh(); } catch (e) { say(errMsg(e), "error"); }
   };
 
   const doReset = async () => {
@@ -93,10 +101,11 @@ export default function InstituteStatement() {
     );
   }
 
-  if (loading) return <Spinner />;
+  if (loading && !data) return <Spinner />;
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   const t = data.totals || {};
   const courseName = (row) => [row.course?.name, row.batch?.name].filter(Boolean).join(" · ");
+  const none = (what) => <p className="px-5 py-10 text-center text-sm text-gray-500">{record ? `No ${what} in ${monthName(month)}.` : rec.error || "Loading..."}</p>;
   const locked = !!tx?._id && tx.kind === "expense" && !isAdmin;
   const batchOpts = batches.filter((b) => !tx?.course || b.course?._id === tx.course);
 
@@ -110,6 +119,50 @@ export default function InstituteStatement() {
           <Button variant="secondary" icon={ArrowRightLeft} onClick={() => setTransfer({ fromAccount: "Cash", toAccount: methods.find((m) => m !== "Cash") || "Cash", amount: "", charge: "", note: "", date: todayStr() })}>Transfer</Button>
         </>} />
 
+      <MonthSummary month={month} onMonth={setMonth} data={rec.data} loading={rec.loading} error={rec.error} onRetry={rec.reload} onCopy={() => setCopying(true)} />
+
+      <div className="mb-4"><Tabs value={tab} onChange={setTab} tabs={[{ value: "expense", label: "Expenses", count: record?.expenses.length }, { value: "income", label: "Other income", count: record?.incomes.length }, { value: "fees", label: "Fee receipts", count: record?.payments.length }, { value: "transfers", label: "Transfers" }, { value: "history", label: "Closed periods" }]} /></div>
+      <Card padded={false} className="mb-8">
+        {tab === "income" && <Table rows={record?.incomes} empty={none("other income")} columns={[
+          { key: "date", label: "Date", render: (r) => fmtDate(r.date) },
+          { key: "category", label: "Category", render: (r) => <Badge color="blue">{r.category}</Badge> },
+          { key: "description", label: "Details", render: (r) => <span>{r.description}{r.receivedFrom && <span className="text-gray-400"> · from {r.receivedFrom}</span>}{courseName(r) && <span className="block text-xs text-indigo-600">{courseName(r)}</span>}</span> },
+          { key: "account", label: "Account" },
+          { key: "amount", label: "Amount", className: "text-right", render: (r) => <b className="text-emerald-700">{money(r.amount)}</b> },
+          { key: "a", label: "", className: "text-right", render: (r) => r.description?.startsWith("Book order ") ? <Badge>Book order</Badge> : <div className="flex justify-end gap-1"><Button size="sm" variant="ghost" icon={Pencil} onClick={() => openTx("income", r)} /><Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTx("income", r)} /></div> },
+        ]} />}
+        {tab === "expense" && <Table rows={record?.expenses} empty={none("expenses")} columns={[
+          { key: "date", label: "Date", render: (r) => fmtDate(r.date) },
+          { key: "category", label: "Category", render: (r) => <Badge color="red">{r.category}</Badge> },
+          { key: "description", label: "Details", render: (r) => <span>{r.description}{r.paidTo && <span className="text-gray-400"> · to {r.paidTo}</span>}{courseName(r) && <span className="block text-xs text-indigo-600">{courseName(r)}</span>}</span> },
+          { key: "account", label: "Account" },
+          { key: "amount", label: "Amount", className: "text-right", render: (r) => <b className="text-red-600">{money(r.amount)}</b> },
+          { key: "a", label: "", className: "text-right", render: (r) => <div className="flex justify-end gap-1"><Button size="sm" variant="ghost" icon={Pencil} onClick={() => openTx("expense", r)} /><Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTx("expense", r)} /></div> },
+        ]} />}
+        {tab === "fees" && <Table rows={record?.payments} empty={none("fee receipts")} columns={[
+          { key: "receiveDate", label: "Date", render: (r) => fmtDate(r.receiveDate) },
+          { key: "receiptNo", label: "Receipt", render: (r) => <span className="font-mono text-xs">{r.receiptNo}</span> },
+          { key: "studentName", label: "Student", render: (r) => <span>{r.studentName} <span className="text-xs text-gray-400">{r.studentId}</span><span className="block text-xs text-indigo-600">{r.courseSummary}</span></span> },
+          { key: "paymentMethod", label: "Account" },
+          { key: "paidAmount", label: "Amount", className: "text-right", render: (r) => <b>{money(r.paidAmount)}</b> },
+        ]} />}
+        {tab === "transfers" && <Table rows={data.recentTransfers || []} columns={[
+          { key: "date", label: "Date", render: (r) => fmtDate(r.date) },
+          { key: "route", label: "From → To", render: (r) => `${r.fromAccount} → ${r.toAccount}` },
+          { key: "note", label: "Note" },
+          { key: "charge", label: "Charge", className: "text-right", render: (r) => (r.charge ? money(r.charge) : "—") },
+          { key: "amount", label: "Amount", className: "text-right", render: (r) => <b>{money(r.amount)}</b> },
+          { key: "a", label: "", className: "text-right", render: (r) => <div className="flex justify-end gap-1">{isAdmin && <Button size="sm" variant="ghost" icon={Pencil} title="Edit" onClick={() => setTransfer({ _id: r._id, fromAccount: r.fromAccount, toAccount: r.toAccount, amount: r.amount, charge: r.charge || "", chargeAccount: r.chargeAccount === r.fromAccount ? "" : r.chargeAccount || "", note: r.note || "", date: toInputDate(r.date) })} />}<Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTransfer(r)} /></div> },
+        ]} />}
+        {tab === "history" && <Table rows={data.history || []} columns={[
+          { key: "periodStart", label: "Started", render: (r) => fmtDate(r.periodStart) },
+          { key: "openingBalances", label: "Opening", render: (r) => Object.entries(r.openingBalances || {}).map(([k, v]) => `${k}: ${money(v)}`).join(", ") },
+          { key: "closingBalances", label: "Previous closing", render: (r) => Object.entries(r.closingBalances || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${money(v)}`).join(", ") || "—" },
+          { key: "note", label: "Note" },
+        ]} />}
+      </Card>
+
+      <h2 className="mb-3 text-lg font-bold tracking-tight text-gray-900">Account totals</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-5">
         <StatCard label="In hand (all accounts)" value={money(t.inHand)} tone="indigo" />
         <StatCard label="Fee income" value={money(t.feeIncome)} tone="green" />
@@ -140,46 +193,8 @@ export default function InstituteStatement() {
         </div>
       </Card>
 
-      <div className="mb-4"><Tabs value={tab} onChange={setTab} tabs={[{ value: "income", label: "Income" }, { value: "expense", label: "Expenses" }, { value: "fees", label: "Fee receipts" }, { value: "transfers", label: "Transfers" }, { value: "history", label: "Closed periods" }]} /></div>
-      <Card padded={false}>
-        {tab === "income" && <Table rows={data.recentIncomes || []} columns={[
-          { key: "date", label: "Date", render: (r) => fmtDate(r.date) },
-          { key: "category", label: "Category", render: (r) => <Badge color="blue">{r.category}</Badge> },
-          { key: "description", label: "Details", render: (r) => <span>{r.description}{r.receivedFrom && <span className="text-gray-400"> · from {r.receivedFrom}</span>}{courseName(r) && <span className="block text-xs text-indigo-600">{courseName(r)}</span>}</span> },
-          { key: "account", label: "Account" },
-          { key: "amount", label: "Amount", className: "text-right", render: (r) => <b className="text-emerald-700">{money(r.amount)}</b> },
-          { key: "a", label: "", className: "text-right", render: (r) => r.description?.startsWith("Book order ") ? <Badge>Book order</Badge> : <div className="flex justify-end gap-1"><Button size="sm" variant="ghost" icon={Pencil} onClick={() => openTx("income", r)} /><Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTx("income", r)} /></div> },
-        ]} />}
-        {tab === "expense" && <Table rows={data.recentExpenses || []} columns={[
-          { key: "date", label: "Date", render: (r) => fmtDate(r.date) },
-          { key: "category", label: "Category", render: (r) => <Badge color="red">{r.category}</Badge> },
-          { key: "description", label: "Details", render: (r) => <span>{r.description}{r.paidTo && <span className="text-gray-400"> · to {r.paidTo}</span>}{courseName(r) && <span className="block text-xs text-indigo-600">{courseName(r)}</span>}</span> },
-          { key: "account", label: "Account" },
-          { key: "amount", label: "Amount", className: "text-right", render: (r) => <b className="text-red-600">{money(r.amount)}</b> },
-          { key: "a", label: "", className: "text-right", render: (r) => <div className="flex justify-end gap-1"><Button size="sm" variant="ghost" icon={Pencil} onClick={() => openTx("expense", r)} /><Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTx("expense", r)} /></div> },
-        ]} />}
-        {tab === "fees" && <Table rows={data.recentPayments || []} columns={[
-          { key: "receiveDate", label: "Date", render: (r) => fmtDate(r.receiveDate) },
-          { key: "receiptNo", label: "Receipt", render: (r) => <span className="font-mono text-xs">{r.receiptNo}</span> },
-          { key: "studentName", label: "Student", render: (r) => <span>{r.studentName} <span className="text-xs text-gray-400">{r.studentId}</span><span className="block text-xs text-indigo-600">{r.courseSummary}</span></span> },
-          { key: "paymentMethod", label: "Account" },
-          { key: "paidAmount", label: "Amount", className: "text-right", render: (r) => <b>{money(r.paidAmount)}</b> },
-        ]} />}
-        {tab === "transfers" && <Table rows={data.recentTransfers || []} columns={[
-          { key: "date", label: "Date", render: (r) => fmtDate(r.date) },
-          { key: "route", label: "From → To", render: (r) => `${r.fromAccount} → ${r.toAccount}` },
-          { key: "note", label: "Note" },
-          { key: "charge", label: "Charge", className: "text-right", render: (r) => (r.charge ? money(r.charge) : "—") },
-          { key: "amount", label: "Amount", className: "text-right", render: (r) => <b>{money(r.amount)}</b> },
-          { key: "a", label: "", className: "text-right", render: (r) => <div className="flex justify-end gap-1">{isAdmin && <Button size="sm" variant="ghost" icon={Pencil} title="Edit" onClick={() => setTransfer({ _id: r._id, fromAccount: r.fromAccount, toAccount: r.toAccount, amount: r.amount, charge: r.charge || "", chargeAccount: r.chargeAccount === r.fromAccount ? "" : r.chargeAccount || "", note: r.note || "", date: toInputDate(r.date) })} />}<Button size="sm" variant="ghost" icon={Trash2} className="text-red-500" onClick={() => removeTransfer(r)} /></div> },
-        ]} />}
-        {tab === "history" && <Table rows={data.history || []} columns={[
-          { key: "periodStart", label: "Started", render: (r) => fmtDate(r.periodStart) },
-          { key: "openingBalances", label: "Opening", render: (r) => Object.entries(r.openingBalances || {}).map(([k, v]) => `${k}: ${money(v)}`).join(", ") },
-          { key: "closingBalances", label: "Previous closing", render: (r) => Object.entries(r.closingBalances || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${money(v)}`).join(", ") || "—" },
-          { key: "note", label: "Note" },
-        ]} />}
-      </Card>
+      {copying && record && <CopyCostsModal data={record} methods={methods} onClose={() => setCopying(false)}
+        onSaved={(n, date, finished) => { refresh(); if (finished) { setCopying(false); setTab("expense"); say(`${n} ${n === 1 ? "expense" : "expenses"} saved`); } }} />}
 
       <Modal open={!!tx} onClose={() => setTx(null)} title={`${tx?._id ? "Edit" : "New"} ${tx?.kind === "income" ? "income" : "expense"}`}
         footer={<><Button variant="secondary" onClick={() => setTx(null)}>Cancel</Button><Button icon={Save} loading={busy} onClick={saveTx}>Save</Button></>}>
