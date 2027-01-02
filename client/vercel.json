@@ -9,6 +9,10 @@
   },
   "rewrites": [
     {
+      "source": "/admission/:id",
+      "destination": "/api/admission?id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

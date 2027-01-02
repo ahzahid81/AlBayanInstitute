@@ -20,6 +20,7 @@ const EventsPage = lazyPage(() => import("./pages/public/EventsPage"));
 const EventDetails = lazyPage(() => import("./pages/public/EventDetails"));
 const AllGallery = lazyPage(() => import("./pages/public/AllGallery"));
 const CoursesPage = lazyPage(() => import("./pages/public/CoursesPage"));
+const AdmissionPage = lazyPage(() => import("./pages/public/AdmissionPage"));
 const OrderPage = lazyPage(() => import("./pages/public/OrderPage"));
 const TrackOrder = lazyPage(() => import("./pages/public/TrackOrder"));
 const CertificateView = lazyPage(() => import("./pages/public/CertificateView"));
@@ -124,6 +125,7 @@ function App() {
         <Route path="/gallery" element={<AllGallery />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id/videos" element={<CourseVideoPage />} />
+        <Route path="/admission/:courseId" element={<AdmissionPage />} />
         <Route path="/order" element={<OrderPage />} />
         <Route path="/track-order" element={<TrackOrder />} />
         <Route path="/certificate/:token" element={<CertificateView />} />

@@ -1,51 +1,13 @@
-import { useState } from "react";
 import { X, CheckCircle2, Send } from "lucide-react";
-import api from "../services/api";
 import Bi from "./Bi";
-import { LEVELS, enrollQuestions } from "../lib/enrollQuestions";
+import { LEVELS } from "../lib/enrollQuestions";
+import useApplyForm from "../lib/useApplyForm";
 
 const input = "w-full px-4 py-3 rounded-xl border-[1.5px] border-gray-200 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none";
 
-// The signed-in student (website portal), if any.
-const signedInStudent = () => {
-  try {
-    if (!localStorage.getItem("studentToken")) return null;
-    return JSON.parse(localStorage.getItem("student")) || null;
-  } catch {
-    return null;
-  }
-};
-
 // Public enrollment request form: the admin approves the request and calls the person.
 export default function ApplyModal({ course, courses = [], onClose }) {
-  const [me] = useState(signedInStudent);
-  const [f, setF] = useState({ name: me?.name || "", mobile: me?.mobile || "", email: me?.email || "", gender: me?.gender || "", age: "", address: "", course: course?._id || "", batch: course?.batches?.[0]?._id || "", quranTilawat: "", arabicLevel: "" });
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
-  const selected = courses.find((c) => c._id === f.course) || course;
-  const batches = selected?.batches || [];
-  const ask = enrollQuestions(selected);
-  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value, ...(k === "course" ? { batch: (courses.find((c) => c._id === e.target.value)?.batches || [])[0]?._id || "" } : {}) }));
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (f.name.trim().length < 2) return setError("Please write your name. / আপনার নাম লিখুন।");
-    if (f.mobile.replace(/\D/g, "").length < 10) return setError("Please write a valid mobile number. / সঠিক মোবাইল নম্বর লিখুন।");
-    if (ask.quran && !f.quranTilawat) return setError("Please choose how your Quran tilawat is. / আপনার কুরআন তিলাওয়াত কেমন, বাছাই করুন।");
-    if (ask.arabic && !f.arabicLevel) return setError("Please choose how your Arabic is. / আপনার আরবি কেমন, বাছাই করুন।");
-    setSending(true);
-    try {
-      const token = me ? localStorage.getItem("studentToken") : null;
-      await api.post("/public/apply", { ...f, batch: f.batch || undefined, quranTilawat: ask.quran ? f.quranTilawat : "", arabicLevel: ask.arabic ? f.arabicLevel : "" }, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
-      setDone(true);
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not send. Please call us instead. / পাঠানো যায়নি। অনুগ্রহ করে আমাদের কল করুন।");
-    } finally {
-      setSending(false);
-    }
-  };
+  const { me, f, set, selected, batches, ask, sending, error, done, submit } = useApplyForm(course, courses);
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>

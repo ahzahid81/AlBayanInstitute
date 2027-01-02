@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Inbox, Phone, UserCheck, X, MessageCircle, Trash2, CheckCircle2, PhoneCall, Pencil, Plus, Save } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
+import AdmissionLinks from "../../components/AdmissionLinks";
 import { PageHeader, Card, Button, Badge, Spinner, Empty, ErrorBox, Tabs, Modal, Select, Field, Input, useFetch, fmtDateTime, errMsg, currentUser, PasswordModal } from "../../components/ui";
 
 // Steps of a request: approve it, call the person, then admit (or reject).
@@ -91,6 +92,7 @@ export default function Admissions() {
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
       <PasswordModal info={newPass} onClose={() => setNewPass(null)} />
       <PageHeader icon={Inbox} title="Enrollment Requests" subtitle="Requests sent from the website's Enroll form. Approve a request, call the person, then admit them." actions={isAdmin && <Button icon={Plus} onClick={() => openEdit(null)}>Add request</Button>} />
+      <AdmissionLinks onToast={setToast} />
       <div className="mb-5"><Tabs value={tab} onChange={setTab} tabs={[...STATUSES.map((s) => ({ value: s, label: LABEL[s], count: count(s) })), { value: "All", label: "All", count: (data || []).length }]} /></div>
       <ErrorBox error={error} onRetry={reload} />
       {loading ? <Spinner /> : list.length === 0 ? <Card><Empty icon={Inbox} title="No requests here" /></Card> : (
