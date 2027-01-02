@@ -101,7 +101,7 @@ export default function AllGallery() {
 
         <div className="text-center my-10">
           <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]">Moments in Time</h3>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Photo Gallery</h1>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 mt-3">Photo Gallery</h1>
           <StarDivider className="mt-4" />
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             Every smile, celebration and proud moment — captured for the Al Bayan Institute family.
@@ -125,7 +125,7 @@ export default function AllGallery() {
               <button
                 key={p._id}
                 onClick={() => setActive(i)}
-                className="group relative aspect-square rounded-2xl overflow-hidden border border-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="card-glow group relative aspect-square rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-shadow duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <img
                   src={fileUrl(p.photo)}
@@ -143,7 +143,8 @@ export default function AllGallery() {
 
       <footer className="relative bg-gray-950 text-gray-400 pt-8 pb-24 px-6">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.05] geo-gold" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
             <span className="text-sm font-semibold text-white">Al Bayan Institute</span>

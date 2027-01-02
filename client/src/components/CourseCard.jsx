@@ -33,19 +33,19 @@ export default function CourseCard({ course, onApply }) {
       <div className="flex flex-col flex-1 p-6 gap-4">
         <div>
           {/* Tags sit here, not on the picture, so nothing covers the thumbnail. */}
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-[11px] font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-1.5 mb-3">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-300 to-amber-400 text-indigo-950 text-[10px] font-bold uppercase tracking-wide">
               <BadgeCheck className="w-3.5 h-3.5" />
               {course.category || courseTypeLabel(course.courseType)}
             </span>
             {mode && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
                 <ModeIcon className="w-3.5 h-3.5" />
                 {mode}
               </span>
             )}
             {course.duration && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-[11px] font-semibold">
                 <Clock className="w-3.5 h-3.5" />
                 {course.duration}
               </span>

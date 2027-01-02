@@ -359,6 +359,19 @@
   pointer-events: none;
 }
 
+/* The same arches turned over, along the bottom of a dark section, in the colour of the section below */
+.arch-edge-bottom {
+  inset: auto 0 -1px;
+  transform: scaleY(-1);
+}
+
+/* Double gold hairline around a photo, like a mounted frame */
+.photo-mount {
+  padding: 0.5rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(252 211 77 / 0.7), 0 24px 48px -16px rgb(28 26 24 / 0.22);
+}
+
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
 }
@@ -369,25 +382,7 @@
   .spin-slow { animation: none; }
 }
 
-/* ===== Lanterns, star badges and arch windows (public pages) ===== */
-
-/* A hanging lantern: swings gently from its cord */
-@keyframes sway {
-  from { transform: rotate(-2.2deg); }
-  to { transform: rotate(2.2deg); }
-}
-.sway {
-  transform-origin: top center;
-  animation: sway 4.5s ease-in-out infinite alternate;
-}
-@keyframes lamp-glow {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
-}
-.lamp-glow {
-  background: radial-gradient(closest-side, rgb(252 211 77 / 0.55), rgb(252 211 77 / 0.16) 55%, transparent);
-  animation: lamp-glow 3s ease-in-out infinite alternate;
-}
+/* ===== Star badges and arch windows (public pages) ===== */
 
 /* Eight-pointed star (khatim) behind an icon */
 .khatim {
@@ -467,7 +462,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sway, .lamp-glow { animation: none; }
   .scroll-line { display: none; }
   .reveal.stagger > * { opacity: 1 !important; animation: none !important; }
   .book-3d > .book { transform: none !important; }

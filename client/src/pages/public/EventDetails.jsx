@@ -143,8 +143,8 @@ export default function EventDetails() {
         ) : (
           <article className="mt-8">
             {event.thumbnail && (
-              <div className="rounded-3xl overflow-hidden ring-1 ring-gray-900/5 shadow-xl shadow-gray-900/10 animate-fade-up">
-                <img src={fileUrl(event.thumbnail)} alt={event.title} decoding="async" className="w-full h-64 sm:h-[26rem] object-cover" />
+              <div className="photo-mount rounded-3xl animate-fade-up">
+                <img src={fileUrl(event.thumbnail)} alt={event.title} decoding="async" className="w-full h-64 sm:h-[26rem] object-cover rounded-2xl" />
               </div>
             )}
 
@@ -190,7 +190,8 @@ export default function EventDetails() {
 
       <footer className="relative bg-gray-950 text-gray-400 pt-8 pb-24 px-6 mt-auto">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.05] geo-gold" aria-hidden="true" />
+        <div className="relative max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
             <span className="text-sm font-semibold text-white">Al Bayan Institute</span>

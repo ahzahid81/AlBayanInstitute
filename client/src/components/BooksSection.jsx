@@ -26,7 +26,7 @@ export default function BooksSection() {
       <div className="relative max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]"><span className="w-6 h-px bg-gradient-to-r from-transparent to-indigo-300" aria-hidden="true" />Our books<span className="w-6 h-px bg-gradient-to-l from-transparent to-indigo-300" aria-hidden="true" /></h3>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">Qayedatul Bayan series</h2>
+          <h2 className="text-3xl sm:text-[2.75rem] sm:leading-tight font-extrabold tracking-tight text-gray-900 mt-3">Qayedatul Bayan series</h2>
           <StarDivider className="mt-4" />
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             The books we teach with, written for children learning Arabic and correct Quran reading. Order for home or

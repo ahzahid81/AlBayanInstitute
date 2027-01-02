@@ -137,11 +137,12 @@ export default function DailyReminder() {
   const left = formatLeft(nextChangeAt(slot) - now);
 
   return (
-    <section id="daily" className="relative pt-28 sm:pt-32 pb-20 sm:pb-24 px-6 scroll-mt-20 overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-950 to-purple-950">
+    <section id="daily" className="relative pt-28 sm:pt-32 pb-28 sm:pb-32 px-6 scroll-mt-20 overflow-hidden bg-gradient-to-br from-indigo-900 via-indigo-950 to-purple-950">
       <div className="pointer-events-none absolute -top-40 -right-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/30 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-48 -left-32 w-[34rem] h-[34rem] rounded-full bg-amber-500/15 blur-3xl" />
       <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
       <div className="arch-edge text-gray-50" aria-hidden="true" />
+      <div className="arch-edge arch-edge-bottom text-white" aria-hidden="true" />
 
       <div className="relative max-w-6xl mx-auto">
         <div className="text-center mb-12">

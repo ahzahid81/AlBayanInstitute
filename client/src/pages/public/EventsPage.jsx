@@ -91,7 +91,7 @@ export default function EventsPage() {
 
         <div className="text-center my-10">
           <h3 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase tracking-[0.16em]">What's Happening</h3>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">All Events</h1>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 mt-3">All Events</h1>
           <StarDivider className="mt-4" />
           <p className="text-gray-500 mt-3 max-w-2xl mx-auto text-sm leading-relaxed">
             Every celebration, competition and milestone — all in one place.
@@ -151,7 +151,8 @@ export default function EventsPage() {
 
       <footer className="relative bg-gray-950 text-gray-400 pt-8 pb-24 px-6">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.05] geo-gold" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
             <span className="text-sm font-semibold text-white">Al Bayan Institute</span>

@@ -10,7 +10,7 @@ import DailyReminder from "../../components/DailyReminder";
 import { PortalPreview } from "../../components/OnlineLearning";
 import { useSiteCopy } from "../../lib/siteMode";
 import Ornament from "../../components/Ornament";
-import { ArchCover, ArchOutline, ArchWindowDefs, Lantern, Rosette, StarBadge, StarDivider } from "../../components/Motifs";
+import { ArchCover, ArchOutline, ArchWindowDefs, Rosette, StarBadge, StarDivider } from "../../components/Motifs";
 
 import { fileUrl } from "../../components/ui";
 import {
@@ -124,10 +124,6 @@ export default function LandingPage() {
         />
         <Rosette className="spin-slow pointer-events-none absolute -left-44 xl:-left-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-indigo-300/25 md:text-indigo-300/40" />
         <Rosette className="spin-slow pointer-events-none absolute -right-44 xl:-right-28 top-44 xl:top-28 w-60 h-60 md:w-72 md:h-72 xl:w-[26rem] xl:h-[26rem] text-amber-400/25 md:text-amber-400/35" />
-        <Lantern className="left-3 sm:left-8 xl:left-[13%]" cord="h-28" size="w-9 sm:w-11 xl:w-16" />
-        <Lantern className="right-3 sm:right-8 xl:right-[13%]" cord="h-28" size="w-9 sm:w-11 xl:w-16" delay="-2.2s" />
-        <Lantern className="hidden xl:flex left-[5%]" cord="h-56" size="w-11" delay="-1.2s" />
-        <Lantern className="hidden xl:flex right-[5%]" cord="h-56" size="w-11" delay="-3.4s" />
         <div className="relative max-w-4xl mx-auto text-center animate-hero">
           <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white ring-1 ring-indigo-100 shadow-sm text-xs font-semibold text-indigo-700 uppercase tracking-wider">
             <span className="relative flex w-1.5 h-1.5">
@@ -200,20 +196,22 @@ export default function LandingPage() {
       <section id="programs" className="py-20 px-6 scroll-mt-20">
         <div className="max-w-7xl mx-auto">
           <SectionHeading eyebrow="What we teach" title="Three paths of learning" />
-          <Reveal className="stagger grid md:grid-cols-3 gap-8">
+          <Reveal className="stagger grid md:grid-cols-3 gap-4 md:gap-8">
             {[
               { title: "Arabic Language", tagline: "Read, understand and speak.", desc: "Grammar, vocabulary and reading, from the first letters to classical texts.", icon: BookOpen, color: "from-indigo-500 to-indigo-700" },
               { title: "Islamic Shariah", tagline: "Knowledge that guides daily life.", desc: "Aqidah, fiqh, hadith and seerah taught from the sources, step by step.", icon: Star, color: "from-amber-400 to-amber-600" },
               { title: "Kids Arabic", tagline: "A strong start with Qayedatul Bayan.", desc: "Our own Kids series and Tajweedul Bayan for correct Quran reading.", icon: Sprout, color: "from-purple-500 to-purple-800" },
             ].map(({ title, tagline, desc, icon: Icon, color }, i) => (
-              <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+              <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300 max-md:flex max-md:items-start max-md:gap-4 max-md:p-5">
                 <Rosette className="pointer-events-none absolute -right-20 -bottom-20 w-40 h-40 text-amber-400/40 transition duration-700 group-hover:text-amber-500/70 group-hover:rotate-45" />
                 <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                <span className="absolute top-6 right-7 text-5xl font-black text-gray-100 select-none transition-colors group-hover:text-indigo-50" aria-hidden="true">0{i + 1}</span>
+                <span className="absolute top-3 right-4 text-2xl md:top-6 md:right-7 md:text-5xl font-black text-gray-100 select-none transition-colors group-hover:text-indigo-50" aria-hidden="true">0{i + 1}</span>
                 <StarBadge icon={Icon} className={`bg-gradient-to-br ${color}`} iconClass="text-white" />
-                <h3 className="mt-5 text-xl font-bold text-gray-900">{title}</h3>
-                <p className="text-indigo-600 font-semibold text-sm mt-2">{tagline}</p>
-                <p className="text-gray-500 mt-3 text-sm leading-relaxed">{desc}</p>
+                <div className="relative min-w-0">
+                  <h3 className="md:mt-5 text-lg md:text-xl font-bold text-gray-900">{title}</h3>
+                  <p className="text-indigo-600 font-semibold text-sm mt-1 md:mt-2">{tagline}</p>
+                  <p className="text-gray-500 mt-2 md:mt-3 text-sm leading-relaxed">{desc}</p>
+                </div>
               </div>
             ))}
           </Reveal>
@@ -222,12 +220,13 @@ export default function LandingPage() {
 
       {/* Courses */}
       {(courses.loading || courseList.length > 0) && (
-        <section id="courses" className="relative pt-32 pb-24 px-6 scroll-mt-20 overflow-hidden bg-indigo-950">
+        <section id="courses" className="relative pt-32 pb-28 sm:pb-32 px-6 scroll-mt-20 overflow-hidden bg-indigo-950">
           {/* Background glow */}
           <div className="pointer-events-none absolute -top-40 -left-32 w-[32rem] h-[32rem] rounded-full bg-indigo-600/40 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-48 -right-32 w-[36rem] h-[36rem] rounded-full bg-amber-500/20 blur-3xl" />
           <div className="pointer-events-none absolute inset-0 geo-gold opacity-[0.07]" aria-hidden="true" />
           <div className="arch-edge text-white" aria-hidden="true" />
+          <div className="arch-edge arch-edge-bottom text-[#fffcef]" aria-hidden="true" />
 
           <div className="relative max-w-7xl mx-auto">
             <div className="text-center mb-16">
@@ -382,7 +381,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <SectionHeading eyebrow={copy.portalEyebrow} title="Your learning, always in view" text="Every student gets a personal online portal for lessons, homework, attendance, results and fees." />
 
-          <Reveal className="stagger grid md:grid-cols-3 gap-8">
+          <Reveal className="stagger grid md:grid-cols-3 gap-4 md:gap-8">
             {[
               { icon: PlayCircle, title: "Lesson Videos", tagline: "Watch again whenever you need.", desc: "Recorded lessons for your course, open to approved students after sign-in." },
               { icon: ClipboardCheck, title: "Lesson Quizzes", tagline: "Check what you have understood.", desc: "Short quizzes for course lessons, taken online with the result saved in your portal." },
@@ -394,13 +393,15 @@ export default function LandingPage() {
               { icon: IdCard, title: "Admit Card", tagline: "Ready, even on exam morning.", desc: "Admit cards prepared per batch before each exam." },
               { icon: QrCode, title: "Certificates", tagline: "Proof anyone can check online.", desc: "Course certificates carry a QR code that opens the certificate on this website." },
             ].map(({ icon: Icon, title, tagline, desc }) => (
-              <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300">
+              <div key={title} className="card-glow group relative overflow-hidden bg-white rounded-2xl p-8 border border-gray-200/70 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition duration-300 max-md:flex max-md:items-start max-md:gap-4 max-md:p-5">
                 <Rosette className="pointer-events-none absolute -right-20 -bottom-20 w-40 h-40 text-amber-400/40 transition duration-700 group-hover:text-amber-500/70 group-hover:rotate-45" />
                 <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-indigo-400 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <StarBadge icon={Icon} className="bg-gradient-to-br from-indigo-100 to-amber-100 group-hover:from-indigo-500 group-hover:to-indigo-700" iconClass="text-indigo-600 group-hover:text-white" />
-                <h3 className="mt-5 text-xl font-bold text-gray-900">{title}</h3>
-                <p className="text-indigo-600 font-semibold text-sm mt-2">{tagline}</p>
-                <p className="text-gray-500 mt-3 text-sm leading-relaxed">{desc}</p>
+                <div className="relative min-w-0">
+                  <h3 className="md:mt-5 text-lg md:text-xl font-bold text-gray-900">{title}</h3>
+                  <p className="text-indigo-600 font-semibold text-sm mt-1 md:mt-2">{tagline}</p>
+                  <p className="text-gray-500 mt-2 md:mt-3 text-sm leading-relaxed">{desc}</p>
+                </div>
               </div>
             ))}
           </Reveal>
@@ -412,19 +413,17 @@ export default function LandingPage() {
         <div className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 w-[48rem] h-80 rounded-full bg-indigo-100/50 blur-3xl" />
         <div className="relative max-w-7xl mx-auto">
           <SectionHeading eyebrow="Contact" title="Get in Touch" text={copy.contactText} />
-          <Reveal className="stagger grid md:grid-cols-3 gap-8">
+          <Reveal className="stagger grid lg:grid-cols-3 gap-4 xl:gap-8">
             {[
-              { icon: Phone, label: "Phone", value: "+880 1733-235384", href: "tel:+8801733235384", color: "text-emerald-600 bg-emerald-50" },
-              { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", href: "mailto:sayeedmd1980@gmail.com", color: "text-indigo-600 bg-indigo-50" },
-              { icon: MapPin, label: copy.addressLabel, value: "Subidbazar, Sylhet", color: "text-amber-600 bg-amber-50" },
-            ].map(({ icon: Icon, label, value, href, color }) => (
-              <div key={label} className="card-glow group relative flex items-start gap-4 p-6 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-110 ${color}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
+              { icon: Phone, label: "Phone", value: "+880 1733-235384", href: "tel:+8801733235384", color: "from-emerald-50 to-emerald-200", tint: "text-emerald-700" },
+              { icon: Mail, label: "Email", value: "sayeedmd1980@gmail.com", href: "mailto:sayeedmd1980@gmail.com", color: "from-indigo-50 to-indigo-200", tint: "text-indigo-600" },
+              { icon: MapPin, label: copy.addressLabel, value: "Subidbazar, Sylhet", color: "from-amber-50 to-amber-200", tint: "text-amber-700" },
+            ].map(({ icon: Icon, label, value, href, color, tint }) => (
+              <div key={label} className="card-glow group relative flex items-center gap-3 xl:gap-4 p-4 xl:p-5 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-100 transition duration-300">
+                <StarBadge icon={Icon} className={`bg-gradient-to-br ${color}`} iconClass={tint} />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{label}</p>
-                  <p className="text-gray-800 font-semibold mt-1 break-words">{href ? <a href={href} className="after:absolute after:inset-0">{value}</a> : value}</p>
+                  <p className="text-gray-800 font-semibold mt-1 break-words lg:max-xl:text-[13px]">{href ? <a href={href} className="after:absolute after:inset-0">{value}</a> : value}</p>
                 </div>
               </div>
             ))}
@@ -693,7 +692,7 @@ function SectionHeading({ eyebrow, title, text }) {
         {eyebrow}
         <span className="w-6 h-px bg-gradient-to-l from-transparent to-indigo-300" aria-hidden="true" />
       </Eyebrow>
-      <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 mt-3">{title}</h2>
+      <h2 className="text-3xl sm:text-[2.75rem] sm:leading-tight font-extrabold tracking-tight text-gray-900 mt-3">{title}</h2>
       <StarDivider className="mt-4" />
       {text && <p className="text-gray-500 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">{text}</p>}
     </Reveal>

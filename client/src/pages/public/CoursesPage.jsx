@@ -6,7 +6,6 @@ const logo = "/AlBayanLogo.png";
 import { ArrowLeft, GraduationCap, Sparkles, Phone, ChevronRight } from "lucide-react";
 import { bdYear } from "../../utils/bdTime";
 import SEO from "../../components/SEO";
-import { Lantern } from "../../components/Motifs";
 import { useSiteCopy } from "../../lib/siteMode";
 import CourseCard from "../../components/CourseCard";
 import { SITE_URL } from "../../seo/config";
@@ -84,8 +83,6 @@ export default function CoursesPage() {
         </header>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-8">
-          <Lantern className="hidden lg:flex left-[15%]" cord="h-24" size="w-14" />
-          <Lantern className="hidden lg:flex right-[15%]" cord="h-24" size="w-14" delay="-2.2s" />
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-100/70 hover:text-white transition"
@@ -187,7 +184,8 @@ export default function CoursesPage() {
 
       <footer className="relative bg-gray-950 text-gray-400 pt-8 pb-24 px-6">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.05] geo-gold" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Al Bayan Institute" className="w-8 h-8 object-contain" />
             <span className="text-sm font-semibold text-white">Al Bayan Institute</span>
