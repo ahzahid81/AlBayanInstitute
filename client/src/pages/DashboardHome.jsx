@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Users, Layers, Library, Wallet, TrendingUp, TrendingDown, AlertCircle, Inbox, Package, CheckSquare, BookOpen, UserPlus, Receipt, Clock, Trophy } from "lucide-react";
+import { LayoutDashboard, Users, Layers, Library, Wallet, TrendingUp, TrendingDown, AlertCircle, Inbox, Package, CheckSquare, BookOpen, UserPlus, Receipt, Clock, Trophy, ClipboardPen } from "lucide-react";
 import { PageHeader, Card, Button, StatCard, Spinner, ErrorBox, Badge, Empty, useFetch, money, fmtDate, fmtTime, currentUser } from "../components/ui";
 
 function BatchToday({ b }) {
@@ -49,6 +49,7 @@ export default function DashboardHome() {
     <div className="max-w-7xl mx-auto space-y-6">
       <PageHeader icon={LayoutDashboard} title={greet} subtitle={new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
         actions={<>
+          <Button variant="secondary" icon={ClipboardPen} onClick={() => navigate("/daily-summary")}>Daily summary</Button>
           <Button variant="secondary" icon={UserPlus} onClick={() => navigate("/students/admission")}>Admission</Button>
           <Button icon={Wallet} onClick={() => navigate("/finance/collect")}>Collect fee</Button>
         </>} />

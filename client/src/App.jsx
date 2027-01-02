@@ -32,6 +32,7 @@ const CourseVideoPage = lazyPage(() => import("./pages/student/CourseVideoPage")
 
 // Staff panel
 const DashboardHome = lazyPage(() => import("./pages/DashboardHome"));
+const DailySummary = lazyPage(() => import("./pages/DailySummary"));
 const Courses = lazyPage(() => import("./pages/academics/Courses"));
 const CourseForm = lazyPage(() => import("./pages/academics/CourseForm"));
 const CourseVideos = lazyPage(() => import("./pages/academics/CourseVideos"));
@@ -143,6 +144,7 @@ function App() {
         {/* Staff panel */}
         <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
           <Route path="/dashboard" element={<DashboardHome />} />
+          <Route path="/daily-summary" element={<Only roles={OFFICE}><DailySummary /></Only>} />
 
           <Route path="/academics/courses" element={<Only roles={ADMIN}><Courses /></Only>} />
           <Route path="/academics/courses/new" element={<Only roles={ADMIN}><CourseForm /></Only>} />

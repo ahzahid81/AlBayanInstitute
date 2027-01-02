@@ -41,6 +41,7 @@ import {
   ClipboardCheck,
   Trophy,
   Smartphone,
+  ClipboardPen,
 } from "lucide-react";
 
 const ALL = ["admin", "teacher", "account-manager"];
@@ -50,6 +51,7 @@ const navGroups = [
     label: "Main",
     items: [
       { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, roles: ALL },
+      { name: "Daily Summary", path: "/daily-summary", icon: ClipboardPen, roles: OFFICE },
       { name: "Daily Attendance", path: "/attendance/daily", icon: CheckSquare, roles: ALL },
       { name: "Class Log", path: "/class-log", icon: BookOpen, roles: ALL },
       { name: "Homework", path: "/homework", icon: NotebookPen, roles: ALL },
