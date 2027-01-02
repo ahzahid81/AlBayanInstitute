@@ -38,6 +38,7 @@ const CourseVideos = lazyPage(() => import("./pages/academics/CourseVideos"));
 const Batches = lazyPage(() => import("./pages/academics/Batches"));
 const BatchForm = lazyPage(() => import("./pages/academics/BatchForm"));
 const BatchDetail = lazyPage(() => import("./pages/academics/BatchDetail"));
+const ClassRoutine = lazyPage(() => import("./pages/academics/ClassRoutine"));
 const Certificates = lazyPage(() => import("./pages/academics/Certificates"));
 const Admissions = lazyPage(() => import("./pages/academics/Admissions"));
 const Students = lazyPage(() => import("./pages/students/Students"));
@@ -151,6 +152,7 @@ function App() {
           <Route path="/academics/batches/new" element={<Only roles={ADMIN}><BatchForm /></Only>} />
           <Route path="/academics/batches/:id" element={<Only roles={OFFICE}><BatchDetail /></Only>} />
           <Route path="/academics/batches/:id/edit" element={<Only roles={ADMIN}><BatchForm /></Only>} />
+          <Route path="/academics/routine" element={<ClassRoutine />} />
           <Route path="/academics/certificates" element={<Only roles={ADMIN}><Certificates /></Only>} />
           <Route path="/academics/admissions" element={<Only roles={OFFICE}><Admissions /></Only>} />
 

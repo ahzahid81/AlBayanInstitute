@@ -1,6 +1,7 @@
 const Report = require("../models/Report");
 const Batch = require("../models/Batch");
 const Course = require("../models/Course");
+const { holidayLookup } = require("../utils/holidays");
 const { fail, wrap } = require("../utils/http");
 
 // Class log: per batch per day, one entry per subject with classwork + homework.
@@ -62,7 +63,8 @@ const getPendingSummary = wrap(async (req, res) => {
   const filter = { status: "Running" };
   if (req.user.role === "teacher") filter.teachers = req.user._id;
   const batches = await Batch.find(filter).populate("course", "name subjects").populate("teachers", "name").lean();
-  const scheduled = batches.filter((b) => !b.days?.length || b.days.includes(weekday));
+  const holidayOf = await holidayLookup(String(date).slice(0, 10));
+  const scheduled = batches.filter((b) => (!b.days?.length || b.days.includes(weekday)) && !holidayOf(b._id));
   const reports = await Report.find({ batch: { $in: scheduled.map((b) => b._id) }, date }).lean();
   const done = Object.fromEntries(reports.map((r) => [r.batch.toString(), r.entries.map((e) => e.subject)]));
   const pending = scheduled

@@ -1,6 +1,7 @@
 const Attendance = require("../models/Attendance");
 const Enrollment = require("../models/Enrollment");
 const Batch = require("../models/Batch");
+const { holidayLookup } = require("../utils/holidays");
 const { fail, wrap } = require("../utils/http");
 
 // Dates are stored as Dhaka midnight of the class day.
@@ -38,9 +39,10 @@ const getBatchAttendance = wrap(async (req, res) => {
   const { batch, error } = await canUseBatch(req.user, batchId);
   if (error) return fail(res, ...error);
   const office = isOffice(req.user);
-  const [roster, records] = await Promise.all([
+  const [roster, records, holidayOf] = await Promise.all([
     rosterFor(batchId, date, office),
     Attendance.find({ batch: batchId, date: { $gte: dayStart(date), $lte: dayEnd(date) } }).lean(),
+    holidayLookup(ymd(dayStart(date))),
   ]);
   const byStudent = Object.fromEntries(records.map((r) => [r.student.toString(), r]));
   const rows = roster
@@ -55,7 +57,7 @@ const getBatchAttendance = wrap(async (req, res) => {
       recordId: byStudent[e.student._id.toString()]?._id || null,
       ...(office && { messagedAt: byStudent[e.student._id.toString()]?.messagedAt || null }),
     }));
-  res.json({ success: true, batch, date, marked: records.length > 0, rows });
+  res.json({ success: true, batch, date, marked: records.length > 0, holiday: holidayOf(batchId)?.title || "", rows });
 });
 
 // POST /attendance/mark { batch, date, records: [{ enrollment, status, remarks }] }

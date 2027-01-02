@@ -91,6 +91,7 @@ export default function DailyAttendance() {
       </Card>
       {!batch ? null : data.loading ? <Spinner /> : data.error ? <ErrorBox error={data.error} onRetry={data.reload} /> : rows.length === 0 ? <Card><Empty title="No students in this batch on this date" /></Card> : (
         <>
+          {data.data?.holiday && <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">This day is a holiday for this batch: <b>{data.data.holiday}</b>. Mark attendance only if class was held.</p>}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {data.data?.marked ? <Badge color="green">Already saved — you can change it</Badge> : <Badge color="amber">Not saved yet</Badge>}
             {STATUS.map((s) => <Badge key={s.v}>{s.v}: {count(s.v)}</Badge>)}

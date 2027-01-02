@@ -5,6 +5,8 @@ const Course = require("../models/Course");
 const Quiz = require("../models/Quiz");
 const AdmissionApplication = require("../models/AdmissionApplication");
 const NotificationState = require("../models/NotificationState");
+const { holidaysFor } = require("../utils/holidays");
+const { ymd } = require("../utils/dayRange");
 const { wrap } = require("../utils/http");
 
 // Student portal notification bell. Notifications are built on the fly from
@@ -16,6 +18,7 @@ const WINDOW_DAYS = 30;
 const MAX_ITEMS = 40;
 const MAX_READ_KEYS = 300;
 
+const dayText = (day, year) => new Date(`${day}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
 const time = (d) => (d ? new Date(d).getTime() : 0);
 
 const buildNotifications = async (student) => {
@@ -29,7 +32,8 @@ const buildNotifications = async (student) => {
   const batchIds = running.map((e) => e.batch?._id).filter(Boolean);
   const courseIds = [...new Set(running.map((e) => String(e.course?._id || "")).filter(Boolean))];
 
-  const [reports, videos, quizzes, requests] = await Promise.all([
+  const activeBatches = enrollments.filter((e) => e.status === "Active" && e.batch).map((e) => e.batch._id);
+  const [reports, videos, quizzes, requests, holidays] = await Promise.all([
     batchIds.length
       ? Report.find({ batch: { $in: batchIds }, updatedAt: { $gte: since } }).populate("batch", "name").populate("course", "name").select("batch course date entries updatedAt").lean()
       : [],
@@ -40,6 +44,7 @@ const buildNotifications = async (student) => {
       : [],
     AdmissionApplication.find({ existingStudent: student._id, status: { $in: ["Approved", "Admitted"] }, updatedAt: { $gte: since } })
       .populate("course", "name").select("course status approvedAt updatedAt").lean(),
+    activeBatches.length ? holidaysFor(activeBatches, ymd(new Date())) : [],
   ]);
 
   const videoCourseIds = [...new Set(videos.map((v) => String(v.course)))];
@@ -76,6 +81,11 @@ const buildNotifications = async (student) => {
   requests.forEach((a) => {
     if (a.status === "Admitted") return; // the enrollment above already says so
     items.push({ key: `request:${a._id}`, type: "enrollment", title: "Enrollment request approved", text: `Your request for ${a.course?.name || "a course"} was approved. The office will contact you soon.`, meta: "", at: a.approvedAt || a.updatedAt, tab: "home" });
+  });
+  holidays.forEach((h) => {
+    if (time(h.updatedAt) < since.getTime()) return;
+    // The dates are in the key, so a changed date shows as new again.
+    items.push({ key: `holiday:${h._id}:${h.from}:${h.to}`, type: "holiday", title: `Holiday: ${h.title}`, text: h.from === h.to ? `No class on ${dayText(h.from, true)}.` : `No class from ${dayText(h.from)} to ${dayText(h.to, true)}.`, meta: h.note || "", at: h.updatedAt, tab: "routine" });
   });
   if (student.approvalAt && time(student.approvalAt) >= since.getTime()) {
     items.push({ key: `account:${student._id}`, type: "enrollment", title: "Account approved", text: "Welcome! Your student account was approved by the office.", meta: "", at: student.approvalAt, tab: "home" });

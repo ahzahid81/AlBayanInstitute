@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Bell, NotebookPen, PlayCircle, ClipboardCheck, CheckCircle2, X } from "lucide-react";
+import { Bell, NotebookPen, PlayCircle, ClipboardCheck, CheckCircle2, CalendarOff, X } from "lucide-react";
 import studentApi from "../services/studentApi";
 
 // Student portal bell: homework, new videos, quizzes and enrollment news.
@@ -9,6 +9,7 @@ const ICONS = {
   homework: { icon: NotebookPen, cls: "bg-emerald-50 text-emerald-600" },
   video: { icon: PlayCircle, cls: "bg-indigo-50 text-indigo-600" },
   quiz: { icon: ClipboardCheck, cls: "bg-amber-50 text-amber-600" },
+  holiday: { icon: CalendarOff, cls: "bg-amber-50 text-amber-700" },
   enrollment: { icon: CheckCircle2, cls: "bg-rose-50 text-rose-600" },
 };
 

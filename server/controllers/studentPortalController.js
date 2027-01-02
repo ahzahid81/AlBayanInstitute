@@ -5,6 +5,8 @@ const Enrollment = require("../models/Enrollment");
 const Report = require("../models/Report");
 const { computeDues, isFallenDue } = require("../services/feeEngine");
 const { normalizeAbsent } = require("./examResultController");
+const { holidaysFor } = require("../utils/holidays");
+const { ymd } = require("../utils/dayRange");
 const { wrap } = require("../utils/http");
 
 // The signed-in student is req.student (studentAuthMiddleware).
@@ -25,6 +27,8 @@ const getDashboard = wrap(async (req, res) => {
     computeDues([s._id]),
     Payment.find({ student: s._id, isVoided: false }).sort({ receiveDate: -1 }).limit(5).lean(),
   ]);
+  const activeBatches = enrollments.filter((e) => e.status === "Active" && e.batch).map((e) => e.batch._id);
+  const holidays = activeBatches.length ? await holidaysFor(activeBatches, ymd(new Date())) : [];
   const perBatch = {};
   att.forEach((a) => {
     const k = a.batch.toString();
@@ -43,6 +47,8 @@ const getDashboard = wrap(async (req, res) => {
     recentResults: results.map(normalizeAbsent),
     fees: { outstanding, totalDue: dues.dueItems.reduce((sum, d) => sum + d.dueAmount, 0) },
     recentPayments: payments,
+    // Only when it is on now or starts within two weeks.
+    nextHoliday: holidays.find((h) => h.from <= ymd(Date.now() + 14 * 864e5)) || null,
   });
 });
 
@@ -93,4 +99,14 @@ const getDailyDiary = wrap(async (req, res) => {
   res.json({ success: true, reports });
 });
 
-module.exports = { getDashboard, getAttendance, getResults, getPaymentInfo, getDailyDiary };
+// The student's weekly classes and the holidays that touch them.
+const getRoutine = wrap(async (req, res) => {
+  const enrollments = await myEnrollments(req.student);
+  const batches = enrollments
+    .filter((e) => e.status === "Active" && e.batch && ["Running", "Upcoming"].includes(e.batch.status))
+    .map((e) => ({ ...e.batch, course: e.course }));
+  const holidays = batches.length ? await holidaysFor(batches.map((b) => b._id), ymd(new Date())) : [];
+  res.json({ success: true, batches, holidays });
+});
+
+module.exports = { getRoutine, getDashboard, getAttendance, getResults, getPaymentInfo, getDailyDiary };

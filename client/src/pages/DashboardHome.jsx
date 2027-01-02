@@ -8,7 +8,7 @@ function BatchToday({ b }) {
     <div className="rounded-2xl border border-gray-200/70 bg-white p-4 shadow-sm shadow-gray-900/[0.03] transition duration-200 hover:shadow-md hover:-translate-y-0.5 hover:border-indigo-100">
       <div className="flex justify-between gap-2">
         <div className="min-w-0"><p className="text-xs text-indigo-600 font-semibold truncate">{b.course}</p><Link to={`/academics/batches/${b._id}`} className="font-bold text-gray-900 truncate block">{b.name}</Link></div>
-        {b.classToday ? <Badge color="indigo">Class today</Badge> : <Badge>No class</Badge>}
+        {b.classToday ? <Badge color="indigo">Class today</Badge> : b.holiday ? <Badge color="amber">Holiday</Badge> : <Badge>No class</Badge>}
       </div>
       <p className="text-xs text-gray-500 mt-1 flex items-center gap-1"><Clock className="w-3 h-3" />{b.days?.join(", ") || "Every day"}{b.startTime ? ` · ${fmtTime(b.startTime)}` : ""} · {b.enrolled} students</p>
       <div className="flex flex-wrap gap-2 mt-3">

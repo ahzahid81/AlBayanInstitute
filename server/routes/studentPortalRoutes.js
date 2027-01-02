@@ -8,6 +8,7 @@ const {
   getResults,
   getPaymentInfo,
   getDailyDiary,
+  getRoutine,
 } = require("../controllers/studentPortalController");
 const { changeStudentPassword } = require("../controllers/authController");
 const { passwordLimiter } = require("../middlewares/security");
@@ -22,6 +23,7 @@ router.get("/attendance", protectStudent, getAttendance);
 router.get("/results", protectStudent, getResults);
 router.get("/payments", protectStudent, getPaymentInfo);
 router.get("/diary", protectStudent, getDailyDiary);
+router.get("/routine", protectStudent, getRoutine);
 router.get("/videos", protectStudent, getStudentVideos);
 // Lesson quizzes under a course video (no certificate).
 router.get("/quiz-points", protectStudent, myQuizPoints);

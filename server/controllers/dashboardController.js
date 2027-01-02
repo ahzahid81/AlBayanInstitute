@@ -11,6 +11,7 @@ const Report = require("../models/Report");
 const AdmissionApplication = require("../models/AdmissionApplication");
 const Order = require("../models/Order");
 const { computeDues, isFallenDue } = require("../services/feeEngine");
+const { holidayLookup } = require("../utils/holidays");
 const { wrap } = require("../utils/http");
 
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -22,10 +23,11 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0
 const batchCards = async (batches) => {
   const { s, e } = dayRange();
   const ids = batches.map((b) => b._id);
-  const [counts, att, logs] = await Promise.all([
+  const [counts, att, logs, holidayOf] = await Promise.all([
     Enrollment.aggregate([{ $match: { batch: { $in: ids }, status: "Active" } }, { $group: { _id: "$batch", n: { $sum: 1 } } }]),
     Attendance.aggregate([{ $match: { batch: { $in: ids }, date: { $gte: s, $lte: e } } }, { $group: { _id: { b: "$batch", st: "$status" }, n: { $sum: 1 } } }]),
     Report.find({ batch: { $in: ids }, date: ymd(new Date()) }).select("batch entries.subject").lean(),
+    holidayLookup(ymd(new Date())),
   ]);
   const cMap = Object.fromEntries(counts.map((c) => [c._id.toString(), c.n]));
   const logMap = Object.fromEntries(logs.map((l) => [l.batch.toString(), l.entries.length]));
@@ -36,7 +38,8 @@ const batchCards = async (batches) => {
     att.filter((x) => x._id.b.toString() === k).forEach((x) => { a[x._id.st.toLowerCase()] = x.n; });
     return {
       _id: b._id, name: b.name, code: b.code, course: b.course?.name, days: b.days, startTime: b.startTime, endTime: b.endTime, capacity: b.capacity,
-      classToday: !b.days?.length || b.days.includes(today),
+      classToday: (!b.days?.length || b.days.includes(today)) && !holidayOf(b._id),
+      holiday: holidayOf(b._id)?.title || "",
       enrolled: cMap[k] || 0,
       attendance: { ...a, marked: a.present + a.absent + a.late + a.leave > 0 },
       classLogEntries: logMap[k] || 0,

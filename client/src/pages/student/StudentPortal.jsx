@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BarChart3, BookOpen, LogOut, Clock, Users, MapPin, Receipt, Phone, Video, ClipboardCheck, CheckCircle2, PlayCircle } from "lucide-react";
+import { BarChart3, BookOpen, LogOut, Clock, Users, MapPin, Receipt, Phone, Video, ClipboardCheck, CheckCircle2, PlayCircle, CalendarOff } from "lucide-react";
 import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
 import { bn, bnNum } from "../../lib/bangla";
 import StudentHomework from "./StudentHomework";
 import ProgressReport from "../../components/ProgressReport";
+import { WeekRoutine, HolidayList, PrintRoutine } from "../../components/ClassRoutineView";
+import { dayRangeText } from "../../lib/routine";
 import NotificationBell from "../../components/NotificationBell";
 import MobilePay from "../../components/MobilePay";
 import ChangePassword from "../../components/ChangePassword";
@@ -21,9 +23,15 @@ function usePortal(path, enabled = true) {
   return state;
 }
 
-function Home({ d }) {
+function Home({ d, onOpen }) {
+  const h = d.nextHoliday;
   return (
     <div className="space-y-5">
+      {h && (
+        <button onClick={() => onOpen("routine")} className="w-full text-left flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100/70 transition">
+          <CalendarOff className="w-5 h-5 flex-shrink-0 text-amber-700" /><span><b>Holiday: {h.title}</b> · {dayRangeText(h.from, h.to)}</span>
+        </button>
+      )}
       <div className="grid sm:grid-cols-3 gap-4">
         <Card><p className="text-xs text-gray-500">My courses</p><p className="text-2xl font-bold">{d.enrollments.filter((e) => e.status === "Active").length}</p></Card>
         <Card><p className="text-xs text-gray-500">Fees due now</p><p className={`text-2xl font-bold ${d.fees.outstanding > 0 ? "text-red-600" : "text-emerald-600"}`}>{money(d.fees.outstanding)}</p></Card>
@@ -120,6 +128,19 @@ function Fees() {
           { key: "a", label: "", className: "text-right", render: (p) => <Link to={`/payment/receipt/${p._id}`} className="inline-flex items-center gap-1 text-indigo-600 text-sm font-semibold"><Receipt className="w-4 h-4" />View</Link> },
         ]} />
       </Card>
+    </div>
+  );
+}
+
+function Routine() {
+  const { data, loading, error } = usePortal("/student-portal/routine");
+  if (loading) return <Spinner />;
+  if (error) return <ErrorBox error={error} />;
+  if (!data.batches.length) return <Card><Empty icon={Clock} title="No classes yet" text="Your weekly classes will show here when you join a batch." /></Card>;
+  return (
+    <div className="space-y-5">
+      <Card title="This week" actions={<PrintRoutine batches={data.batches} holidays={data.holidays} />}><WeekRoutine batches={data.batches} holidays={data.holidays} /></Card>
+      <Card title="Holidays"><HolidayList holidays={data.holidays} batches={data.batches} /></Card>
     </div>
   );
 }
@@ -277,9 +298,10 @@ export default function StudentPortal() {
       </header>
       <main className="max-w-6xl mx-auto px-4 py-6">
         <div className="mb-5 overflow-x-auto"><Tabs value={tab} onChange={setTab} tabs={[
-          { value: "home", label: "Home" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "homework", label: "Homework" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "কুইজ" }, { value: "report", label: "Progress report" },
+          { value: "home", label: "Home" }, { value: "routine", label: "Class routine" }, { value: "fees", label: "Fees" }, { value: "attendance", label: "Attendance" }, { value: "results", label: "Results" }, { value: "diary", label: "Class diary" }, { value: "homework", label: "Homework" }, { value: "videos", label: "Videos" }, { value: "quizzes", label: "কুইজ" }, { value: "report", label: "Progress report" },
         ]} /></div>
-        {tab === "home" && (dash.loading ? <Spinner /> : dash.error ? <ErrorBox error={dash.error} /> : <Home d={dash.data} />)}
+        {tab === "home" && (dash.loading ? <Spinner /> : dash.error ? <ErrorBox error={dash.error} /> : <Home d={dash.data} onOpen={setTab} />)}
+        {tab === "routine" && <Routine />}
         {tab === "fees" && <Fees />}
         {tab === "attendance" && <Attendance />}
         {tab === "results" && <Results />}
