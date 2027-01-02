@@ -10,6 +10,12 @@ const quizAttemptSchema = new mongoose.Schema(
     status: { type: String, enum: ["InProgress", "Submitted", "Cancelled"], default: "InProgress" },
     cancelledBy: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher", default: null },
     cancelledAt: { type: Date, default: null },
+    // Another try given after the quiz closed: this student's own time for it.
+    retryOpensAt: { type: Date, default: null },
+    retryClosesAt: { type: Date, default: null },
+    // The student left the quiz (another tab or app), so it was cancelled: no points.
+    leftAt: { type: Date, default: null },
+    closesAt: { type: Date, default: null }, // the quiz's closing time when this attempt started
     questionIds: { type: [mongoose.Schema.Types.ObjectId], default: [] }, // the questions this student got, in order
     answers: { type: [Number], default: [] }, // chosen option per question, -1 = skipped
     score: { type: Number, default: 0 },

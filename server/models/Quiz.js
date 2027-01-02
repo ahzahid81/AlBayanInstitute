@@ -29,6 +29,9 @@ const quizSchema = new mongoose.Schema(
     questionsPerAttempt: { type: Number, default: 0, min: 0 },
     allowRetake: { type: Boolean, default: false },
     isPublished: { type: Boolean, default: false },
+    // A published quiz can be taken only between these times. Empty = no fixed time.
+    opensAt: { type: Date, default: null },
+    closesAt: { type: Date, default: null },
     questions: { type: [questionSchema], default: [] },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher", default: null },
     // A ready-made quiz (data/quizBank.js) that updates itself when its bank changes.

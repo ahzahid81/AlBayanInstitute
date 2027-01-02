@@ -8,6 +8,7 @@ const CourseVideo = require("../models/CourseVideo");
 const { buildFromTemplate, templateList } = require("../data/quizBank");
 const { wrap, fail } = require("../utils/http");
 const { ensureLessonQuizzesSynced, templateHash } = require("../utils/quizSync");
+const { phaseOf, windowFor, readWindow, bnWindow } = require("../utils/quizWindow");
 
 const GRACE_MS = 2 * 60 * 1000; // a slow connection may submit a little after the timer ends
 
@@ -59,7 +60,14 @@ const summary = (q) => ({
 // Questions for a student: never the right answers.
 const studentQuestions = (list) => (list || []).map((x) => ({ _id: x._id, text: x.text, textBn: x.textBn, options: x.options, marks: x.marks }));
 
-const deadlineOf = (quiz, attempt) => (quiz.timeLimit > 0 ? new Date(new Date(attempt.startedAt).getTime() + quiz.timeLimit * 60000) : null);
+// When an attempt must end: its own time limit, or the quiz's closing time if that comes first.
+const deadlineOf = (quiz, attempt) => {
+  const ends = [];
+  if (quiz.timeLimit > 0) ends.push(new Date(attempt.startedAt).getTime() + quiz.timeLimit * 60000);
+  if (attempt.closesAt) ends.push(new Date(attempt.closesAt).getTime());
+  return ends.length ? new Date(Math.min(...ends)) : null;
+};
+const NO_TIME = "Set the quiz's date and time before publishing";
 
 const readQuiz = (body = {}) => {
   const data = {};
@@ -82,6 +90,11 @@ const readQuiz = (body = {}) => {
   data.questionsPerAttempt = per;
   data.allowRetake = false; // every quiz can be taken only once
   data.isPublished = bool(body.isPublished);
+  if (body.opensAt || body.closesAt) {
+    const time = readWindow(body);
+    if (time.error) return { error: time.error };
+    Object.assign(data, time);
+  }
 
   const list = Array.isArray(body.questions) ? body.questions : [];
   if (list.length > 300) return { error: "A quiz can have at most 300 questions" };
@@ -119,6 +132,8 @@ const listQuizzes = wrap(async (req, res) => {
   res.json(quizzes.map((q) => ({
     ...summary(q),
     isPublished: q.isPublished,
+    opensAt: q.opensAt || null,
+    closesAt: q.closesAt || null,
     createdAt: q.createdAt,
     attempts: map[q._id.toString()]?.attempts || 0,
     passed: map[q._id.toString()]?.passed || 0,
@@ -144,6 +159,7 @@ const createQuiz = wrap(async (req, res) => {
   if (error) return fail(res, 400, error);
   const videoError = await checkVideo(data);
   if (videoError) return fail(res, 400, videoError);
+  if (data.isPublished && !data.closesAt) return fail(res, 400, NO_TIME);
   const quiz = await Quiz.create({ ...data, createdBy: req.user?._id || null });
   res.status(201).json({ success: true, quiz });
 });
@@ -156,6 +172,7 @@ const updateQuiz = wrap(async (req, res) => {
   const videoError = await checkVideo(data);
   if (videoError) return fail(res, 400, videoError);
   Object.assign(quiz, data);
+  if (quiz.isPublished && !quiz.closesAt) return fail(res, 400, NO_TIME);
   await quiz.save();
   res.json({ success: true, quiz });
 });
@@ -208,9 +225,23 @@ const setPublished = wrap(async (req, res) => {
   if (!quiz) return fail(res, 404, "Quiz not found");
   const on = bool(req.body.isPublished);
   if (on && !quiz.questions.length) return fail(res, 400, "Add at least one question before publishing");
+  if (on && !quiz.closesAt) return fail(res, 400, NO_TIME);
   quiz.isPublished = on;
   await quiz.save();
   res.json({ success: true, isPublished: quiz.isPublished });
+});
+
+// Sets when the quiz opens and closes, and publishes it for that time.
+const setSchedule = wrap(async (req, res) => {
+  const quiz = await Quiz.findById(req.params.id);
+  if (!quiz) return fail(res, 404, "Quiz not found");
+  if (!quiz.questions.length) return fail(res, 400, "Add at least one question before publishing");
+  const time = readWindow(req.body);
+  if (time.error) return fail(res, 400, time.error);
+  if (time.closesAt <= new Date()) return fail(res, 400, "That time has already passed");
+  Object.assign(quiz, time, { isPublished: true });
+  await quiz.save();
+  res.json({ success: true, opensAt: quiz.opensAt, closesAt: quiz.closesAt });
 });
 
 const deleteQuiz = wrap(async (req, res) => {
@@ -228,12 +259,12 @@ const listAttempts = wrap(async (req, res) => {
   const quiz = await Quiz.findById(req.params.id).populate("course", "name nameBn").populate("video", "title").lean();
   if (!quiz) return fail(res, 404, "Quiz not found");
   const attempts = await QuizAttempt.find({ quiz: quiz._id, status: { $in: ["Submitted", "InProgress"] } })
-    .select("student status studentName studentNameBn studentCode score totalMarks passMark passed certificateNo startedAt submittedAt")
+    .select("student status studentName studentNameBn studentCode score totalMarks passMark passed certificateNo startedAt submittedAt leftAt")
     .populate("student", "name studentId")
     .sort({ startedAt: -1 })
     .lean();
   res.json({
-    quiz: summary(quiz),
+    quiz: { ...summary(quiz), opensAt: quiz.opensAt || null, closesAt: quiz.closesAt || null, isOver: phaseOf(quiz) === "closed" },
     // An attempt whose time ran out has no saved name, so take it from the student.
     attempts: attempts.map((a) => ({ ...a, student: a.student?._id || null, studentName: a.studentName || a.student?.name || "", studentCode: a.studentCode || a.student?.studentId || "" })),
   });
@@ -246,9 +277,18 @@ const allowRetry = wrap(async (req, res) => {
   const attempt = await QuizAttempt.findOne({ _id: attemptId, quiz: id, status: { $in: ["Submitted", "InProgress"] } }).select("student certificateNo").lean();
   if (!attempt) return fail(res, 404, "This result was not found. Refresh the page.");
   if (attempt.certificateNo) return fail(res, 400, "A certificate was given for this result, so it cannot be taken again.");
+  // After the quiz has closed, the student needs a time of their own.
+  const quiz = await Quiz.findById(id).select("opensAt closesAt").lean();
+  if (!quiz) return fail(res, 404, "Quiz not found");
+  let time = {};
+  if (phaseOf(quiz) === "closed") {
+    time = readWindow(req.body);
+    if (time.error) return fail(res, 400, time.error);
+    if (time.closesAt <= new Date()) return fail(res, 400, "That time has already passed");
+  }
   await QuizAttempt.updateMany(
     { quiz: id, student: attempt.student, status: { $in: ["Submitted", "InProgress"] } },
-    { $set: { status: "Cancelled", cancelledBy: req.user?._id || null, cancelledAt: new Date() } }
+    { $set: { status: "Cancelled", cancelledBy: req.user?._id || null, cancelledAt: new Date(), retryOpensAt: time.opensAt || null, retryClosesAt: time.closesAt || null } }
   );
   res.json({ success: true, message: "The student can take this quiz again." });
 });
@@ -426,6 +466,14 @@ const studentCertificate = wrap(async (req, res) => {
 
 /* ---------------- LESSON QUIZZES (under a course video) ---------------- */
 
+// The times the admin gave this student with another try, by quiz id (the newest one).
+const retryTimes = async (studentId, quizIds) => {
+  const rows = await QuizAttempt.find({ student: studentId, quiz: { $in: quizIds }, status: "Cancelled" })
+    .select("quiz retryOpensAt retryClosesAt").sort({ cancelledAt: 1 }).lean();
+  return Object.fromEntries(rows.map((a) => [String(a.quiz), { opensAt: a.retryOpensAt, closesAt: a.retryClosesAt }]));
+};
+const myWindow = async (quiz, studentId) => windowFor(quiz, (await retryTimes(studentId, [quiz._id]))[String(quiz._id)]);
+
 // Published lesson quizzes of these videos, with the student's own results,
 // keyed by video id. Used by the student portal's video list.
 const lessonQuizzesFor = async (student, videoIds) => {
@@ -467,6 +515,12 @@ const reviewOf = (quiz, attempt) => attemptQuestions(quiz, attempt).map((q, i) =
   _id: q._id, text: q.text, textBn: q.textBn, options: q.options, correct: q.correct, chosen: attempt.answers?.[i] ?? -1,
 }));
 
+// A finished attempt for the student. A cancelled one does not show the right
+// answers, because the admin may give another try.
+const lessonResult = (quiz, a) => ({
+  score: a.score, totalMarks: a.totalMarks, submittedAt: a.submittedAt, cancelled: Boolean(a.leftAt), review: a.leftAt ? [] : reviewOf(quiz, a),
+});
+
 const lessonAttemptOut = (quiz, attempt) => ({ _id: attempt._id, startedAt: attempt.startedAt, deadline: deadlineOf(quiz, attempt), questions: studentQuestions(attemptQuestions(quiz, attempt)) });
 
 // The quiz under a video: a running attempt's questions, or the last result.
@@ -480,7 +534,8 @@ const lessonQuiz = wrap(async (req, res) => {
   res.json({
     enrolled,
     attempt: running && enrolled ? lessonAttemptOut(quiz, running) : null,
-    lastResult: last ? { score: last.score, totalMarks: last.totalMarks, submittedAt: last.submittedAt, review: reviewOf(quiz, last) } : null,
+    lastResult: last ? lessonResult(quiz, last) : null,
+    window: await myWindow(quiz, req.student._id),
     serverTime: new Date(),
   });
 });
@@ -495,21 +550,28 @@ const startLessonQuiz = wrap(async (req, res) => {
   if (!attempt) {
     const done = await QuizAttempt.countDocuments({ quiz: quiz._id, student: req.student._id, status: "Submitted" });
     if (done) return fail(res, 400, "আপনি এই কুইজটি আগেই দিয়েছেন। এটি একবারই দেওয়া যায়।");
+    const time = await myWindow(quiz, req.student._id);
+    const phase = phaseOf(time);
+    if (phase === "soon") return fail(res, 400, `কুইজটি এখনো শুরু হয়নি। সময়: ${bnWindow(time)}।`);
+    if (phase === "closed") return fail(res, 400, "এই কুইজের সময় শেষ হয়ে গেছে।");
     const drawn = shuffled(quiz.questions).slice(0, perAttempt(quiz)).map((q) => q._id);
-    attempt = await QuizAttempt.create({ quiz: quiz._id, student: req.student._id, questionIds: drawn, startedAt: new Date() });
+    attempt = await QuizAttempt.create({ quiz: quiz._id, student: req.student._id, questionIds: drawn, startedAt: new Date(), closesAt: time.closesAt });
   }
   res.json({ success: true, attempt: lessonAttemptOut(quiz, attempt), serverTime: new Date() });
 });
 
-// Grades the attempt and shows the right answers. No certificate.
+// Grades the attempt and shows the right answers. No certificate. A student who
+// left the quiz ({ left: true }) gets no points: the quiz is cancelled.
 const submitLessonQuiz = wrap(async (req, res) => {
   const quiz = await loadLessonQuiz(req.params.id);
   if (!quiz) return fail(res, 404, "এই কুইজটি এখন পাওয়া যাচ্ছে না।");
   const attempt = await QuizAttempt.findOne({ quiz: quiz._id, student: req.student._id, status: "InProgress" });
   if (!attempt) return fail(res, 400, "কুইজ শুরু করতে \"কুইজ শুরু করুন\" চাপুন।");
   if (!mayTake(quiz, await enrolledCourses(req.student))) return fail(res, 403, NOT_ENROLLED_BN);
+  if (await QuizAttempt.exists({ quiz: quiz._id, student: req.student._id, status: "Submitted" })) return fail(res, 400, "আপনি এই কুইজটি আগেই দিয়েছেন। এটি একবারই দেওয়া যায়।");
   if (await expireIfLate(quiz, attempt)) return fail(res, 400, "এই কুইজের সময় শেষ হয়ে গেছে।");
 
+  const left = req.body?.left === true;
   const given = req.body && typeof req.body.answers === "object" && req.body.answers ? req.body.answers : {};
   let score = 0;
   const asked = attemptQuestions(quiz, attempt);
@@ -520,6 +582,7 @@ const submitLessonQuiz = wrap(async (req, res) => {
     if (choice === q.correct) score += Number(q.marks) || 0;
     return choice;
   });
+  if (left) score = 0;
   const student = req.student;
   Object.assign(attempt, {
     status: "Submitted",
@@ -527,7 +590,8 @@ const submitLessonQuiz = wrap(async (req, res) => {
     score,
     totalMarks: totalOf(asked),
     passMark: quiz.passMark,
-    passed: score >= quiz.passMark,
+    passed: !left && score >= quiz.passMark,
+    leftAt: left ? new Date() : null,
     quizTitle: quiz.title,
     quizTitleBn: quiz.titleBn,
     studentName: student.name,
@@ -536,7 +600,7 @@ const submitLessonQuiz = wrap(async (req, res) => {
     submittedAt: new Date(),
   });
   await attempt.save();
-  res.json({ success: true, result: { score, totalMarks: attempt.totalMarks, submittedAt: attempt.submittedAt, review: reviewOf(quiz, attempt) } });
+  res.json({ success: true, result: lessonResult(quiz, attempt) });
 });
 
 /* ---------------- QUIZ POINTS ---------------- */
@@ -552,9 +616,9 @@ const lessonQuizzesOf = async (courseIds, onlyPublished) => {
   const filter = { course: { $in: courseIds }, video: { $ne: null } };
   if (onlyPublished) filter.isPublished = true;
   await ensureLessonQuizzesSynced();
-  const quizzes = await Quiz.find(filter).select("course video title titleBn isPublished questionsPerAttempt questions.marks").populate("video", "title order createdAt").lean();
+  const quizzes = await Quiz.find(filter).select("course video title titleBn isPublished opensAt closesAt questionsPerAttempt questions.marks").populate("video", "title order createdAt").lean();
   return quizzes
-    .map((q) => ({ _id: q._id, course: String(q.course), video: q.video?._id || null, videoTitle: q.video?.title || "", order: q.video?.order ?? 9999, title: q.title, titleBn: q.titleBn, isPublished: q.isPublished, totalMarks: attemptMarks(q) }))
+    .map((q) => ({ _id: q._id, course: String(q.course), video: q.video?._id || null, videoTitle: q.video?.title || "", order: q.video?.order ?? 9999, title: q.title, titleBn: q.titleBn, isPublished: q.isPublished, opensAt: q.opensAt || null, closesAt: q.closesAt || null, totalMarks: attemptMarks(q) }))
     .sort((a, b) => a.order - b.order);
 };
 
@@ -562,7 +626,7 @@ const lessonQuizzesOf = async (courseIds, onlyPublished) => {
 const scoresOf = async (quizIds, studentFilter = {}) => {
   const rows = await QuizAttempt.aggregate([
     { $match: { quiz: { $in: quizIds }, status: "Submitted", ...studentFilter } },
-    { $group: { _id: { student: "$student", quiz: "$quiz" }, best: { $max: "$score" }, name: { $last: "$studentName" }, code: { $last: "$studentCode" } } },
+    { $group: { _id: { student: "$student", quiz: "$quiz" }, best: { $max: "$score" }, leftAt: { $max: "$leftAt" }, name: { $last: "$studentName" }, code: { $last: "$studentCode" } } },
   ]);
   return rows;
 };
@@ -574,13 +638,15 @@ const myQuizPoints = wrap(async (req, res) => {
   const quizzes = await lessonQuizzesOf(courseIds, true);
   const scores = await scoresOf(quizzes.map((q) => q._id), { student: req.student._id });
   const score = Object.fromEntries(scores.map((r) => [String(r._id.quiz), r.best]));
+  const cancelled = new Set(scores.filter((r) => r.leftAt).map((r) => String(r._id.quiz)));
+  const retries = await retryTimes(req.student._id, quizzes.map((q) => q._id));
   const courses = await Course.find({ _id: { $in: [...new Set(quizzes.map((q) => q.course))] } }).select("name nameBn").lean();
   res.json({
     success: true,
     pointsForFull: POINTS_FOR_FULL,
     examMarks: QUIZ_EXAM_MARKS,
     courses: courses.map((c) => {
-      const list = quizzes.filter((q) => q.course === String(c._id)).map((q) => ({ ...q, score: score[String(q._id)] ?? null }));
+      const list = quizzes.filter((q) => q.course === String(c._id)).map((q) => ({ ...q, ...windowFor(q, retries[String(q._id)]), score: score[String(q._id)] ?? null, cancelled: cancelled.has(String(q._id)) }));
       const points = list.reduce((t, q) => t + (q.score || 0), 0);
       return { _id: c._id, name: c.name, nameBn: c.nameBn, quizzes: list, points, taken: list.filter((q) => q.score !== null).length, marks: marksFor(points) };
     }),
@@ -611,7 +677,7 @@ const quizPoints = wrap(async (req, res) => {
 });
 
 module.exports = {
-  listQuizzes, getQuiz, createQuiz, listTemplates, createFromTemplate, updateQuiz, setPublished, deleteQuiz, listAttempts, allowRetry,
+  listQuizzes, getQuiz, createQuiz, listTemplates, createFromTemplate, updateQuiz, setPublished, setSchedule, deleteQuiz, listAttempts, allowRetry,
   publicQuizzes, verifyCertificate,
   studentQuizList, studentQuiz, startQuiz, submitQuiz, studentCertificate,
   lessonQuizzesFor, lessonQuiz, startLessonQuiz, submitLessonQuiz,

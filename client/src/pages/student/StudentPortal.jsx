@@ -4,6 +4,7 @@ import { BarChart3, BookOpen, LogOut, Clock, Users, MapPin, Receipt, Phone, Vide
 import studentApi from "../../services/studentApi";
 import VideoLibrary from "../../components/VideoLibrary";
 import { bn, bnNum } from "../../lib/bangla";
+import { bnWindow, phaseOf } from "../../lib/quizTime";
 import StudentHomework from "./StudentHomework";
 import ProgressReport from "../../components/ProgressReport";
 import { WeekRoutine, HolidayList, PrintRoutine } from "../../components/ClassRoutineView";
@@ -238,12 +239,17 @@ function Quizzes() {
             <ul className="mt-4 divide-y divide-gray-100 border-t border-gray-100">
               {c.quizzes.map((q, i) => (
                 <li key={q._id} className="py-3 flex items-center gap-3">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${q.score !== null ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-400"}`}>{q.score !== null ? <CheckCircle2 className="w-5 h-5" /> : <ClipboardCheck className="w-5 h-5" />}</span>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${q.score !== null && !q.cancelled ? "bg-emerald-50 text-emerald-600" : "bg-gray-100 text-gray-400"}`}>{q.score !== null && !q.cancelled ? <CheckCircle2 className="w-5 h-5" /> : <ClipboardCheck className="w-5 h-5" />}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] text-gray-400">পাঠ {bnNum(i + 1)}{q.videoTitle ? ` · ${q.videoTitle}` : ""}</p>
                     <p className="text-sm font-semibold text-gray-900 leading-snug">{q.titleBn || bn(q.title)}</p>
+                    {q.closesAt && q.score === null && <p className="text-xs text-gray-500 mt-0.5">সময়: {bnWindow(q)}</p>}
                   </div>
-                  {q.score !== null ? (
+                  {q.cancelled ? (
+                    <span className="text-sm font-bold text-red-700 whitespace-nowrap">বাতিল হয়েছে</span>
+                  ) : q.score === null && phaseOf(q) !== "open" ? (
+                    <span className="text-xs font-semibold text-gray-500 whitespace-nowrap">{phaseOf(q) === "soon" ? "এখনো শুরু হয়নি" : "সময় শেষ"}</span>
+                  ) : q.score !== null ? (
                     <span className="text-sm font-bold text-emerald-700 whitespace-nowrap">{bnNum(q.score)} / {bnNum(q.totalMarks)} পয়েন্ট</span>
                   ) : (
                     <Link to={`/courses/${c._id}/videos${q.video ? `?video=${q.video}` : ""}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 whitespace-nowrap"><PlayCircle className="w-4 h-4" />কুইজ দিন</Link>

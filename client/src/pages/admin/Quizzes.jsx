@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Pencil, Trash2, Eye, EyeOff, ClipboardCheck, BarChart3, Sparkles } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, ClipboardCheck, BarChart3, Sparkles, Clock } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Button, Badge, Spinner, Empty, ErrorBox, Modal, Field, Input, Select, useFetch, errMsg } from "../../components/ui";
+import QuizTimeFields from "../../components/QuizTimeFields";
+import { enWindow, phaseOf, toFields, toWindow } from "../../lib/quizTime";
+
+const PHASE = { soon: ["blue", "Scheduled"], open: ["green", "Open now"], closed: ["gray", "Closed"] };
 
 // Admin: the website quizzes. A lesson quiz (linked to a course video) is
 // shown to enrolled students under that video once published. Other quizzes
@@ -15,6 +19,8 @@ export default function Quizzes() {
   const quizzes = data || [];
   const [ready, setReady] = useState(null); // { template, course, video, timeLimit } while the modal is open
   const [adding, setAdding] = useState(false);
+  const [timing, setTiming] = useState(null); // { quiz, fields } while the time modal is open
+  const [savingTime, setSavingTime] = useState(false);
   const templates = useFetch("/quizzes/templates", { initial: [] });
   const courses = useFetch("/courses?all=1", { initial: [] });
   const readyTemplate = ready && (templates.data || []).find((x) => x.key === ready.template);
@@ -42,6 +48,21 @@ export default function Quizzes() {
       setToast({ message: errMsg(e), type: "error" });
     } finally {
       setAdding(false);
+    }
+  };
+
+  const openTime = (quiz) => setTiming({ quiz, fields: phaseOf(quiz) === "closed" ? { ...toFields(quiz), date: "" } : toFields(quiz) });
+  const saveTime = async () => {
+    setSavingTime(true);
+    try {
+      await api.patch(`/quizzes/${timing.quiz._id}/schedule`, toWindow(timing.fields));
+      setTiming(null);
+      setToast({ message: "Quiz time saved. It opens and closes by itself.", type: "success" });
+      reload();
+    } catch (e) {
+      setToast({ message: errMsg(e), type: "error" });
+    } finally {
+      setSavingTime(false);
     }
   };
 
@@ -88,18 +109,21 @@ export default function Quizzes() {
                   <h3 className="font-semibold text-gray-900 flex items-center gap-2 flex-wrap">
                     {q.title}
                     {q.isPublished ? <Badge color="green"><Eye className="w-3 h-3" /> On website</Badge> : <Badge color="amber"><EyeOff className="w-3 h-3" /> Hidden</Badge>}
+                    {q.isPublished && q.closesAt && <Badge color={PHASE[phaseOf(q)][0]}>{PHASE[phaseOf(q)][1]}</Badge>}
                   </h3>
                   {q.titleBn && <p className="text-sm text-gray-500">{q.titleBn}</p>}
                   <p className="text-xs text-indigo-600 font-semibold mt-0.5">{q.course ? q.course.name : "No course (general)"}{q.video ? ` · Video: ${q.video.title || "removed"}` : ""}</p>
                   <p className="text-xs text-gray-500 mt-1">
                     {q.bankSize > q.questionCount ? `${q.questionCount} random of ${q.bankSize} questions` : `${q.questionCount} questions`} · {q.totalMarks} marks{q.video ? " · lesson quiz" : ""}{q.autoUpdate ? " · updates itself from the question bank" : ""} · {q.timeLimit ? `${q.timeLimit} min` : "no time limit"} · one try
                   </p>
+                  <p className={`text-xs mt-1 font-semibold flex items-center gap-1 ${q.closesAt ? "text-gray-700" : "text-amber-700"}`}><Clock className="w-3.5 h-3.5" />{q.closesAt ? enWindow(q) : q.isPublished ? "No time set, so it is open all the time" : "No time set yet"}</p>
                   <p className="text-xs text-gray-500 mt-1">{q.attempts} taken</p>
                 </div>
                 <div className="flex gap-1.5 flex-wrap">
+                  <Button size="sm" variant={q.closesAt ? "ghost" : "soft"} icon={Clock} onClick={() => openTime(q)}>Set time</Button>
                   <Button size="sm" variant="soft" icon={BarChart3} onClick={() => navigate(`/admin/quizzes/${q._id}/results`)}>Results</Button>
                   <Button size="sm" variant="ghost" icon={Pencil} onClick={() => navigate(`/admin/quizzes/${q._id}/edit`)}>Edit</Button>
-                  <Button size="sm" variant="ghost" icon={q.isPublished ? EyeOff : Eye} onClick={() => run(() => api.patch(`/quizzes/${q._id}/publish`, { isPublished: !q.isPublished }), q.isPublished ? "Hidden from the website" : q.video ? "Shown under the video" : "Shown on the website")}>{q.isPublished ? "Hide" : "Publish"}</Button>
+                  <Button size="sm" variant="ghost" icon={q.isPublished ? EyeOff : Eye} onClick={() => (!q.isPublished && !q.closesAt ? openTime(q) : run(() => api.patch(`/quizzes/${q._id}/publish`, { isPublished: !q.isPublished }), q.isPublished ? "Hidden from the website" : q.video ? "Shown under the video" : "Shown on the website"))}>{q.isPublished ? "Hide" : "Publish"}</Button>
                   <Button size="sm" variant="ghost" icon={Trash2} className="text-red-600" onClick={() => remove(q)} aria-label="Delete" />
                 </div>
               </li>
@@ -107,6 +131,21 @@ export default function Quizzes() {
           })}
         </ul>
       )}
+
+      <Modal
+        open={Boolean(timing)}
+        onClose={() => setTiming(null)}
+        title="Set quiz time"
+        footer={<><Button variant="secondary" onClick={() => setTiming(null)}>Cancel</Button><Button icon={Clock} loading={savingTime} onClick={saveTime}>Save and publish</Button></>}
+      >
+        {timing && (
+          <div className="space-y-4">
+            <p className="text-sm font-semibold text-gray-900">{timing.quiz.titleBn || timing.quiz.title}</p>
+            <QuizTimeFields value={timing.fields} onChange={(fields) => setTiming((t) => ({ ...t, fields }))} />
+            <p className="text-sm text-gray-500">Students see the time beforehand, but can start only between these times. A quiz still running at the closing time is sent in with the answers given so far.</p>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={Boolean(ready)}

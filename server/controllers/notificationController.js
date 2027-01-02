@@ -8,6 +8,7 @@ const NotificationState = require("../models/NotificationState");
 const { holidaysFor } = require("../utils/holidays");
 const { ymd } = require("../utils/dayRange");
 const { wrap } = require("../utils/http");
+const { phaseOf, bnWindow } = require("../utils/quizWindow");
 
 // Student portal notification bell. Notifications are built on the fly from
 // what is already saved (class log homework, course videos, published lesson
@@ -40,7 +41,7 @@ const buildNotifications = async (student) => {
     CourseVideo.find({ isPublished: true, updatedAt: { $gte: since }, ...(courseIds.length ? { course: { $in: courseIds } } : {}) })
       .select("course title createdAt updatedAt").lean(),
     courseIds.length
-      ? Quiz.find({ isPublished: true, video: { $ne: null }, course: { $in: courseIds }, updatedAt: { $gte: since } }).select("course title titleBn createdAt updatedAt").lean()
+      ? Quiz.find({ isPublished: true, video: { $ne: null }, course: { $in: courseIds }, $or: [{ updatedAt: { $gte: since } }, { opensAt: { $gte: since } }] }).select("course title titleBn opensAt closesAt createdAt updatedAt").lean()
       : [],
     AdmissionApplication.find({ existingStudent: student._id, status: { $in: ["Approved", "Admitted"] }, updatedAt: { $gte: since } })
       .populate("course", "name").select("course status approvedAt updatedAt").lean(),
@@ -71,6 +72,14 @@ const buildNotifications = async (student) => {
     items.push({ key: `video:${v._id}`, type: "video", title: "New lesson video", text: v.title, meta: courseName[String(v.course)], at: v.createdAt > since ? v.createdAt : v.updatedAt, tab: "videos" });
   });
   quizzes.forEach((q) => {
+    // A quiz with a fixed time: first its time, then a new note when it opens.
+    if (q.opensAt && q.closesAt) {
+      const phase = phaseOf(q);
+      if (phase === "closed") return;
+      const soon = phase === "soon";
+      items.push({ key: `quiz:${q._id}:${soon ? "soon" : "open"}:${time(q.opensAt)}`, type: "quiz", title: soon ? "কুইজের সময় ঠিক হয়েছে" : "কুইজ শুরু হয়েছে", text: q.titleBn || q.title, meta: bnWindow(q), at: soon ? q.updatedAt : q.opensAt, tab: "videos" });
+      return;
+    }
     items.push({ key: `quiz:${q._id}`, type: "quiz", title: "নতুন কুইজ", text: q.titleBn || q.title, meta: "", at: q.updatedAt, tab: "videos" });
   });
   enrollments.forEach((e) => {

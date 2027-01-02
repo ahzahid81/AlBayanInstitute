@@ -3,6 +3,7 @@ import { ClipboardCheck, Play, Send, RotateCcw, CheckCircle2, XCircle, Loader2, 
 import studentApi from "../services/studentApi";
 import { cx, errMsg } from "./ui";
 import { bn, bnNum } from "../lib/bangla";
+import { bnTime, bnWindow, phaseOf } from "../lib/quizTime";
 
 const LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"];
 
@@ -12,11 +13,12 @@ const perQuestionMs = (quiz, attempt) => (quiz.timeLimit > 0 && attempt?.questio
 // The quiz of one lesson video, shown under the video in the student's
 // video library. The student answers here, sees the score and the right
 // answers, and may try again if the admin allows it. No certificate.
-// Leaving the quiz (another browser tab or app, another portal page or
-// lesson) ends it: the answers given so far are sent and the one try is used.
+// A quiz with a fixed time opens and closes by itself. Leaving the quiz
+// (another browser tab or app, another portal page or lesson) cancels it: no
+// points, and the one try is used.
 export default function LessonQuiz({ quiz }) {
   const base = `/student-portal/lesson-quizzes/${quiz._id}`;
-  const [state, setState] = useState({ loading: true, error: "", enrolled: quiz.my?.enrolled, attempt: null, result: null });
+  const [state, setState] = useState({ loading: true, error: "", enrolled: quiz.my?.enrolled, attempt: null, result: null, window: null });
   const [answers, setAnswers] = useState({});
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -33,7 +35,7 @@ export default function LessonQuiz({ quiz }) {
       .then((r) => {
         if (!isLive()) return;
         setSkew(new Date(r.data.serverTime).getTime() - Date.now());
-        setState({ loading: false, error: "", enrolled: r.data.enrolled, attempt: r.data.attempt, result: r.data.lastResult });
+        setState({ loading: false, error: "", enrolled: r.data.enrolled, attempt: r.data.attempt, result: r.data.lastResult, window: r.data.window });
         if (r.data.attempt) {
           // Left earlier and the answers did not reach the server: send them now.
           // A plain refresh is not leaving, so the quiz goes on.
@@ -80,13 +82,13 @@ export default function LessonQuiz({ quiz }) {
     }
   };
 
-  const submit = async (auto = false) => {
+  const submit = async (auto = false, gone = left) => {
     if (sending.current) return;
     sending.current = true;
     setBusy(true);
     setActionError("");
     try {
-      const r = await studentApi.post(`${base}/submit`, { answers }, { adapter: "fetch", fetchOptions: { keepalive: true } }); // keepalive: still sent if the page is closing
+      const r = await studentApi.post(`${base}/submit`, { answers, left: gone }, { adapter: "fetch", fetchOptions: { keepalive: true } }); // keepalive: still sent if the page is closing
       localStorage.removeItem(leftKey);
       localStorage.removeItem(storageKey);
       localStorage.removeItem(`${storageKey}-step`);
@@ -108,7 +110,7 @@ export default function LessonQuiz({ quiz }) {
       if (!state.attempt || left) return;
       localStorage.setItem(leftKey, "left");
       setLeft(true);
-      submit(true);
+      submit(true, true);
     };
   });
   useEffect(() => {
@@ -127,7 +129,7 @@ export default function LessonQuiz({ quiz }) {
   }, [state.attempt, left, leftKey]);
   useEffect(() => () => leaveRef.current?.(), []); // opened another lesson or portal page
 
-  // The answers of a student who left are sent again until they arrive.
+  // That the student left is sent again until it arrives.
   const retryRef = useRef(null);
   useEffect(() => { retryRef.current = () => submit(true); });
   useEffect(() => {
@@ -172,7 +174,17 @@ export default function LessonQuiz({ quiz }) {
     }, 1000);
     return () => clearInterval(t);
   }, [state.attempt, left, perQ, deadline]);
-  const timeLeft = perQ ? Math.max(0, step.ends - now) : deadline ? Math.max(0, deadline - (now + skew)) : null;
+  // Before the quiz: watch the clock, so it opens and closes on the page by itself.
+  const waiting = Boolean(state.window?.closesAt) && !state.attempt && !state.result;
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const t = setInterval(tick, 1000);
+    return () => { clearTimeout(first); clearInterval(t); };
+  }, [waiting]);
+  const phase = phaseOf(state.window, now + skew);
+  const timeLeft = perQ ? Math.max(0, Math.min(step.ends, deadline ? deadline - skew : Infinity) - now) : deadline ? Math.max(0, deadline - (now + skew)) : null;
   const clock = timeLeft === null ? "" : bnNum(`${Math.floor(timeLeft / 60000)}:${String(Math.floor((timeLeft % 60000) / 1000)).padStart(2, "0")}`);
 
   const { attempt, result } = state;
@@ -196,15 +208,15 @@ export default function LessonQuiz({ quiz }) {
           <p className="text-sm text-gray-600 flex items-start gap-2"><Lock className="w-4 h-4 mt-0.5 text-gray-400 flex-shrink-0" /><span>শুধু অফিস থেকে এই কোর্সে ভর্তি হওয়া শিক্ষার্থীরা এই কুইজ দিতে পারবে।</span></p>
         ) : attempt && left ? (
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-red-700 flex items-start gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>আপনি কুইজ ছেড়ে অন্য জায়গায় গিয়েছিলেন, তাই কুইজ শেষ হয়ে গেছে।</span></p>
-            <p className="text-sm text-gray-600 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />আপনার দেওয়া উত্তরগুলো জমা হচ্ছে…</p>
+            <p className="text-sm font-semibold text-red-700 flex items-start gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>আপনি কুইজ ছেড়ে অন্য জায়গায় গিয়েছিলেন, তাই কুইজ বাতিল হয়ে গেছে।</span></p>
+            <p className="text-sm text-gray-600 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />অফিসে জানানো হচ্ছে…</p>
           </div>
         ) : attempt ? (() => {
           const q = attempt.questions[Math.min(step.index, attempt.questions.length - 1)];
           const last = step.index >= attempt.questions.length - 1;
           return (
             <div className="space-y-4">
-              <p className="text-xs font-semibold text-red-700 flex items-start gap-1.5"><AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />অন্য ট্যাব, অ্যাপ বা পাতায় গেলে কুইজ সঙ্গে সঙ্গে শেষ হয়ে যাবে।</p>
+              <p className="text-xs font-semibold text-red-700 flex items-start gap-1.5"><AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />অন্য ট্যাব, অ্যাপ বা পাতায় একবার গেলেই কুইজ সঙ্গে সঙ্গে বাতিল হয়ে যাবে।</p>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <p className="text-sm font-semibold text-gray-700">{bnNum(attempt.questions.length)}টির মধ্যে {bnNum(step.index + 1)} নম্বর প্রশ্ন</p>
                 {clock && (
@@ -238,10 +250,14 @@ export default function LessonQuiz({ quiz }) {
               </div>
             </div>
           );
-        })() : result ? (
-
+        })() : result?.cancelled ? (
+          <div className="rounded-xl bg-red-50 px-4 py-3 space-y-1.5">
+            <p className="font-bold text-red-700 flex items-start gap-2"><XCircle className="w-5 h-5 mt-0.5 flex-shrink-0" /><span>আপনার কুইজ বাতিল হয়েছে</span></p>
+            <p className="text-sm text-red-900">কুইজ চলার সময় আপনি অন্য ট্যাব, অ্যাপ বা পাতায় গিয়েছিলেন। এই কুইজে কোনো পয়েন্ট নেই এবং এটি আবার দেওয়া যাবে না।</p>
+            <p className="text-sm text-red-900">ভুলবশত হয়ে থাকলে অফিসে জানান। অফিস চাইলে আরেকবার সুযোগ দিতে পারে।</p>
+          </div>
+        ) : result ? (
           <div className="space-y-4">
-            {left && <p className="text-sm font-semibold text-red-700 flex items-start gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>আপনি কুইজ ছেড়ে অন্য জায়গায় গিয়েছিলেন, তাই কুইজ শেষ হয়ে গেছে। ততক্ষণ পর্যন্ত দেওয়া উত্তরগুলোর পয়েন্ট নিচে আছে।</span></p>}
             <div className="rounded-xl bg-indigo-50 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
               <p className="text-sm text-indigo-900">আপনার পয়েন্ট: <span className="text-xl font-bold">{bnNum(result.score)}</span> / {bnNum(result.totalMarks)}</p>
               {quiz.allowRetake && (
@@ -273,16 +289,26 @@ export default function LessonQuiz({ quiz }) {
               })}
             </ol>
           </div>
+        ) : phase === "closed" ? (
+          <p className="text-sm text-gray-600 flex items-start gap-2"><Lock className="w-4 h-4 mt-0.5 text-gray-400 flex-shrink-0" /><span>এই কুইজের সময় শেষ হয়ে গেছে। সময় ছিল {bnWindow(state.window)}।</span></p>
         ) : (
           <div className="space-y-3">
+            {state.window?.closesAt && (
+              <p className={cx("rounded-xl px-3 py-2 text-sm font-semibold flex items-start gap-2", phase === "soon" ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800")}>
+                <Clock className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                <span>{phase === "soon" ? `কুইজের সময়: ${bnWindow(state.window)}। সময় হলে কুইজ নিজে থেকেই খুলে যাবে।` : `কুইজ এখন চলছে। ${bnTime(state.window.closesAt)} টায় বন্ধ হবে, তখন চলমান কুইজও নিজে থেকেই জমা হয়ে যাবে।`}</span>
+              </p>
+            )}
             {quiz.description && <p className="text-sm text-gray-600">{bn(quiz.description)}</p>}
             <p className="text-sm text-gray-500">{bnNum(quiz.questionCount)}টি প্রশ্ন · প্রতিটিতে ১ পয়েন্ট{quiz.timeLimit ? ` · ${bnNum(quiz.timeLimit)} মিনিট` : ""} · একবারই দেওয়া যাবে</p>
             {quiz.timeLimit > 0 && <p className="text-xs text-gray-500">একবারে একটি প্রশ্ন, প্রতিটির জন্য {bnNum(Math.round((quiz.timeLimit * 60) / Math.max(1, quiz.questionCount)))} সেকেন্ড। সময় শেষ হলে পরের প্রশ্ন চলে আসবে, শেষ প্রশ্নের পর উত্তর নিজে থেকেই জমা হবে।</p>}
-            <p className="text-sm font-semibold text-red-700 flex items-start gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>কুইজ চলার সময় অন্য ট্যাব, অ্যাপ বা পাতায় গেলে, কল ধরলে বা ফোনের স্ক্রিন বন্ধ হলে কুইজ শেষ হয়ে যাবে। আবার দেওয়া যাবে না।</span></p>
+            <p className="text-sm font-semibold text-red-700 flex items-start gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>কুইজ চলার সময় অন্য ট্যাব, অ্যাপ বা পাতায় একবার গেলেই, কল ধরলে বা ফোনের স্ক্রিন বন্ধ হলে কুইজ বাতিল হয়ে যাবে। কোনো পয়েন্ট পাবেন না, আবার দেওয়াও যাবে না।</span></p>
             {actionError && <p className="text-sm text-red-600">{actionError}</p>}
-            <button type="button" onClick={start} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-60">
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}কুইজ শুরু করুন
-            </button>
+            {phase === "open" && (
+              <button type="button" onClick={start} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-60">
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}কুইজ শুরু করুন
+              </button>
+            )}
           </div>
         )}
       </div>

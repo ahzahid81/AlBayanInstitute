@@ -4,9 +4,11 @@ import { ArrowLeft, Plus, Trash2, ArrowUp, ArrowDown, ClipboardCheck, Save, Chec
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { PageHeader, Card, Button, Field, Input, Textarea, Select, Spinner, ErrorBox, useFetch, errMsg } from "../../components/ui";
+import QuizTimeFields from "../../components/QuizTimeFields";
+import { toFields, toWindow } from "../../lib/quizTime";
 
 const blankQuestion = () => ({ key: Math.random().toString(36).slice(2), text: "", textBn: "", options: ["", "", "", ""], correct: 0, marks: 1 });
-const BLANK = { course: "", video: "", title: "", titleBn: "", description: "", passMark: 25, timeLimit: 0, questionsPerAttempt: 0, allowRetake: false, isPublished: false, questions: [] };
+const BLANK = { course: "", video: "", title: "", titleBn: "", description: "", passMark: 25, timeLimit: 0, questionsPerAttempt: 0, allowRetake: false, isPublished: false, time: toFields(null), questions: [] };
 
 // Admin: create or edit a quiz and its multiple-choice questions.
 export default function QuizForm() {
@@ -25,7 +27,7 @@ export default function QuizForm() {
     api.get(`/quizzes/${id}`)
       // Quizzes are Bangla only: one title and one question box. A quiz saved
       // with separate English and Bangla text opens with its Bangla text.
-      .then((r) => setForm({ ...BLANK, ...r.data, title: r.data.titleBn || r.data.title, titleBn: "", course: r.data.course || "", video: r.data.video || "", questions: (r.data.questions || []).map((q) => ({ ...q, text: q.textBn || q.text, textBn: "", key: q._id })) }))
+      .then((r) => setForm({ ...BLANK, ...r.data, time: toFields(r.data), title: r.data.titleBn || r.data.title, titleBn: "", course: r.data.course || "", video: r.data.video || "", questions: (r.data.questions || []).map((q) => ({ ...q, text: q.textBn || q.text, textBn: "", key: q._id })) }))
       .catch((e) => setLoadError(errMsg(e)));
   }, [id]);
 
@@ -56,7 +58,7 @@ export default function QuizForm() {
   const save = async () => {
     setSaving(true);
     try {
-      const body = { ...form, video: form.course ? form.video || null : null, questions: form.questions.map((q) => { const out = { ...q }; delete out.key; return out; }) };
+      const body = { ...form, ...toWindow(form.time), time: undefined, video: form.course ? form.video || null : null, questions: form.questions.map((q) => { const out = { ...q }; delete out.key; return out; }) };
       if (id) await api.put(`/quizzes/${id}`, body);
       else await api.post("/quizzes", body);
       navigate("/admin/quizzes");
@@ -91,9 +93,10 @@ export default function QuizForm() {
           <Field label="Description" className="sm:col-span-2"><Textarea value={form.description} onChange={set("description")} placeholder="What the quiz is about (optional)" /></Field>
           <Field label="Questions per student" hint={`0 = all ${form.questions.length}. Otherwise each student gets this many, picked at random, so the questions change.`}><Input type="number" min="0" value={form.questionsPerAttempt} onChange={set("questionsPerAttempt")} /></Field>
           <Field label="Time limit (minutes)" hint={form.video ? "Each question gets an equal share of this time (10 minutes for 10 questions = 1 minute each). 0 means no time limit." : "0 means no time limit"}><Input type="number" min="0" max="600" value={form.timeLimit} onChange={set("timeLimit")} /></Field>
+          <div className="sm:col-span-2"><QuizTimeFields value={form.time} onChange={(time) => setForm((f) => ({ ...f, time }))} /></div>
         </div>
         <div className="mt-4 flex flex-col gap-2 text-sm text-gray-700">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={form.isPublished} onChange={set("isPublished")} className="rounded" />Show on the website now</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={form.isPublished} onChange={set("isPublished")} className="rounded" />Publish (students can take it only between the times above)</label>
         </div>
       </Card>
 
