@@ -95,6 +95,13 @@ function CourseForm({ course }) {
               ))}
             </dl>
           )}
+          {/* A signed-in student's request is linked to their own ID, so the note is only for others. */}
+          {!me && (
+            <p className="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-gray-800">
+              <b>Already our student?</b> You don't need to fill this in.<br />
+              <b>আপনি কি আমাদের শিক্ষার্থী?</b> তাহলে এই ফরম পূরণ করার দরকার নেই।
+            </p>
+          )}
           {me && <p className="mt-4 text-sm text-emerald-800">Signed in as <b>{me.name}</b>{me.studentId ? ` (${me.studentId})` : ""}. / আপনি লগইন করা আছেন।</p>}
           <p className="mt-4 pt-3 border-t border-gray-200 text-sm text-red-600">* <Bi en="Required" bn="অবশ্যই পূরণ করুন" /></p>
         </>}
