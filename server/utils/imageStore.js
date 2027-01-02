@@ -49,6 +49,22 @@ const removeStoredImage = async (file) => {
   if (file?.storedKey) await StoredImage.deleteOne({ key: file.storedKey });
 };
 
+// Frees the space of pictures that were replaced or deleted. Call it after the
+// record is saved. Takes the saved links ("/uploads/..."); others are ignored.
+const removeStoredUrls = async (...urls) => {
+  const keys = urls
+    .flat()
+    .filter((u) => typeof u === "string" && u.startsWith("/uploads/"))
+    .map((u) => u.slice("/uploads/".length));
+  if (!keys.length) return;
+  try {
+    await StoredImage.deleteMany({ key: { $in: keys } });
+  } catch (error) {
+    // The record itself is already saved; a leftover picture only takes space.
+    console.error("Could not remove old pictures:", error.message);
+  }
+};
+
 // GET /uploads/<folder>/<filename>: send the picture from the database.
 // Falls through to the old disk folder when it isn't there (pictures saved before this change).
 const serveStoredImage = async (req, res, next) => {
@@ -71,4 +87,4 @@ const serveStoredImage = async (req, res, next) => {
   }
 };
 
-module.exports = { DatabaseImageStorage, removeStoredImage, serveStoredImage };
+module.exports = { DatabaseImageStorage, removeStoredImage, removeStoredUrls, serveStoredImage };

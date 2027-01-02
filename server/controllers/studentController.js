@@ -8,6 +8,7 @@ const Enrollment = require("../models/Enrollment");
 const Batch = require("../models/Batch");
 const { fail, wrap, pick, escapeRegex } = require("../utils/http");
 const { generatePassword } = require("../utils/password");
+const { removeStoredUrls } = require("../utils/imageStore");
 
 // Student ID: AB + 2-digit year + 4-digit serial, e.g. AB260001.
 // Portal passwords are random and shown to the office once (admission, reset, import).
@@ -159,8 +160,10 @@ const updateStudent = wrap(async (req, res) => {
   if (data.name === "") return fail(res, 400, "Student name is required.");
   if (data.mobile === "") return fail(res, 400, "Mobile number is required.");
   if (req.file) data.photo = `/uploads/students/${req.file.filename}`;
+  const oldPhoto = student.photo;
   Object.assign(student, data);
   await student.save();
+  if (student.photo !== oldPhoto) await removeStoredUrls(oldPhoto);
   res.json({ success: true, message: "Student updated.", student });
 });
 
@@ -173,6 +176,7 @@ const deleteStudent = wrap(async (req, res) => {
   const student = await Student.findByIdAndDelete(req.params.id);
   if (!student) return fail(res, 404, "Student not found.");
   await Enrollment.deleteMany({ student: student._id });
+  await removeStoredUrls(student.photo);
   res.json({ success: true, message: "Student deleted." });
 });
 

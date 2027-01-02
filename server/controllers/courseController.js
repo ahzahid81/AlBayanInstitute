@@ -3,6 +3,7 @@ const Batch = require("../models/Batch");
 const Enrollment = require("../models/Enrollment");
 const CourseVideo = require("../models/CourseVideo");
 const { wrap, fail } = require("../utils/http");
+const { removeStoredUrls } = require("../utils/imageStore");
 
 const imagePath = (filename) => `/uploads/courses/${filename}`;
 
@@ -97,9 +98,11 @@ const updateCourse = wrap(async (req, res) => {
   const { data, error } = readCourseBody(req.body, true);
   if (error) return fail(res, 400, error);
   Object.assign(course, data);
+  const oldThumbnail = course.thumbnail;
   if (req.file) course.thumbnail = imagePath(req.file.filename);
   else if (req.body.removeThumbnail === "true") course.thumbnail = "";
   await course.save();
+  if (course.thumbnail !== oldThumbnail) await removeStoredUrls(oldThumbnail);
   res.status(200).json({ success: true, course });
 });
 
@@ -109,6 +112,7 @@ const deleteCourse = wrap(async (req, res) => {
   const course = await Course.findByIdAndDelete(req.params.id);
   if (!course) return fail(res, 404, "Course not found");
   await CourseVideo.deleteMany({ course: course._id });
+  await removeStoredUrls(course.thumbnail);
   res.status(200).json({ success: true, message: "Course deleted" });
 });
 

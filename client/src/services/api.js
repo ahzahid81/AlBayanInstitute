@@ -1,4 +1,5 @@
 import axios from "axios";
+import { shrinkFormImages } from "../lib/shrinkImage";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -11,6 +12,8 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.request.use(shrinkFormImages);
 
 api.interceptors.response.use(
   (response) => response,

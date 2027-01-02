@@ -1,4 +1,5 @@
 const Gallery = require("../models/Gallery");
+const { removeStoredUrls } = require("../utils/imageStore");
 
 const imagePath = (filename) => `/uploads/gallery/${filename}`;
 
@@ -88,11 +89,13 @@ const updateGallery = async (req, res) => {
       gallery.altText = req.body.altText.trim();
     }
 
+    const oldPhoto = gallery.photo;
     if (req.file?.filename) {
       gallery.photo = imagePath(req.file.filename);
     }
 
     await gallery.save();
+    if (gallery.photo !== oldPhoto) await removeStoredUrls(oldPhoto);
 
     res.status(200).json({ success: true, gallery });
   } catch (error) {
@@ -115,6 +118,7 @@ const deleteGallery = async (req, res) => {
       return res.status(404).json({ message: "Photo not found" });
     }
 
+    await removeStoredUrls(gallery.photo);
     res.status(200).json({ success: true, message: "Photo deleted" });
   } catch (error) {
     if (error.kind === "ObjectId") {

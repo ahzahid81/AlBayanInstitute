@@ -1,4 +1,5 @@
 const Event = require("../models/Event");
+const { removeStoredUrls } = require("../utils/imageStore");
 
 const imagePath = (filename) => `/uploads/events/${filename}`;
 
@@ -108,6 +109,7 @@ const updateEvent = async (req, res) => {
       event.description = req.body.description.trim();
     }
 
+    const oldPhotos = [event.thumbnail, ...event.morePhotos];
     if (req.files?.thumbnail?.[0]) {
       event.thumbnail = imagePath(req.files.thumbnail[0].filename);
     }
@@ -117,6 +119,8 @@ const updateEvent = async (req, res) => {
     }
 
     await event.save();
+    const kept = [event.thumbnail, ...event.morePhotos];
+    await removeStoredUrls(oldPhotos.filter((p) => !kept.includes(p)));
 
     res.status(200).json({ success: true, event });
   } catch (error) {
@@ -139,6 +143,7 @@ const deleteEvent = async (req, res) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
+    await removeStoredUrls(event.thumbnail, event.morePhotos);
     res.status(200).json({ success: true, message: "Event deleted" });
   } catch (error) {
     if (error.kind === "ObjectId") {
