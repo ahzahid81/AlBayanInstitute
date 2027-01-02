@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Inbox, Phone, UserCheck, X, MessageCircle, Trash2, CheckCircle2, PhoneCall, Pencil, Plus, Save } from "lucide-react";
+import { Inbox, Phone, UserCheck, X, MessageCircle, Trash2, CheckCircle2, PhoneCall, Pencil, Plus, Save, TriangleAlert } from "lucide-react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import AdmissionLinks from "../../components/AdmissionLinks";
@@ -12,6 +12,8 @@ const LABEL = { New: "New", Approved: "Approved, to call", Contacted: "Called", 
 const COLOR = { New: "blue", Approved: "indigo", Contacted: "amber", Admitted: "green", Rejected: "red" };
 
 const EMPTY = { name: "", mobile: "", email: "", gender: "", age: "", address: "", course: "", batch: "", quranTilawat: "", arabicLevel: "", message: "" };
+// Students who already use this request's mobile number (may be family, so staff decide).
+const matchInfo = (s) => [s.studentId, s.courses.join(", ") || "no course yet", !s.ownNumber && "family number", s.status !== "Active" && s.status, s.pending && "sign-up waiting for approval"].filter(Boolean).join(" · ");
 const LEVELS = ["Very good", "Good", "Medium"];
 
 export default function Admissions() {
@@ -19,7 +21,7 @@ export default function Admissions() {
   const [toast, setToast] = useState(null);
   const [newPass, setNewPass] = useState(null);
   const [admit, setAdmit] = useState(null);
-  const [admitForm, setAdmitForm] = useState({ batch: "", gender: "" });
+  const [admitForm, setAdmitForm] = useState({ batch: "", gender: "", who: "" });
   const [busy, setBusy] = useState(false);
   const isAdmin = currentUser().role === "admin";
   const [edit, setEdit] = useState(null); // admin: add or correct a request
@@ -62,12 +64,20 @@ export default function Admissions() {
   // Open batches of the chosen course, plus the one already chosen if it has closed since.
   const editBatches = [...(batches.data || []).filter((b) => b.course?._id === edit?.course), ...(edit?._batch && edit.batch === edit._batch._id && !(batches.data || []).some((b) => b._id === edit.batch) ? [edit._batch] : [])];
 
-  const openAdmit = (a) => { setAdmit(a); setAdmitForm({ batch: a.batch?._id || "", gender: a.gender || "" }); };
+  const openAdmit = (a) => { setAdmit(a); setAdmitForm({ batch: a.batch?._id || "", gender: a.gender || "", who: "" }); };
+  const matches = admit?.existingStudent ? [] : admit?.sameNumber || [];
+  const samePerson = matches.find((s) => s._id === admitForm.who);
+  const noNewId = !!admit?.existingStudent || !!samePerson;
 
   const doAdmit = async () => {
     setBusy(true);
     try {
-      const res = await api.post(`/admissions/${admit._id}/admit`, admitForm);
+      const res = await api.post(`/admissions/${admit._id}/admit`, {
+        batch: admitForm.batch,
+        gender: admitForm.gender,
+        ...(samePerson ? { sameStudent: samePerson._id } : {}),
+        ...(admitForm.who === "new" ? { differentPerson: true } : {}),
+      });
       if (res.data.existing) {
         setToast({ message: `${res.data.student.name} (${res.data.student.studentId}) is enrolled in the batch.`, type: "success" });
         setAdmit(null);
@@ -79,6 +89,9 @@ export default function Admissions() {
       setAdmit(null);
       reload();
     } catch (e) {
+      // The number was given to a student after this page was opened: ask now.
+      const found = e?.response?.data?.sameNumber;
+      if (found) { setAdmit((a) => ({ ...a, sameNumber: found })); setAdmitForm((f) => ({ ...f, who: "" })); }
       setToast({ message: errMsg(e), type: "error" });
     } finally {
       setBusy(false);
@@ -112,6 +125,15 @@ export default function Admissions() {
                     {a.batch && <> · {a.batch.name} ({a.batch.code})</>}
                   </p>
                   <p className="text-sm text-gray-500 mt-1"><a href={`tel:${a.mobile}`} className="inline-flex items-center gap-1 font-bold text-gray-900 text-base hover:text-indigo-700"><Phone className="w-4 h-4" />{a.mobile}</a>{a.email ? ` · ${a.email}` : ""}{a.address ? ` · ${a.address}` : ""}</p>
+                  {a.sameNumber?.length > 0 && (
+                    <div className="mt-2 rounded-xl bg-amber-50 ring-1 ring-amber-200 px-3 py-2 text-sm text-amber-900">
+                      <p className="flex items-start gap-1.5 font-semibold"><TriangleAlert className="w-4 h-4 mt-0.5 shrink-0" />This mobile number already belongs to {a.sameNumber.length === 1 ? "a student" : `${a.sameNumber.length} students`}</p>
+                      <ul className="mt-1 space-y-0.5">
+                        {a.sameNumber.map((s) => <li key={s._id}><Link to={`/students/${s._id}`} className="font-semibold underline underline-offset-2 hover:text-amber-700">{s.name}</Link> <span className="text-amber-800">{matchInfo(s)}</span></li>)}
+                      </ul>
+                      <p className="mt-1 text-xs text-amber-800">It may be the same person, or a brother or sister. Ask when you call.</p>
+                    </div>
+                  )}
                   {(a.quranTilawat || a.arabicLevel) && (
                     <div className="grid sm:grid-cols-2 gap-2 mt-2 text-sm">
                       {a.quranTilawat && <p className="bg-emerald-50 text-emerald-900 rounded-xl px-3 py-2"><span className="block text-xs font-semibold text-emerald-700">Quran tilawat</span>{a.quranTilawat}</p>}
@@ -155,15 +177,32 @@ export default function Admissions() {
         </div>}
       </Modal>
       <Modal open={!!admit} onClose={() => setAdmit(null)} title={`Admit ${admit?.name}`}
-        footer={<><Button variant="secondary" onClick={() => setAdmit(null)}>Cancel</Button><Button variant="success" icon={UserCheck} loading={busy} onClick={doAdmit}>{admit?.existingStudent ? "Enroll in batch" : "Admit student"}</Button></>}>
+        footer={<><Button variant="secondary" onClick={() => setAdmit(null)}>Cancel</Button><Button variant="success" icon={UserCheck} loading={busy} disabled={matches.length > 0 && !admitForm.who} onClick={doAdmit}>{noNewId ? "Enroll in batch" : "Admit student"}</Button></>}>
         <div className="space-y-4">
-          {admit?.existingStudent ? (
+          {matches.length > 0 && (
+            <fieldset className="rounded-xl bg-amber-50 ring-1 ring-amber-200 p-3 text-sm text-amber-900">
+              <legend className="sr-only">Is this the same person?</legend>
+              <p className="flex items-start gap-1.5 font-semibold"><TriangleAlert className="w-4 h-4 mt-0.5 shrink-0" />This mobile number already belongs to a student. Is {admit.name} the same person?</p>
+              <div className="mt-2 space-y-2">
+                {[...matches.map((s) => ({ value: s._id, title: `Yes, this is ${s.name}`, info: `${matchInfo(s)}. Keeps this Student ID.` })),
+                  { value: "new", title: "No, a different person", info: "For example a brother or sister. Gets a new Student ID." }].map((o) => (
+                  <label key={o.value} className="flex items-start gap-2.5 rounded-lg bg-white ring-1 ring-amber-200 px-3 py-2 cursor-pointer">
+                    <input type="radio" name="same-person" className="mt-1" checked={admitForm.who === o.value} onChange={() => setAdmitForm((f) => ({ ...f, who: o.value }))} />
+                    <span><span className="block font-semibold text-gray-900">{o.title}</span><span className="block text-xs text-gray-600">{o.info}</span></span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {samePerson ? (
+            <p className="text-sm text-gray-600">This adds the course batch to {samePerson.name}'s profile ({samePerson.studentId}). No new student ID or password is made.</p>
+          ) : admit?.existingStudent ? (
             <p className="text-sm text-gray-600">{admit.name} is already a student ({admit.existingStudent.studentId}). This adds the course batch to their profile. No new student ID or password is made.</p>
           ) : <>
           <p className="text-sm text-gray-600">This creates the student profile with a new student ID. A portal password is created and shown to you once.</p>
           <Field label="Gender" required><Select value={admitForm.gender} onChange={(e) => setAdmitForm((f) => ({ ...f, gender: e.target.value }))} placeholder="Choose" options={["Male", "Female"]} /></Field>
           </>}
-          <Field label="Batch" required={!!admit?.existingStudent} hint={admit?.existingStudent ? "Choose the batch to enroll them in" : "Leave empty to admit without a batch for now"}><Select value={admitForm.batch} onChange={(e) => setAdmitForm((f) => ({ ...f, batch: e.target.value }))} placeholder="No batch yet" options={courseBatches(admit).map((b) => ({ value: b._id, label: `${b.course?.name} — ${b.name} (${b.code}) · ${b.enrolled}${b.capacity ? `/${b.capacity}` : ""}` }))} /></Field>
+          <Field label="Batch" required={noNewId} hint={noNewId ? "Choose the batch to enroll them in" : "Leave empty to admit without a batch for now"}><Select value={admitForm.batch} onChange={(e) => setAdmitForm((f) => ({ ...f, batch: e.target.value }))} placeholder="No batch yet" options={courseBatches(admit).map((b) => ({ value: b._id, label: `${b.course?.name} — ${b.name} (${b.code}) · ${b.enrolled}${b.capacity ? `/${b.capacity}` : ""}` }))} /></Field>
         </div>
       </Modal>
     </div>

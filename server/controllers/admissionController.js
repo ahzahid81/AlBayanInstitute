@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 const { generatePassword } = require("../utils/password");
 const { generateStudentId, enrollStudent } = require("./studentController");
 const { fail, wrap, pick } = require("../utils/http");
+const { phoneKey, studentsByNumber } = require("../utils/sameNumber");
 const { alertEnrollment } = require("../services/emailAlerts");
 const { verify, bearer, loadStudent } = require("../middlewares/authMiddleware");
 
@@ -67,6 +68,10 @@ const getApplications = wrap(async (req, res) => {
     .sort({ createdAt: -1 })
     .limit(500)
     .lean();
+  // Warn the office when an open request's number already belongs to a student.
+  const open = list.filter((a) => !a.student && !a.existingStudent && a.status !== "Rejected");
+  const found = await studentsByNumber(open.map((a) => a.mobile));
+  for (const a of open) a.sameNumber = found[phoneKey(a.mobile)] || [];
   res.json(list);
 });
 
@@ -87,6 +92,17 @@ const admitApplication = wrap(async (req, res) => {
   if (!app) return fail(res, 404, "Application not found.");
   if (app.student) return fail(res, 400, "This application is already admitted.");
 
+  // The number already belongs to a student: staff must say if this is the same person,
+  // so nobody gets a second Student ID by mistake.
+  if (!app.existingStudent) {
+    const matches = (await studentsByNumber([app.mobile]))[phoneKey(app.mobile)] || [];
+    const same = req.body.sameStudent && matches.find((s) => String(s._id) === String(req.body.sameStudent));
+    if (same) app.existingStudent = same._id;
+    else if (matches.length && req.body.differentPerson !== true) {
+      return fail(res, 409, "This mobile number already belongs to a student. Please choose if it is the same person.", { sameNumber: matches });
+    } else if (req.body.sameStudent) return fail(res, 400, "This student no longer has the same mobile number. Please refresh the page.");
+  }
+
   // A current student asking for another course: enroll them, no new profile.
   if (app.existingStudent) {
     const existing = await Student.findById(app.existingStudent);
@@ -98,6 +114,7 @@ const admitApplication = wrap(async (req, res) => {
     try {
       enrollment = await enrollStudent(existing, batchId, { createdBy: req.user?._id });
     } catch (err) {
+      if (err.code === 11000) return fail(res, 400, `${existing.name} (${existing.studentId}) is already in this batch. You can reject this request.`);
       return fail(res, err.status || 400, err.message);
     }
     app.status = "Admitted";
