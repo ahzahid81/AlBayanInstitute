@@ -56,10 +56,10 @@ export default function Orders() {
   return (
     <div className="max-w-7xl mx-auto">
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
-      <PageHeader icon={Package} title="Book Orders" subtitle="Orders from the website's order page. Verify payment, pack, hand over to the courier, and track delivery."
+      <PageHeader icon={Package} title="Book Orders" subtitle="Orders from the website and from the office. Verify payment, pack, hand over to the courier, and track delivery."
         actions={<>
           <Button variant="secondary" icon={Download} onClick={exportXlsx}>Excel{sel.length ? ` (${sel.length})` : ""}</Button>
-          <Button icon={Plus} onClick={() => navigate("/orders/new")}>Phone order</Button>
+          <Button icon={Plus} onClick={() => navigate("/orders/new")}>Create order</Button>
         </>} />
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
@@ -111,7 +111,7 @@ export default function Orders() {
                     <td className="px-3 py-3 whitespace-nowrap"><p className="font-mono text-xs font-semibold text-indigo-700">{o.orderNo}</p><p className="text-xs text-gray-400">{fmtDateTime(o.createdAt)}</p></td>
                     <td className="px-3 py-3"><p className="font-semibold">{o.name}</p><p className="text-xs text-gray-500">{o.phone}{o.institution ? ` · ${o.institution}` : ""}</p><p className="text-xs text-gray-400 max-w-xs truncate">{o.address}</p></td>
                     <td className="px-3 py-3 text-xs text-gray-600">{o.items.map((i) => `${i.title} ×${i.qty}`).join(", ")}</td>
-                    <td className="px-3 py-3 text-right whitespace-nowrap"><b>{money(o.total)}</b>{codOf(o) > 0 && <p className="text-xs text-amber-700">COD {money(codOf(o))}</p>}</td>
+                    <td className="px-3 py-3 text-right whitespace-nowrap"><b>{money(o.total)}</b>{o.extraDiscount > 0 && <p className="text-xs text-emerald-700">Extra {money(o.extraDiscount)} off</p>}{codOf(o) > 0 && <p className="text-xs text-amber-700">COD {money(codOf(o))}</p>}</td>
                     <td className="px-3 py-3"><Badge color={PAY_COLOR[o.paymentStatus]}>{o.paymentStatus}</Badge><p className="text-xs text-gray-400 mt-0.5">{o.paymentMethod}{o.transactionId ? ` · ${o.transactionId}` : ""}</p></td>
                     <td className="px-3 py-3"><StatusBadge status={o.status} /></td>
                     <td className="px-3 py-3 text-xs">{o.courier}{o.trackingNo && <p className="font-mono text-gray-500">{o.trackingNo}</p>}</td>

@@ -42,4 +42,25 @@ const price = (qtyByCode, deliveryValue, { books, delivery }) => {
   return { items, copies, discountPercent: bulk ? 30 : 20, fullTotal, booksTotal, deliveryFee, total: booksTotal + deliveryFee, deliveryMethod: d.value };
 };
 
-module.exports = { BOOKS, DELIVERY, BULK, price };
+// An admin's extra discount on the books (never on delivery), on top of price().
+// extra: { type: "percent" | "amount", value, note }. No value means no discount.
+const withExtraDiscount = (calc, extra) => {
+  const bad = (message) => Object.assign(new Error(message), { status: 400 });
+  const value = Number(extra?.value || 0);
+  if (!Number.isFinite(value) || value < 0) throw bad("Enter a valid discount.");
+  if (!value) return { ...calc, extraDiscountType: "", extraDiscountValue: 0, extraDiscount: 0, extraDiscountNote: "" };
+  if (!["percent", "amount"].includes(extra.type)) throw bad("Choose percent or taka for the discount.");
+  if (extra.type === "percent" && value > 100) throw bad("The discount cannot be more than 100%.");
+  const extraDiscount = Math.round(extra.type === "percent" ? (calc.booksTotal * value) / 100 : value);
+  if (extraDiscount > calc.booksTotal) throw bad(`The discount cannot be more than the price of the books (৳${calc.booksTotal}).`);
+  return {
+    ...calc,
+    extraDiscountType: extra.type,
+    extraDiscountValue: value,
+    extraDiscount,
+    extraDiscountNote: String(extra.note || "").trim().slice(0, 200),
+    total: calc.booksTotal - extraDiscount + calc.deliveryFee,
+  };
+};
+
+module.exports = { BOOKS, DELIVERY, BULK, price, withExtraDiscount };

@@ -93,9 +93,10 @@ function Invoice({ o, inst }) {
       <div className="ml-auto w-72 mt-3 space-y-1">
         <div className="flex justify-between"><span>Printed price</span><span className="line-through text-gray-500">{tk(o.fullTotal)}</span></div>
         <div className="flex justify-between"><span>Books ({o.discountPercent}% off)</span><span>{tk(o.booksTotal)}</span></div>
+        {o.extraDiscount > 0 && <div className="flex justify-between"><span>Extra discount{o.extraDiscountType === "percent" ? ` (${o.extraDiscountValue}%)` : ""}</span><span>−{tk(o.extraDiscount)}</span></div>}
         <div className="flex justify-between"><span>Delivery</span><span>{tk(o.deliveryFee)}</span></div>
         <div className="flex justify-between font-bold text-base border-t border-black pt-1"><span>Total</span><span>{tk(o.total)}</span></div>
-        <div className="flex justify-between text-emerald-700"><span>You saved</span><span>{tk(o.fullTotal - o.booksTotal)}</span></div>
+        <div className="flex justify-between text-emerald-700"><span>You saved</span><span>{tk(o.fullTotal - o.booksTotal + (o.extraDiscount || 0))}</span></div>
         {cod > 0 && <div className="flex justify-between font-bold bg-black text-white px-2 py-1 rounded"><span>Pay on delivery</span><span>{tk(cod)}</span></div>}
       </div>
       <p className="text-center text-xs text-gray-500 mt-12">জাযাকাল্লাহু খাইরান — Thank you for your order.</p>

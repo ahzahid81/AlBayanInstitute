@@ -32,6 +32,12 @@ const orderSchema = new mongoose.Schema(
     discountPercent: { type: Number, default: 0 },
     fullTotal: { type: Number, default: 0 },
     booksTotal: { type: Number, default: 0 },
+    // Given by an admin on top of the 20% / 30% price: what was typed
+    // (percent or taka), and what it comes to in taka. booksTotal is before it.
+    extraDiscountType: { type: String, enum: ["", "percent", "amount"], default: "" },
+    extraDiscountValue: { type: Number, default: 0, min: 0 },
+    extraDiscount: { type: Number, default: 0, min: 0 },
+    extraDiscountNote: { type: String, default: "" },
     deliveryFee: { type: Number, default: 0 },
     total: { type: Number, default: 0 },
     paymentMethod: { type: String, default: "" },

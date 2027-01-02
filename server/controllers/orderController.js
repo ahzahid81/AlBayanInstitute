@@ -3,7 +3,7 @@ const Order = require("../models/Order");
 const Income = require("../models/Income");
 const Settings = require("../models/Settings");
 const BookCatalog = require("../models/BookCatalog");
-const { price, BULK } = require("../config/orderCatalog");
+const { price, withExtraDiscount, BULK } = require("../config/orderCatalog");
 const { fail, wrap, pick, escapeRegex } = require("../utils/http");
 const { isMobileMoney, cleanTrxId, findTrxUse, trxUsedMessage } = require("../utils/trxId");
 const { dayStart, dayEnd } = require("../utils/dayRange");
@@ -83,6 +83,60 @@ const createOrder = wrap(async (req, res) => {
 // =====================================================
 // ADMIN
 // =====================================================
+// An order typed in by the office (phone, WhatsApp, walk-in). Prices follow the
+// website; only an admin may take more off with an extra discount.
+const OFFICE_PICKUP = /অফিস/;
+const createOfficeOrder = wrap(async (req, res) => {
+  const b = req.body || {};
+  const txt = (v, n = 120) => (typeof v === "string" || typeof v === "number" ? String(v).trim().slice(0, n) : "");
+  const name = txt(b.name);
+  const phone = txt(b.phone, 30).replace(/[^\d]/g, "");
+  if (!name) return fail(res, 400, "Name is required.");
+  if (phone.length < 11) return fail(res, 400, "A valid mobile number is required.");
+
+  const catalog = await BookCatalog.getCatalog();
+  let calc = price(b.qty && typeof b.qty === "object" ? b.qty : {}, b.delivery, { books: catalog.books.filter((bk) => bk.active), delivery: catalog.delivery });
+  if (!calc.copies) return fail(res, 400, "Please choose at least one book.");
+  const address = txt(b.address, 400) || (OFFICE_PICKUP.test(calc.deliveryMethod) ? calc.deliveryMethod : "");
+  if (address.length < 5) return fail(res, 400, "Address is required.");
+
+  if (Number(b.discount?.value || 0) !== 0 && req.user.role !== "admin") return fail(res, 403, "Only an admin can give an extra discount.");
+  try {
+    calc = withExtraDiscount(calc, b.discount);
+  } catch (e) {
+    return fail(res, e.status || 400, e.message);
+  }
+
+  const paymentMethod = txt(b.payment, 60);
+  let transactionId = txt(b.trx, 60);
+  if (isMobileMoney(paymentMethod)) {
+    transactionId = cleanTrxId(transactionId);
+    const use = await findTrxUse(transactionId);
+    if (use) return fail(res, 409, trxUsedMessage(transactionId, use));
+  }
+
+  const order = await Order.create({
+    ...calc,
+    orderNo: makeOrderNo(),
+    institution: txt(b.institution, 200),
+    name,
+    phone,
+    address,
+    paymentMethod,
+    transactionId,
+    note: txt(b.note, 1000),
+    source: "office",
+    history: [{ status: "New", note: `Order created in the office${discountText(calc)}`, by: req.user._id }],
+  });
+  alertOrder(order);
+  res.status(201).json({ success: true, message: "Order created.", order });
+});
+
+// For the order history: ". Extra discount 10% (৳50): old student"
+const discountText = (o) => (o.extraDiscount
+  ? `. Extra discount ${o.extraDiscountType === "percent" ? `${o.extraDiscountValue}% (৳${o.extraDiscount})` : `৳${o.extraDiscount}`}${o.extraDiscountNote ? `: ${o.extraDiscountNote}` : ""}`
+  : "");
+
 const listFilter = (q) => {
   const filter = {};
   if (q.status) filter.status = { $in: String(q.status).split(",") };
@@ -162,8 +216,15 @@ const updateOrderItems = wrap(async (req, res) => {
     if (!o) return bk;
     return { code: bk.code, title: o.title, full: o.fullPrice, d20: wasBulk ? bk.d20 : o.unitPrice, d30: wasBulk ? o.unitPrice : bk.d30 };
   }), ...gone];
-  const calc = price(sent, req.body.delivery || order.deliveryMethod, { books, delivery });
+  let calc = price(sent, req.body.delivery || order.deliveryMethod, { books, delivery });
   if (!calc.copies) return fail(res, 400, "Please keep at least one book.");
+  // An extra discount already given stays, unless a new one is sent.
+  const hadDiscount = discountText(order);
+  try {
+    calc = withExtraDiscount(calc, req.body.discount || { type: order.extraDiscountType, value: order.extraDiscountValue, note: order.extraDiscountNote });
+  } catch (e) {
+    return fail(res, e.status || 400, e.message);
+  }
 
   const pay = pick(req.body, ["paymentMethod", "payer", "transactionId"]);
   Object.assign(order, pay);
@@ -176,7 +237,8 @@ const updateOrderItems = wrap(async (req, res) => {
   }
   const before = order.total;
   Object.assign(order, calc);
-  order.history.push({ status: order.status, note: before === calc.total ? "Order details edited" : `Order edited: total ৳${before} to ৳${calc.total}`, by: req.user?._id || null });
+  const discountNote = discountText(calc) === hadDiscount ? "" : discountText(calc) || ". Extra discount removed";
+  order.history.push({ status: order.status, note: `${before === calc.total ? "Order details edited" : `Order edited: total ৳${before} to ৳${calc.total}`}${discountNote}`, by: req.user?._id || null });
   await order.save();
   res.json({ success: true, message: "Order updated.", order });
 });
@@ -265,6 +327,7 @@ const exportOrders = wrap(async (req, res) => {
     Items: o.items.map((i) => `${i.title} x${i.qty}`).join(", "),
     Copies: o.copies,
     "Books (Tk)": o.booksTotal,
+    "Extra Discount (Tk)": o.extraDiscount || 0,
     "Delivery (Tk)": o.deliveryFee,
     "Total (Tk)": o.total,
     "COD Amount": o.codAmount || 0,
@@ -291,7 +354,7 @@ const getCatalog = wrap(async (req, res) => {
   res.json({ books: books.filter((b) => b.active), delivery, statuses: Order.STATUSES });
 });
 
-module.exports = { createOrder, getOrders, getOrder, updateOrder, updateOrderItems, bulkStatus, verifyPayment, refundOrder, deleteOrder, exportOrders, getCatalog };
+module.exports = { createOrder, createOfficeOrder, getOrders, getOrder, updateOrder, updateOrderItems, bulkStatus, verifyPayment, refundOrder, deleteOrder, exportOrders, getCatalog };
 
 // Public: track orders by mobile number or by order number; either one is enough.
 // Anyone who knows the number can look, so the answer leaves out the name,

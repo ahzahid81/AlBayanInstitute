@@ -68,7 +68,7 @@ const ExamAttendance = lazyPage(() => import("./pages/exam/ExamAttendance"));
 const Orders = lazyPage(() => import("./pages/orders/Orders"));
 const OrderDetail = lazyPage(() => import("./pages/orders/OrderDetail"));
 const OrderPrint = lazyPage(() => import("./pages/orders/OrderPrint"));
-const PhoneOrder = lazyPage(() => import("./pages/orders/PhoneOrder"));
+const CreateOrder = lazyPage(() => import("./pages/orders/CreateOrder"));
 const Books = lazyPage(() => import("./pages/orders/Books"));
 const Teachers = lazyPage(() => import("./pages/Teachers"));
 const TeacherEdit = lazyPage(() => import("./pages/TeacherEdit"));
@@ -187,7 +187,7 @@ function App() {
           <Route path="/exam/attendance" element={<ExamAttendance />} />
 
           <Route path="/orders" element={<Only roles={OFFICE}><Orders /></Only>} />
-          <Route path="/orders/new" element={<Only roles={OFFICE}><PhoneOrder /></Only>} />
+          <Route path="/orders/new" element={<Only roles={OFFICE}><CreateOrder /></Only>} />
           <Route path="/orders/books" element={<Only roles={ADMIN}><Books /></Only>} />
           <Route path="/orders/:id" element={<Only roles={OFFICE}><OrderDetail /></Only>} />
 

@@ -6,6 +6,7 @@ const finance = [protect, authorizeRoles("admin", "account-manager")];
 const office = [protect, authorizeRoles("admin", "account-manager")];
 const c = require("../controllers/orderController");
 router.get("/", ...office, c.getOrders);
+router.post("/", ...office, c.createOfficeOrder);
 router.get("/export", ...office, c.exportOrders);
 router.post("/bulk-status", ...office, c.bulkStatus);
 router.get("/:id", ...office, c.getOrder);

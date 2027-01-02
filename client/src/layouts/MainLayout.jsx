@@ -104,7 +104,7 @@ const navGroups = [
     label: "Book Orders",
     items: [
       { name: "Orders", path: "/orders", icon: Package, roles: OFFICE },
-      { name: "New Phone Order", path: "/orders/new", icon: ShoppingCart, roles: OFFICE },
+      { name: "Create Order", path: "/orders/new", icon: ShoppingCart, roles: OFFICE },
       { name: "Books and Prices", path: "/orders/books", icon: Library, roles: ["admin"] },
     ],
   },

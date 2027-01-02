@@ -4,7 +4,8 @@ import { Package, ArrowLeft, BadgeCheck, Undo2, Save, Tag, ClipboardList, FileTe
 import api from "../../services/api";
 import Toast from "../../components/Toast";
 import { Card, Button, Field, Input, Select, Textarea, Spinner, ErrorBox, Badge, StatusBadge, Modal, useFetch, money, fmtDateTime, errMsg, currentUser, statusLabel } from "../../components/ui";
-import { ORDER_STATUSES, COURIERS, codOf, PAY_COLOR } from "./orderUtils";
+import DiscountFields from "./DiscountFields";
+import { ORDER_STATUSES, COURIERS, PAYMENTS, codOf, PAY_COLOR } from "./orderUtils";
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -38,14 +39,14 @@ export default function OrderDetail() {
       const r = await api.get("/book-catalog");
       const books = [...r.data.books, ...o.items.filter((i) => !r.data.books.some((b) => b.code === i.code))].map((b) => ({ code: b.code, title: b.title }));
       const delivery = [...new Set([...r.data.delivery.map((d) => d.value), o.deliveryMethod].filter(Boolean))];
-      setEdit({ books, options: delivery, qty: Object.fromEntries(o.items.map((i) => [i.code, i.qty])), delivery: o.deliveryMethod, paymentMethod: o.paymentMethod, payer: o.payer || "", transactionId: o.transactionId || "" });
+      setEdit({ books, options: delivery, qty: Object.fromEntries(o.items.map((i) => [i.code, i.qty])), delivery: o.deliveryMethod, paymentMethod: o.paymentMethod, payer: o.payer || "", transactionId: o.transactionId || "", discount: { type: o.extraDiscountType || "percent", value: o.extraDiscountValue || "", note: o.extraDiscountNote || "" } });
     } catch (e) { say(errMsg(e), "error"); }
   };
   const saveEdit = async () => {
     setBusy(true);
     try {
-      const { qty, delivery, paymentMethod, payer, transactionId } = edit;
-      const r = await api.put(`/orders/${id}/items`, { qty, delivery, paymentMethod, payer, transactionId });
+      const { qty, delivery, paymentMethod, payer, transactionId, discount } = edit;
+      const r = await api.put(`/orders/${id}/items`, { qty, delivery, paymentMethod, payer, transactionId, discount });
       say(r.data.message); setEdit(null); reload();
     } catch (e) { say(errMsg(e), "error"); } finally { setBusy(false); }
   };
@@ -82,7 +83,7 @@ export default function OrderDetail() {
 
       <div className="grid lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
-          <Card title="Books" actions={isAdmin && o.paymentStatus === "Unverified" && !closed && <Button size="sm" variant="secondary" icon={Pencil} onClick={openEdit}>Edit order</Button>}>
+          <Card title="Books" actions={isAdmin && o.paymentStatus === "Unverified" && !closed && <Button size="sm" variant="secondary" icon={Pencil} onClick={openEdit}>Edit order or discount</Button>}>
             <table className="w-full text-sm">
               <thead><tr className="text-xs text-gray-500 uppercase text-left"><th className="py-2">Book</th><th className="py-2 text-right">Qty</th><th className="py-2 text-right">Price</th><th className="py-2 text-right">Amount</th></tr></thead>
               <tbody>
@@ -90,6 +91,7 @@ export default function OrderDetail() {
               </tbody>
               <tfoot className="text-sm">
                 <tr className="border-t border-gray-100"><td colSpan={3} className="py-1.5 text-right text-gray-500">Books ({o.copies} copies, {o.discountPercent}% off)</td><td className="py-1.5 text-right">{money(o.booksTotal)}</td></tr>
+                {o.extraDiscount > 0 && <tr className="text-emerald-700"><td colSpan={3} className="py-1.5 text-right">Extra discount{o.extraDiscountType === "percent" ? ` (${o.extraDiscountValue}%)` : ""}{o.extraDiscountNote && ` · ${o.extraDiscountNote}`}</td><td className="py-1.5 text-right">−{money(o.extraDiscount)}</td></tr>}
                 <tr><td colSpan={3} className="py-1.5 text-right text-gray-500">Delivery · {o.deliveryMethod}</td><td className="py-1.5 text-right">{money(o.deliveryFee)}</td></tr>
                 <tr className="font-bold text-base"><td colSpan={3} className="py-1.5 text-right">Total</td><td className="py-1.5 text-right text-indigo-700">{money(o.total)}</td></tr>
               </tfoot>
@@ -158,9 +160,10 @@ export default function OrderDetail() {
             ))}
           </div>
           <p className="text-xs text-gray-500">The total is worked out again when you save. Books already in the order keep their price, unless the 10-copy discount starts or stops.</p>
+          <DiscountFields value={edit.discount} onChange={(discount) => setEdit((x) => ({ ...x, discount }))} />
           <Field label="Delivery"><Select value={edit.delivery} onChange={(e) => setEdit((x) => ({ ...x, delivery: e.target.value }))} options={edit.options} /></Field>
           <div className="grid sm:grid-cols-2 gap-3">
-            <Field label="Payment method"><Select value={edit.paymentMethod} onChange={(e) => setEdit((x) => ({ ...x, paymentMethod: e.target.value }))} options={[...new Set([o.paymentMethod, "Cash on delivery", "bKash", "Bank", "Cash at office"].filter(Boolean))]} /></Field>
+            <Field label="Payment method"><Select value={edit.paymentMethod} onChange={(e) => setEdit((x) => ({ ...x, paymentMethod: e.target.value }))} options={[...new Set([o.paymentMethod, ...PAYMENTS].filter(Boolean))]} /></Field>
             <Field label="Sender"><Input value={edit.payer} onChange={(e) => setEdit((x) => ({ ...x, payer: e.target.value }))} /></Field>
             <Field label="TrxID"><Input value={edit.transactionId} onChange={(e) => setEdit((x) => ({ ...x, transactionId: e.target.value }))} /></Field>
           </div>
