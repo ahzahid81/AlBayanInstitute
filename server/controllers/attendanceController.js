@@ -18,13 +18,17 @@ const canUseBatch = async (user, batchId) => {
   return { batch };
 };
 
-const rosterFor = (batchId, date) =>
+// Phone numbers are for the office only; teachers have no access to student records.
+const isOffice = (user) => ["admin", "account-manager"].includes(user?.role);
+const CONTACT = ["guardianName", "guardianMobile", "emergencyContact", "mobile"];
+
+const rosterFor = (batchId, date, withContact) =>
   Enrollment.find({
     batch: batchId,
     $or: [{ status: { $in: ["Active", "Suspended"] } }, { completedAt: { $gte: dayStart(date) } }],
     enrollDate: { $lte: dayEnd(date) },
   })
-    .populate("student", "studentId name nameBn photo gender")
+    .populate("student", `studentId name nameBn photo gender${withContact ? ` ${CONTACT.join(" ")}` : ""}`)
     .lean();
 
 // GET /attendance/batch?batch=&date= : the roster with today's marks.
@@ -33,8 +37,9 @@ const getBatchAttendance = wrap(async (req, res) => {
   if (!batchId || !date) return fail(res, 400, "Batch and date are required.");
   const { batch, error } = await canUseBatch(req.user, batchId);
   if (error) return fail(res, ...error);
+  const office = isOffice(req.user);
   const [roster, records] = await Promise.all([
-    rosterFor(batchId, date),
+    rosterFor(batchId, date, office),
     Attendance.find({ batch: batchId, date: { $gte: dayStart(date), $lte: dayEnd(date) } }).lean(),
   ]);
   const byStudent = Object.fromEntries(records.map((r) => [r.student.toString(), r]));
@@ -48,6 +53,7 @@ const getBatchAttendance = wrap(async (req, res) => {
       status: byStudent[e.student._id.toString()]?.status || null,
       remarks: byStudent[e.student._id.toString()]?.remarks || "",
       recordId: byStudent[e.student._id.toString()]?._id || null,
+      ...(office && { messagedAt: byStudent[e.student._id.toString()]?.messagedAt || null }),
     }));
   res.json({ success: true, batch, date, marked: records.length > 0, rows });
 });
@@ -77,6 +83,13 @@ const markAttendance = wrap(async (req, res) => {
     });
   if (ops.length) await Attendance.bulkWrite(ops);
   res.json({ success: true, message: `Attendance saved for ${ops.length} student(s).` });
+});
+
+// POST /attendance/:id/messaged : the office opened the WhatsApp message for this absence.
+const markMessaged = wrap(async (req, res) => {
+  const rec = await Attendance.findOneAndUpdate({ _id: req.params.id, status: "Absent" }, { messagedAt: new Date() }, { returnDocument: "after" });
+  if (!rec) return fail(res, 404, "Absence not found.");
+  res.json({ success: true, messagedAt: rec.messagedAt });
 });
 
 // GET /attendance/monthly-report?batch=&month=&year=
@@ -189,6 +202,6 @@ const deleteAttendanceByBatchDate = wrap(async (req, res) => {
 });
 
 module.exports = {
-  getBatchAttendance, markAttendance, getMonthlyReport, getAttendanceByStudent, getTodaySummary,
+  getBatchAttendance, markAttendance, markMessaged, getMonthlyReport, getAttendanceByStudent, getTodaySummary,
   listAllAttendance, updateAttendanceRecord, deleteAttendanceRecord, deleteAttendanceByBatchDate,
 };

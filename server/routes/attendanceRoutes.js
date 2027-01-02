@@ -5,6 +5,7 @@ const c = require("../controllers/attendanceController");
 
 router.get("/batch", protect, c.getBatchAttendance);
 router.post("/mark", protect, c.markAttendance);
+router.post("/:id/messaged", protect, authorizeRoles("admin", "account-manager"), c.markMessaged);
 router.get("/monthly-report", protect, c.getMonthlyReport);
 router.get("/today", protect, c.getTodaySummary);
 router.get("/student/:studentId", protect, c.getAttendanceByStudent);

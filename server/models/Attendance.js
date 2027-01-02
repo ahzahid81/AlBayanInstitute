@@ -12,6 +12,8 @@ const attendanceSchema = new mongoose.Schema(
     status: { type: String, enum: ["Present", "Absent", "Late", "Leave"], default: "Present" },
     markedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher" },
     remarks: { type: String, default: "" },
+    // When the office last opened the WhatsApp message about this absence.
+    messagedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
