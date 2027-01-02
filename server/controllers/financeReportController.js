@@ -4,8 +4,12 @@ const Income = require("../models/Income");
 const Expense = require("../models/Expense");
 const Enrollment = require("../models/Enrollment");
 const Course = require("../models/Course");
+const Student = require("../models/Student");
+const Settings = require("../models/Settings");
+const OnlinePayment = require("../models/OnlinePayment");
+const { readAccounts, publicAccounts, keyOf } = require("./onlinePaymentController");
 const { computeDues, isFallenDue } = require("../services/feeEngine");
-const { wrap } = require("../utils/http");
+const { wrap, fail } = require("../utils/http");
 const { dayStart, dayEnd } = require("../utils/dayRange");
 
 const range = (q) => {
@@ -81,7 +85,8 @@ const getFinanceSummary = wrap(async (req, res) => {
   res.json({ success: true, from, to, totals, monthly, byCourse: courseRows, feeIncomeByFee: toList(feeByName), otherIncomeByCategory: toList(incomeCats), expenseByCategory: toList(expenseCats) });
 });
 
-// Outstanding fees by course and batch, with the students who owe.
+// Outstanding fees by course and batch, with the students who owe (one row per
+// student, whatever number of courses) and what a reminder to them should list.
 const getDuesReport = wrap(async (req, res) => {
   const enrFilter = { status: { $in: ["Active", "Suspended"] } };
   if (req.query.course) enrFilter.course = req.query.course;
@@ -90,16 +95,19 @@ const getDuesReport = wrap(async (req, res) => {
   const { byEnrollment } = await computeDues(studentIds, { enrollmentFilter: enrFilter });
   const asOf = new Date();
   const batches = {};
-  const students = [];
+  const owing = {};
   byEnrollment.forEach((e) => {
     let outstanding = 0;
     let upcoming = 0;
+    const items = [];
     e.fees.forEach((f) => {
       const inst = f.months || [f];
       inst.forEach((i) => {
         if (!i.dueAmount) return;
-        if (isFallenDue({ applicableType: i.applicableType, month: i.month, year: i.year }, asOf)) outstanding += i.dueAmount;
-        else upcoming += i.dueAmount;
+        if (isFallenDue({ applicableType: i.applicableType, month: i.month, year: i.year }, asOf)) {
+          outstanding += i.dueAmount;
+          items.push({ courseName: e.courseName, feeName: i.feeName, month: i.month, year: i.year, dueAmount: i.dueAmount, key: keyOf(i) });
+        } else upcoming += i.dueAmount;
       });
     });
     const k = e.batch;
@@ -109,21 +117,45 @@ const getDuesReport = wrap(async (req, res) => {
     batches[k].upcoming += upcoming;
     if (outstanding > 0) {
       batches[k].owing += 1;
-      const st = e.enrollment.student;
-      students.push({ student: st, studentId: e.enrollment.studentId, courseName: e.courseName, batchName: e.batchName, outstanding });
+      const st = e.student;
+      owing[st] = owing[st] || { student: st, studentId: e.enrollment.studentId, courses: [], items: [], outstanding: 0 };
+      owing[st].courses.push({ courseName: e.courseName, batchName: e.batchName });
+      owing[st].items.push(...items);
+      owing[st].outstanding += outstanding;
     }
   });
-  const Student = require("../models/Student");
-  const people = await Student.find({ _id: { $in: students.map((s) => s.student) } }).select("name mobile studentId").lean();
+  const students = Object.values(owing);
+  const ids = students.map((s) => s.student);
+  const [people, waiting, settings] = await Promise.all([
+    Student.find({ _id: { $in: ids } }).select("name nameBn mobile guardianMobile feeRemindedAt").lean(),
+    OnlinePayment.find({ student: { $in: ids }, status: "Pending" }).select("items").lean(),
+    Settings.getSettings(),
+  ]);
   const pMap = Object.fromEntries(people.map((p) => [p._id.toString(), p]));
+  // Fees the student already reported paying online: not to be asked for again.
+  const waitingKeys = new Set(waiting.flatMap((w) => w.items.map(keyOf)));
   const rows = Object.values(batches).sort((a, b) => b.outstanding - a.outstanding);
   res.json({
     success: true,
     asOf,
     totals: { outstanding: rows.reduce((s, r) => s + r.outstanding, 0), upcoming: rows.reduce((s, r) => s + r.upcoming, 0), owing: students.length },
     batches: rows,
-    students: students.map((s) => ({ ...s, name: pMap[s.student.toString()]?.name, mobile: pMap[s.student.toString()]?.mobile })).sort((a, b) => b.outstanding - a.outstanding),
+    accounts: publicAccounts(readAccounts(settings)),
+    students: students.map((s) => {
+      const { _id, ...person } = pMap[s.student] || {};
+      const items = s.items.map(({ key, ...i }) => ({ ...i, waiting: waitingKeys.has(key) }));
+      return { ...s, ...person, items };
+    }).sort((a, b) => b.outstanding - a.outstanding),
   });
 });
 
-module.exports = { getFinanceSummary, getDuesReport };
+// The office opened a WhatsApp reminder for this student. The message itself is
+// sent by hand from WhatsApp, so this only remembers the date.
+const markReminded = wrap(async (req, res) => {
+  const feeRemindedAt = new Date();
+  const r = await Student.updateOne({ _id: req.params.studentId }, { $set: { feeRemindedAt } }, { timestamps: false });
+  if (!r.matchedCount) return fail(res, 404, "Student not found.");
+  res.json({ success: true, feeRemindedAt });
+});
+
+module.exports = { getFinanceSummary, getDuesReport, markReminded };

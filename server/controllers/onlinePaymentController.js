@@ -256,4 +256,4 @@ const saveAccounts = wrap(async (req, res) => {
   res.json({ success: true, accounts: readAccounts(settings), types: ACCOUNT_TYPES });
 });
 
-module.exports = { getMine, submit, list, pendingCount, approve, reject, update, remove, getAccounts, saveAccounts };
+module.exports = { getMine, submit, list, pendingCount, approve, reject, update, remove, getAccounts, saveAccounts, readAccounts, publicAccounts, keyOf };

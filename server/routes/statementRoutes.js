@@ -21,4 +21,5 @@ router.post("/reset", protect, authorizeRoles("admin"), c.resetAccount);
 
 router.get("/reports/summary", ...finance, r.getFinanceSummary);
 router.get("/reports/dues", ...finance, r.getDuesReport);
+router.post("/reports/dues/:studentId/reminded", ...finance, r.markReminded);
 module.exports = router;

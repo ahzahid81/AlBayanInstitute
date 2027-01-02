@@ -32,6 +32,8 @@ const studentSchema = new mongoose.Schema(
     admissionDate: { type: Date, default: Date.now },
     status: { type: String, enum: ["Active", "Inactive", "Alumni"], default: "Active" },
     remarks: { type: String, default: "" },
+    // When the office last opened a WhatsApp fee reminder for this student.
+    feeRemindedAt: { type: Date, default: null },
     // Filled when a student creates their own account on the website.
     selfRegistered: { type: Boolean, default: false },
     signupCourse: { type: mongoose.Schema.Types.ObjectId, ref: "Course", default: null },

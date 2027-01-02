@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BarChart3, Download, Printer, Phone } from "lucide-react";
-import { PageHeader, Card, Button, Input, Select, Spinner, ErrorBox, Tabs, Table, StatCard, useFetch, useCoursesAndBatches, CourseBatchFilter, money, MONTHS } from "../../components/ui";
+import { BarChart3, Download, Printer, Phone, MessageCircle } from "lucide-react";
+import api from "../../services/api";
+import { payableItems, reminderText, whatsappTo } from "../../lib/feeReminder";
+import { PageHeader, Card, Badge, fmtDate, Button, Input, Select, Spinner, ErrorBox, Tabs, Table, StatCard, useFetch, useCoursesAndBatches, CourseBatchFilter, money, MONTHS } from "../../components/ui";
 
 const yearStart = () => `${new Date().getFullYear()}-01-01`;
 const monthLabel = (m) => { const [y, mm] = m.split("-"); return `${MONTHS[Number(mm) - 1]} ${y}`; };
@@ -73,13 +75,42 @@ function Summary() {
   );
 }
 
+const courseText = (s) => s.courses.map((c) => `${c.courseName} · ${c.batchName}`).join(", ");
+
+// Opens WhatsApp with the reminder already written; staff press Send there.
+function Remind({ s, accounts, onOpened }) {
+  const items = payableItems(s);
+  if (!items.length) return <Link to="/finance/online"><Badge color="amber">Paid online, check it</Badge></Link>;
+  const text = reminderText(s, accounts);
+  const own = whatsappTo(s.mobile, text);
+  const guardian = whatsappTo(s.guardianMobile, text);
+  const link = { target: "_blank", rel: "noreferrer", onClick: () => onOpened(s) };
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {own || guardian ? (
+        <a href={own || guardian} {...link} className="inline-flex items-center gap-1.5 rounded-xl bg-[#128C7E] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap shadow-sm transition hover:bg-[#0F766B]">
+          <MessageCircle className="w-3.5 h-3.5" />{own ? "Send reminder" : "Remind guardian"}
+        </a>
+      ) : <span className="text-xs text-gray-500">No WhatsApp number</span>}
+      {own && guardian && guardian !== own && <a href={guardian} {...link} className="text-xs font-semibold text-[#0F766B] underline whitespace-nowrap">To guardian instead</a>}
+      {s.feeRemindedAt && <span className="text-xs text-gray-500 whitespace-nowrap">Last opened {fmtDate(s.feeRemindedAt)}</span>}
+      {items.length < s.items.length && <Link to="/finance/online"><Badge color="amber">Part paid online, check it</Badge></Link>}
+    </div>
+  );
+}
+
 function Dues() {
   const [params] = useSearchParams();
   const [f, setF] = useState({ course: "", batch: params.get("batch") || "" });
   const { courses, batches } = useCoursesAndBatches();
   const qs = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
-  const { data, loading, error } = useFetch(`/statement/reports/dues?${qs}`);
+  const { data, loading, error, setData } = useFetch(`/statement/reports/dues?${qs}`);
   const t = data?.totals || {};
+  const reminded = (s) => {
+    api.post(`/statement/reports/dues/${s.student}/reminded`)
+      .then((r) => setData((d) => ({ ...d, students: d.students.map((x) => (x.student === s.student ? { ...x, feeRemindedAt: r.data.feeRemindedAt } : x)) })))
+      .catch(() => { /* only the "last opened" date is missed; WhatsApp has opened */ });
+  };
 
   return (
     <>
@@ -106,12 +137,19 @@ function Dues() {
               { key: "upcoming", label: "Coming", className: "text-right text-gray-500", render: (b) => money(b.upcoming) },
             ]} />
           </Card>
-          <Card padded={false} title="Students who owe" actions={<Button size="sm" variant="ghost" icon={Download} onClick={() => csv("dues.csv", [["Student ID", "Name", "Mobile", "Course", "Batch", "Outstanding"], ...data.students.map((s) => [s.studentId, s.name, s.mobile, s.courseName, s.batchName, s.outstanding])])}>CSV</Button>}>
+          <Card padded={false} title="Students who owe" actions={<Button size="sm" variant="ghost" icon={Download} onClick={() => csv("dues.csv", [["Student ID", "Name", "Mobile", "Course and batch", "Outstanding"], ...data.students.map((s) => [s.studentId, s.name, s.mobile, courseText(s), s.outstanding])])}>CSV</Button>}>
             <Table rows={data.students} rowKey="studentId" columns={[
               { key: "name", label: "Student", render: (s) => <Link to={`/students/${s.student}`}><b>{s.name}</b> <span className="text-xs text-gray-400 font-mono">{s.studentId}</span></Link> },
-              { key: "mobile", label: "Mobile", render: (s) => <a href={`tel:${s.mobile}`} className="inline-flex items-center gap-1 text-gray-700"><Phone className="w-3 h-3" />{s.mobile}</a> },
-              { key: "course", label: "Course · batch", render: (s) => `${s.courseName} · ${s.batchName}` },
+              { key: "mobile", label: "Mobile", render: (s) => (
+                <>
+                  <a href={`tel:${s.mobile}`} className="inline-flex items-center gap-1 text-gray-700"><Phone className="w-3 h-3" />{s.mobile}</a>
+                  {/* On a phone the WhatsApp column would be off the screen. */}
+                  <div className="mt-1.5 lg:hidden print:hidden"><Remind s={s} accounts={data.accounts} onOpened={reminded} /></div>
+                </>
+              ) },
+              { key: "course", label: "Course · batch", render: (s) => s.courses.map((c) => <div key={`${c.courseName}${c.batchName}`}>{c.courseName} · {c.batchName}</div>) },
               { key: "outstanding", label: "Outstanding", className: "text-right", render: (s) => <b className="text-red-600">{money(s.outstanding)}</b> },
+              { key: "remind", label: "WhatsApp", className: "hidden lg:table-cell print:hidden", render: (s) => <Remind s={s} accounts={data.accounts} onOpened={reminded} /> },
               { key: "a", label: "", className: "text-right print:hidden", render: (s) => <Link to={`/finance/collect?student=${s.student}`}><Button size="sm" variant="soft">Collect</Button></Link> },
             ]} />
           </Card>
